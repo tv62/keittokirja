@@ -147,7 +147,7 @@ Jokaisella näkymällä on oma `#/`-osoite, joten iPhonen pyyhkäisy taaksepäin
   Tila `pic.kind`: `none` / `keep` / `new` / `removed` (Peru palauttaa edellisen). Kuvan valinta tekee lomakkeesta muutetun.
 - **Reseptilomake:** tagit valitaan napautettavista chipeistä (`editTags`). Valitun kategorian päärajaukset ensin,
   sitten muut käytössä olevat tagit aakkosjärjestyksessä. Uuden tagin voi kirjoittaa (pilkulla useita) ja lisätä
-  "Lisää"-napilla tai Enterillä. Ruudut ⭐ Top-listalla (`f_top`) ja 🍼 Näytä myös vauvan ruoissa (`f_baby`). Kirjoitettu mutta lisäämätön tagi tallentuu myös. Metatageja ei voi lisätä käsin.
+  "Lisää"-napilla tai Enterillä. Ruutu ⭐ Top-listalla (`f_top`). Kirjoitettu mutta lisäämätön tagi tallentuu myös. Metatageja ei voi lisätä käsin.
 - **Tallentamattomat muutokset:** resepti- ja viinilomake ottavat avattaessa tilannekuvan (`editSnap`, `wineSnap`).
   Peruuta, takaisin-pyyhkäisy ja muut siirtymät kysyvät "Hylätäänkö tallentamattomat muutokset?", jos lomaketta on muutettu.
 - **Hallinta** (vain admin): perheen pääsylista RPC-funktioiden kautta. Jokaisella rivillä oikeusmerkki
@@ -209,11 +209,11 @@ Redirect URL = sivun osoite.
 ## Tagisäännöt (recipes.tags)
 
 - **Kategoria (yksi):** `arkiruoka`, `viikonloppuherkut` tai `vauvanruoat`
-- **Myös vauvalle:** `vauvanruoat` voi olla toisena kategoriana pääkategorian lisäksi. Resepti näkyy molemmissa listoissa;
-  `catOf()` palauttaa ensimmäisen `CATS`-järjestyksessä, joten pääkategoria voittaa (takaisin-nappi, lomake). Lomakkeessa ruutu
-  "🍼 Näytä myös vauvan ruoissa" (`f_baby`, piilossa jos kategoria on jo vauvan ruoat), reseptisivulla merkki "🍼 Sopii vauvalle".
-  Alle 1-vuotiaalle EI: hunaja, pinaatti, punajuuri, nokkonen, chili, alkoholi, makkarat/pekoni/kinkku, feta/oliivit/kaprikset/soija.
-  Merkittyjen `notes`-kenttään rivi "🍼 Vauvalle (alle 1 v): jätä suola ja liemikuutio pois …".
+- **Vauvan ruoat ovat aina omia reseptejään** (käyttäjän päätös 11/2026): kategoria `vauvanruoat`, tehdään erikseen.
+  Muiden kategorioiden reseptejä EI merkitä vauvalle eikä niihin lisätä vauvaohjeita. (Broileri-linssikastikkeen
+  alkuperäisessä ohjeessa oleva vaihe "Ota alle vuoden ikäisen lapsen kastikeannos sivuun" on käyttäjän omaa tekstiä.)
+  Vauvaresepteissä alle 1-vuotiaalle EI: suola, liemikuutiot, hunaja, pinaatti, punajuuri, nokkonen, chili, alkoholi,
+  makkarat/pekoni/kinkku, feta/oliivit/kaprikset/soija.
 - **Top-lista:** `top`
 - **Menu:** `menu:<Menun nimi>` (iso alkukirjain säilyy, sama kuin `menus.name`)
 - **Päärajaukset:** arki = valintasivun ryhmät (`GRID`): `top`, `kana`, Liha = `nauta`|`lammas`, `poro`, Kala = `kala`|`katkarapu`,
