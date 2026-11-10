@@ -197,8 +197,9 @@ Redirect URL = sivun osoite.
 - **Kategoria (yksi):** `arkiruoka` tai `viikonloppuherkut`
 - **Top-lista:** `top`
 - **Menu:** `menu:<Menun nimi>` (iso alkukirjain säilyy, sama kuin `menus.name`)
-- **Päärajaukset:** arki = `top`, `kana`, `nauta`, `kasvis`; viikonloppu = `top`, `alkuruoka`, `illallinen`, `makeat`, `pasta`
-- **Muut tagit** pienillä kirjaimilla: esim. `kala`, `keitto`, `uuniruoka`, `pasta`, `poro`, `feta`, `linssi`, `marjat`
+- **Päärajaukset:** arki = `top`, `kana`, `nauta`, `kasvis`, `lisuke` (otsikko "Lisukkeet"); viikonloppu = `top`, `alkuruoka`, `illallinen`, `makeat`, `pasta`
+- **Muut tagit** pienillä kirjaimilla: esim. `kala`, `keitto`, `uuniruoka`, `pasta`, `poro`, `feta`, `linssi`, `marjat`, `peruna`
+- Lisukkeet (perunat, salaatit ym.) saavat `lisuke`-tagin. Kasvisruoka-lisuke voi saada myös `kasvis`-tagin.
 - Kategoria-, top- ja menu-tagit ovat "metatageja" (`isMeta`), eikä niitä näytetä tavallisina tageina.
 
 ## Reseptien lisääminen
