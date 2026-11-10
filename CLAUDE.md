@@ -15,6 +15,32 @@ sovellusta, tietokantaa tai sääntöjä.** Vastaa käyttäjälle suomeksi.
 - `.nojekyll` pitää GitHub Pagesin julkaisemassa tiedostot sellaisenaan. Älä poista.
 - Käyttäjä käyttää enimmäkseen iPadia ja iPhonea (Safari). Suunnittele mobiili edellä.
 
+## Käyttäjä ja tehdyt päätökset
+
+- Keittokirja on perheen omaan käyttöön. Ylläpitäjä (ainoa admin) on repon omistaja.
+  Hän ei ole ohjelmoija: anna ohjeet vaiheittain ja selkokielellä, mieluiten iPadin Safarin näkökulmasta.
+  Hän lähettää usein kuvakaappauksia, joten neuvo niiden perusteella.
+- **Kaikki ilmaiseksi:** GitHub Free, GitHub Pages, Supabase Free. Älä ehdota maksullisia palveluita ilman painavaa syytä.
+- **Yksityisyys:** reseptit, menut ja viinit vain perheelle (RLS). Julkinen repo on hyväksytty, koska vain koodi on julkista.
+- **Käyttäjä haluaa, että Claude tekee muutokset suoraan** (Supabase + push GitHubiin), ei tiedostojen siirtelyä.
+- **Käyttöliittymäpäätökset, joita ei muuteta kysymättä:**
+  - Etusivulla neljä korttia: 🥘 Arkiruoka, 🥂 Viikonloppuherkut, 📜 Menut, 🍷 Viinit.
+  - Päärajaukset aina näkyvissä, pikatagit piilossa "🏷 Tagit" -napin takana.
+  - Top-listan ⭐ reseptirivin oikeassa laidassa. Menumerkki rivin oikeassa laidassa ja reseptin oikeassa yläkulmassa.
+  - Kuvitetut menut näytetään täsmälleen suunnitellun näköisinä. Ei uudelleenpiirretä.
+  - Viineissä rinnakkain arvio lähteestä (teksti + lähde + linkki) ja oma arvio 1–5 tähteä.
+- **Reseptilähteet:**
+  - Apple Muistiinpanot: vienti Pikakomennoilla (Etsi muistiinpanot → Yhdistä teksti, erotin `=====` → Tallenna tiedosto)
+    ja tiedosto chattiin. iCloud-jakolinkkejä ei voi lukea.
+  - Verkkosivut (esim. Yhteishyvä, HS): linkkejä ei yleensä voi lukea, joten pyydä käyttäjää liittämään teksti.
+  - Claude Design -canvasit (menukortit ja viinilistat): ks. "Kuvitetun menun tuominen".
+
+## Työn tila
+
+Perheen dataa koskeva työn tila (mitä resepteistä, viineistä, menuista ja pakastimesta on tuotu, mitä puuttuu, avoimet
+kysymykset) on claude.ai-projektin "Keittokirja" dokumentissa `claude/tyon-tila.md` (Projects-työkalu `project_read` /
+`project_write`), ei tässä julkisessa tiedostossa. Lue se, kun käsittelet dataa, ja päivitä tila sinne.
+
 ## Työnkulku uudessa keskustelussa
 
 1. Liitä repo: `add_repo` (owner `tv62`, repo `keittokirja`, access `push`), kloonaa ja lue tämä tiedosto.
