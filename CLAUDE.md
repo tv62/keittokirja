@@ -365,11 +365,13 @@ Supabase ei varmuuskopioi ilmaistason projektia, ja tietokannan varmuuskopio ei 
 - **Palautus:** rivit ovat JSON-muodossa sellaisinaan → `insert … on conflict (id) do update` (`execute_sql`, dollar-quoting).
   Kuvat palautetaan bucketiin samoille poluille (vaatii salaisen avaimen tai käyttäjän lataamaan sivun kautta).
 
-## Tunnetut asiat ja ideat
+## Tunnetut asiat ja backlog
 
 - "Leaked password protection" ei ole päällä (saattaa vaatia maksullisen Supabase-tason).
-- Ehdotettuja, ei vielä tehty (ulkoasu): ainesten väliotsikot ("Kastike:") otsikoiksi; "Hallinta" ja
-  "Kirjaudu ulos" vievät iPhonella kaksi riviä (uloskirjautuminen Hallinta-sivulle?); iPadilla vaakatasossa
-  ainekset ja ohje rinnakkain; ohjeen vaiheisiin isommat numerot.
-- Myöhemmin ehkä: toimii ilman verkkoa (service worker), ostoslista Muistutuksiin, ajastin ohjeen aikoihin,
-  viinien ja reseptien yhdistäminen ruokapareiksi.
+- **Backlog** (käyttäjän toive 11/2026): toteuttamattomat ideat ja suunnitteilla olevat ominaisuudet ovat claude.ai-projektin
+  "Keittokirja" dokumentissa `claude/backlog.md` (Projects-työkalu `project_read` / `project_write`), EI tässä tiedostossa.
+  - Kun käyttäjä siirtää idean myöhemmäksi, lisää se backlogiin. Kun idea toteutetaan, poista se backlogista ja kuvaa
+    toteutus tähän tiedostoon.
+  - "Näytä backlog" → lue dokumentti ja listaa lyhyesti. Jos Projects-työkalua ei ole, kerro se käyttäjälle.
+- **Suunnitteilla: 🗓 Viikkosuunnitelma** (uusi osio, lounas + päivällinen, versio 1 ilman ostoslistaa). Päätökset ja
+  avoimet kohdat backlogissa.
