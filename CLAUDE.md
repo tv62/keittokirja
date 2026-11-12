@@ -485,6 +485,22 @@ Redirect URL = sivun osoite.
 - Käytä SQL:ssä dollar-quotingia (`$t$...$t$`, `$j$[...]$j$::jsonb`).
 - Raportoi lopuksi lyhyesti, mitä lisättiin ja mitä tulkintoja tehtiin.
 
+## Viinien lisääminen etikettikuvista
+
+Käyttäjä lähettää kuvan pullosta chattiin → Claude lukee etiketin ja lisää viinin suoraan Supabaseen (`execute_sql`).
+- **Kentät:** `name` = viinin nimi ilman tuottajaa (esim. "Brunello di Montalcino", "Rioja Gran Reserva"), `producer` erikseen,
+  `vintage`, `wine_type`, `grapes`, `region` (tarvittaessa alue suluissa, esim. "Toscana (Brunello di Montalcino)"), `country` suomeksi
+  (Italia, Ranska, Espanja, Argentiina), `food_pairing` lyhyesti omin sanoin. Etiketin palkintotarra → `source_rating` +
+  `source_name` (esim. "Pronssi, Vuoden punaviini 2025" / "Viinilehti"). `description` jätetään tyhjäksi (ei kopioida Alkon tai
+  muiden tekstejä).
+- **Alko:** haku WebSearchilla `"alko.fi/en/products" <tuottaja> <nimi>` (tai viinikartta.fi, jossa "Alkon tuotenumero").
+  Tuotenumero pysyy yleensä samana vuosikerrasta toiseen. Hinta = Alkon hinta (litrahinta × 0,75 + pantti 0,10 €). Jos samaa
+  viiniä ei löydy, `alko_id` ja hinta tyhjiksi ja kerrotaan käyttäjälle.
+- **Pullot:** jokaisesta pullosta rivi `wine_bottles` (status `kaapissa`). Paikka (`shelf`, `slot`) vain, jos käyttäjä kertoo;
+  ostotiedot (`purchased_on`, `purchase_place`, `price`) vain kerrotut. Kuvaa Claude ei voi tallentaa (ei Storage-avainta):
+  käyttäjä lisää sen sovelluksessa (Muokkaa → 📷 Lisää kuva).
+- Tarkista ensin, onko sama viini (nimi + tuottaja + vuosikerta) jo kellarissa → silloin vain uusi pullo.
+
 ## Kuvitetun menun tuominen (Claude Design -canvas)
 
 1. Lue canvasin tiedostot Artifact-työkalulla (`project/canvas.json` ja artboardit `project/*.dc.html`).
