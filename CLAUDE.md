@@ -554,6 +554,10 @@ Käyttäjä on skannannut juomansa viinit Vivinoon ("jos olen skannannut, olen m
    Oma arvio (Your rating) pyöristetään lähimpään kokonaiseen tähteen (3,9 → 4) juontikerran `rating`-kenttään, ja
    `own_rating` päivitetään (uusin tähditetty). **Vivinon keskiarvoja, arvioita ja kuvauksia ei tuoda.** Lähdearvio Viinilehdestä
    (ks. edellinen luku).
+   **Kuva:** Label image (käyttäjän oma etikettikuva Vivinossa, `https://images.vivino.com/labels/…`) → `wines.image_url`, vain jos
+   `image_path` puuttuu (sivu käyttää `image_url`:ia varalla). Kuva on Vivinon palvelimella: se ei ole varmuuskopiossa ja katoaa,
+   jos Vivino poistaa sen. Työtilasta images.vivino.com ei näy (verkkoesto), joten näkyvyys tarkistetaan sivulla. Oman kuvan
+   tallennus (Muokkaa → 📷 Vaihda kuva) korvaa linkin.
 4. **Päällekkäiset:** jos sama viini on jo kellarissa (esim. kaapissa), kysy käyttäjältä, skannasiko hän sen ostaessaan (ei
    lisätä mitään) vai onko pullo jo juotu (juontikerta skannauspäivällä). Vivinon vuosikerta voi olla väärin: vertaa etikettiin.
 
