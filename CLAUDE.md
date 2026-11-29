@@ -264,7 +264,9 @@ sovellusta, tietokantaa tai sääntöjä.** Vastaa käyttäjälle suomeksi.
 - Vauvan ruoat: 5 omaa reseptiä Muistiinpanojen kansiosta Soseet ja sormiruoat (11/2026, tagit `sose` / `sormiruoka`,
   lisäyspäivät mukana). Annosmäärät arvioitu vauvan ateriana (pihvit 5, lihasose 8, peruna-kesäkurpitsa 6,
   peruna-porkkana-linssi 8, kesäkurpitsa-parsakaali-herne 4). Peruna-kesäkurpitsasta puuttuu ohje (vain ainekset ja
-  tarjoiluvinkit). Lisäksi 11 arkiruokaa on merkitty myös vauvalle sopiviksi (lisätagi `vauvanruoat`, vauvaohje `baby_notes`-kentässä).
+  tarjoiluvinkit). Lisäksi 11 arkiruokaa ja Karitsan kare (viikonloppuherkut) on merkitty myös vauvalle sopiviksi (lisätagi
+  `vauvanruoat`, vauvaohje `baby_notes`-kentässä). Vauvaohjeet tarkistettu reseptikohtaisiksi 29.11.2026 Ruokaviraston ohjeita
+  vasten (selleri, tuoreet yrtit, suolattu pastavesi, laatikot/pyörykät ilman suolaa, kalan käyttörajoitukset).
   Päärajaukset (11/2026): ⭐ Top-lista, 🥄 Soseet, 🖐️ Sormiruoat. Omat vauvan reseptit ovat omassa järjestyksessä
   ristiinmerkittyjen arkiruokien jälkeen (muokkaaja voi raahata).
 - 🗓️ Viikkosuunnitelma versio 1 julkaistu 11.11.2026, ruokaehdotukset samana päivänä, ostoslista 15.11.2026. Kaikki nykyiset
@@ -865,8 +867,15 @@ Redirect URL = sivun osoite.
   `baby_notes` (EI `notes`-kentässä, EI ohjeen vaiheissa). Vauvalistan rivi avaa `#/resepti/<id>/vauva` → `detailBaby`
   → laatikko "🍼 Vauvalle" (`.babybox`) heti metarivin alle; takaisin-nappi → vauvan ruoat. Muualta avattuna resepti on
   ennallaan (ei vauvaohjetta, ei vauvamerkkiä).
-  Alle 1-vuotiaalle EI: suola, liemikuutiot, hunaja, pinaatti, punajuuri, nokkonen, chili, alkoholi, makkarat/pekoni/kinkku,
-  feta/oliivit/kaprikset/soija.
+  Alle 1-vuotiaalle EI: suola (ei myöskään suolattu keitinvesi), sokeri, liemikuutiot/fondit, hunaja, chili, alkoholi,
+  makkarat/pekoni/kinkku, feta/oliivit/kaprikset/soija/parmesaani, maksa. **Nitraattia keräävät kasvikset** (Ruokaviraston
+  turvallisen käytön ohjeet 2025): pinaatti, nokkonen, punajuuri, lehtisalaatit ja rucola, kiinankaali, lehtikaali, kyssäkaali,
+  kurpitsat (paitsi kesäkurpitsa), retiisi, **varsiselleri** (myös "lehtisellerin varsi"), fenkoli, **tuoreet yrtit** ja idut,
+  juuresten naatit. Lisäksi ei: öljysiemenet (pellava, chia ym.) ja kokonaiset pähkinät, riisijuoma, kaakao, kassiakaneli,
+  merilevä; varhaisperunaa ei kiinteiden aloitusvaiheessa. Kala: kasvatettu kala rajoituksetta, luonnonkaloilla (hauki, kuha,
+  Itämeren lohi ym.) lapsille käyttörajoituksia. Jauheliha ja siipikarja aina läpikypsiksi; vauvan pala myös kokolihasta
+  (esim. kare) läpikypsäksi. Vauvaohje kertoo konkreettisesti, missä vaiheessa annos otetaan sivuun tai mitä jätetään pois
+  (jos maustettua ei voi erottaa, esim. laatikko tai pyörykkämassa: jätä suola pois kokonaan ja suolaa aikuisten annokset).
 - **Top-lista:** `top`
 - **Menu:** `menu:<Menun nimi>` (iso alkukirjain säilyy, sama kuin `menus.name`)
 - **Päärajaukset:** arki = valintasivun ryhmät (`GRID`): `top`, `kana`, Liha = `nauta`|`lammas`, `poro`, Kala = `kala`|`katkarapu`,
