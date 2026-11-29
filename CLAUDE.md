@@ -238,6 +238,10 @@ sovellusta, tietokantaa tai sääntöjä.** Vastaa käyttäjälle suomeksi.
     C rengas): iso Georgia-numero korostusvärillä ilman palloa, kokkaustilassa tehdyn vaiheen numeron tilalla ✓.
   - **Ainesten väliotsikot otsikkoina** (11/2026): "Kastike:" näytetään lihavoituna Georgia-otsikkona ilman luettelomerkkiä ja
     ilman kaksoispistettä.
+  - **Vauvan ruoissa poikkeamat näkyvät suoraan aineksissa ja vaiheissa** (käyttäjän vaatimus 29.11.2026): vauvan ruoista avattuna
+    ainesrivin alla sininen merkki "Ei vauvalle" (rivi yliviivattuna) / "Vauvan annoksen jälkeen" / "Vauvalle: …" ja vaiheen alussa
+    sininen laatikko "Vauvalle: …" siinä vaiheessa, jossa tehdään jotain toisin (esim. annos otetaan sivuun). Vauvalaatikko ylhäällä
+    on lyhyt yhteenveto. Muualta avattuna resepti on ennallaan.
 - **Reseptilähteet:**
   - Apple Muistiinpanot: vienti Pikakomennoilla (Etsi muistiinpanot → Yhdistä teksti, erotin `=====` → Tallenna tiedosto)
     ja tiedosto chattiin. iCloud-jakolinkkejä ei voi lukea.
@@ -515,6 +519,13 @@ Jokaisella näkymällä on oma `#/`-osoite, joten iPhonen pyyhkäisy taaksepäin
   sitten muut käytössä olevat tagit aakkosjärjestyksessä. Uuden tagin voi kirjoittaa (pilkulla useita) ja lisätä
   "Lisää"-napilla tai Enterillä. Ruudut ⭐ Top-listalla (`f_top`) ja 🍼 Näytä myös vauvan ruoissa (`f_baby`); kun jälkimmäinen on valittu,
   näkyy kenttä 🍼 Vauvaohje (`f_babynotes` → `baby_notes`, tallennetaan vain ristiinmerkitylle, muuten null). Kirjoitettu mutta lisäämätön tagi tallentuu myös. Metatageja ei voi lisätä käsin.
+  **Vauvan merkinnät** (`#f_bmwrap` Ohje-kentän alla, näkyy kun `babyCross()`): `renderBabyMarks()` rakentaa ainesriveistä (`bmIngLines()`,
+  ilman väliotsikoita) rivit `.bmrow[data-bmi]` = teksti + `<select data-bmk>` (`BM_OPTS`: Ei muutosta / Ei vauvalle / Annoksen jälkeen /
+  Muu ohje…, valittu `.on`) + lisätietokenttä `data-bmt` (piilossa ilman valintaa), ja vaiheista `.bmrow[data-bms]` + kenttä `data-bmst`.
+  Tila `bmIng` (rivin teksti → { k, t }) ja `bmStep` (teksti → t), `loadBabyMarks(r)` avattaessa; uudelleenrakennus Ainekset/Ohje-kentän
+  `change`-tapahtumasta. `carryMarks`: samassa kohdassa muuttunut rivi perii merkinnän, jos vanhaa tekstiä ei enää ole (kirjoitusvirheen
+  korjaus). `collectBabyMarks()` → `baby_marks` (null, jos ei ristiinmerkitty tai merkintöjä ei ole; "muu" ilman tekstiä ohitetaan);
+  mukana `recipeFormState`issa.
 - **Lomakkeiden Tallenna-palkki** `.actions.savebar` (sticky bottom, Tallenna + Peruuta `data-cancel="<näkymän peruutusnappi>"`
   → yleinen click-käsittelijä kutsuu sen `click()`) resepti- ja viinilomakkeessa; virheviesti (`editMsg`, `wineEditMsg`) palkin
   yläpuolella, ja `msg()` näyttää lomakkeen virheet myös `toast`-ilmoituksena. **Kasvavat tekstikentät:** `textarea.grow`
@@ -773,7 +784,7 @@ Ilmaistasossa 1 Gt tilaa ja 5 Gt siirtoa kuukaudessa riittävät tuhansille kuvi
 
 | Taulu | Sarakkeet |
 |---|---|
-| `recipes` | id, title, description, servings, prep_minutes, ingredients (jsonb, lista tekstirivejä), instructions (jsonb, lista vaiheita), tags (text[]), source, image_path (Storage-polku, esim. `<uuid>.jpg`), image_url (vanha ulkoinen osoite, ei enää lomakkeessa), notes, baby_notes (vauvaohje, näkyy vain `…/vauva`-näkymässä), added_on (date, lisäyspäivä, oletus current_date), sort_order (oma järjestys, uusi = max+1 triggerillä `recipes_default_sort`), created_by, created_at, updated_at |
+| `recipes` | id, title, description, servings, prep_minutes, ingredients (jsonb, lista tekstirivejä), instructions (jsonb, lista vaiheita), tags (text[]), source, image_path (Storage-polku, esim. `<uuid>.jpg`), image_url (vanha ulkoinen osoite, ei enää lomakkeessa), notes, baby_notes (vauvaohjeen yhteenveto, näkyy vain `…/vauva`-näkymässä), baby_marks (jsonb, vauvan rivikohtaiset merkinnät `{"ing":[{"l":ainesrivin teksti,"k":"pois"\|"jalkeen"\|"muu","t":lisäteksti}],"step":[{"l":vaiheen teksti,"t":ohje}]}`, check: objekti, enintään 20 000 merkkiä), added_on (date, lisäyspäivä, oletus current_date), sort_order (oma järjestys, uusi = max+1 triggerillä `recipes_default_sort`), created_by, created_at, updated_at |
 | `menus` | id, name (uniikki, = reseptien `menu:`-tagin nimi), subtitle, description, sort |
 | `menu_pages` | id, menu_id, kind (`menu`/`viinilista`/`muu`), title, html, width, height, sort |
 | `meal_plan` | id, day (date), meal (`lounas`/`paivallinen`), sort (järjestys aterian sisällä), title (reseptin nimi tallennushetkellä tai vapaa teksti), recipe_id (null = vapaa teksti; FK recipes, on delete set null), servings (vain alkuperäisellä reseptirivillä), leftover (bool, tähteet), leftover_of (alkuperäinen rivi; FK, on delete set null), created_by, created_at, updated_at (trigger `touch_updated_at`) |
@@ -822,6 +833,14 @@ Redirect URL = sivun osoite.
   `baby_notes` (EI `notes`-kentässä, EI ohjeen vaiheissa). Vauvalistan rivi avaa `#/resepti/<id>/vauva` → `detailBaby`
   → laatikko "🍼 Vauvalle" (`.babybox`) heti metarivin alle; takaisin-nappi → vauvan ruoat. Muualta avattuna resepti on
   ennallaan (ei vauvaohjetta, ei vauvamerkkiä).
+  **Vauvan merkinnät `baby_marks`** (29.11.2026): jokainen poikkeama merkitään sille riville, jota se koskee: aines `k` = `pois`
+  (jätetään vauvalta pois; `t` esim. "jätä pois koko kastikkeesta (kerää nitraattia)"), `jalkeen` (lisätään vasta, kun vauvan annos on
+  otettu sivuun) tai `muu` (`t` pakollinen, esim. "Käytä pelkkää vettä (ei lientä)"); vaihe `t` = mitä vauvan kohdalla tehdään tässä
+  vaiheessa ("Ota vauvan annos sivuun ennen suolaa."). Merkitse myös jokainen vaihe, jossa pois jätetty aines mainitaan ("Ilman
+  selleriä."). `l` = rivin teksti täsmälleen (SQL:ssä `ingredients->>idx` / `instructions->>idx`, ei käsin kirjoitettuna). `baby_notes`
+  = 1–2 virkkeen yhteenveto. Sivulla: `babyMarks(r)` → { ing, step (Map teksti → merkintä), all, used }, `bmBadge(m)` (`.bmk`,
+  `BM_KIND`), aines `li.bm.bm-<k>` > `.bmtxt` + merkki, vaihe `li.bm` > `.bstep` ennen tekstiä; muuttuneen rivin merkintä (ei osumaa)
+  listataan vauvalaatikossa "Merkinnät, joiden rivi on muuttunut". Värit `--baby` / `--babybg` (tumma tila omat).
   Alle 1-vuotiaalle EI: suola (ei myöskään suolattu keitinvesi), sokeri, liemikuutiot/fondit, hunaja, chili, alkoholi,
   makkarat/pekoni/kinkku, feta/oliivit/kaprikset/soija/parmesaani, maksa. **Nitraattia keräävät kasvikset** (Ruokaviraston
   turvallisen käytön ohjeet 2025): pinaatti, nokkonen, punajuuri, lehtisalaatit ja rucola, kiinankaali, lehtikaali, kyssäkaali,
