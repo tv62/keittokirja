@@ -822,8 +822,15 @@ Redirect URL = sivun osoite.
   `baby_notes` (EI `notes`-kentässä, EI ohjeen vaiheissa). Vauvalistan rivi avaa `#/resepti/<id>/vauva` → `detailBaby`
   → laatikko "🍼 Vauvalle" (`.babybox`) heti metarivin alle; takaisin-nappi → vauvan ruoat. Muualta avattuna resepti on
   ennallaan (ei vauvaohjetta, ei vauvamerkkiä).
-  Alle 1-vuotiaalle EI: suola, liemikuutiot, hunaja, pinaatti, punajuuri, nokkonen, chili, alkoholi, makkarat/pekoni/kinkku,
-  feta/oliivit/kaprikset/soija.
+  Alle 1-vuotiaalle EI: suola (ei myöskään suolattu keitinvesi), sokeri, liemikuutiot/fondit, hunaja, chili, alkoholi,
+  makkarat/pekoni/kinkku, feta/oliivit/kaprikset/soija/parmesaani, maksa. **Nitraattia keräävät kasvikset** (Ruokaviraston
+  turvallisen käytön ohjeet 2025): pinaatti, nokkonen, punajuuri, lehtisalaatit ja rucola, kiinankaali, lehtikaali, kyssäkaali,
+  kurpitsat (paitsi kesäkurpitsa), retiisi, **varsiselleri** (myös "lehtisellerin varsi"), fenkoli, **tuoreet yrtit** ja idut,
+  juuresten naatit. Lisäksi ei: öljysiemenet (pellava, chia ym.) ja kokonaiset pähkinät, riisijuoma, kaakao, kassiakaneli,
+  merilevä; varhaisperunaa ei kiinteiden aloitusvaiheessa. Kala: kasvatettu kala rajoituksetta, luonnonkaloilla (hauki, kuha,
+  Itämeren lohi ym.) lapsille käyttörajoituksia. Jauheliha ja siipikarja aina läpikypsiksi; vauvan pala myös kokolihasta
+  (esim. kare) läpikypsäksi. Vauvaohje kertoo konkreettisesti, missä vaiheessa annos otetaan sivuun tai mitä jätetään pois
+  (jos maustettua ei voi erottaa, esim. laatikko tai pyörykkämassa: jätä suola pois kokonaan ja suolaa aikuisten annokset).
 - **Top-lista:** `top`
 - **Menu:** `menu:<Menun nimi>` (iso alkukirjain säilyy, sama kuin `menus.name`)
 - **Päärajaukset:** arki = valintasivun ryhmät (`GRID`): `top`, `kana`, Liha = `nauta`|`lammas`, `poro`, Kala = `kala`|`katkarapu`,
