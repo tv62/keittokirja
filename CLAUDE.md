@@ -111,9 +111,9 @@ sovellusta, tietokantaa tai sääntöjä.** Vastaa käyttäjälle suomeksi.
     siirtyy seuraavaan samanlaiseen paikkaan (arkiruoka ei siirrä la–su illallista; pe päivällinen on arkipäivällinen).
     Ehdotukset ovat vain ehdottajan laitteella, kunnes ne hyväksytään (koko perheelle näkyvät ehdotukset = Toiveet, backlog).
   - **Arkiruoka avautuu valintasivuna** (hyväksytty 11/2026): 2 saraketta ruutuja (iPadilla 3), emoji + nimi + määrä:
-    Top-lista, Kana, Liha, Poro, Kala, Kasvis, Keitot, Pastat, Lisukkeet, Kastikkeet + leveä "Kaikki arkiruoat".
+    Top-lista, Uusi, Kana, Liha, Poro, Kala, Kasvis, Keitot, Pastat, Lisukkeet, Kastikkeet + leveä "Kaikki arkiruoat".
     Tyhjät ryhmät piilotetaan. Ryhmän listassa ylhäällä "← Arkiruoka" ja päärajaukset yhdellä pyyhkäistävällä rivillä.
-  - **Viikonloppuherkut avautuu samanlaisena valintasivuna** (käyttäjän pyyntö 11/2026): Top-lista, Menut, Alkuruoka,
+  - **Viikonloppuherkut avautuu samanlaisena valintasivuna** (käyttäjän pyyntö 11/2026): Top-lista, Uusi, Menut, Alkuruoka,
     Illallinen, Makeat, Poro, Liha, Kala, Kasvis, Pastat, Lisukkeet + leveä "Kaikki viikonloppuherkut".
   - Vauvan ruoissa (ei valintasivua) päärajaukset aina näkyvissä. Pikatagit aina piilossa "🏷 Tagit" -napin takana.
   - **Reseptien järjestys** (11/2026, käyttäjä valitsi "molemmat"): jokaisen oma lajitteluvalinta listan yläpuolella
@@ -238,6 +238,14 @@ sovellusta, tietokantaa tai sääntöjä.** Vastaa käyttäjälle suomeksi.
     C rengas): iso Georgia-numero korostusvärillä ilman palloa, kokkaustilassa tehdyn vaiheen numeron tilalla ✓.
   - **Ainesten väliotsikot otsikkoina** (11/2026): "Kastike:" näytetään lihavoituna Georgia-otsikkona ilman luettelomerkkiä ja
     ilman kaksoispistettä.
+  - **Uusi = reseptiä ei ole vielä kokeiltu** (käyttäjän päätös 29.11.2026; nimi "Uusi" käyttäjän valinta, hylätyt "Kokeilematta" ja
+    "Ei vielä kokeiltu"): vihreä pilleri (taimi-kuvake + "Uusi") reseptirivin kuvakkeiden perässä, valintasivuilla ruutu "Uusi" Top-listan
+    jälkeen (vauvan ruoissa päärajaus), reseptisivulla otsikon alla "Uusi – ei vielä kokeiltu" + muokkaajalle "✓ Merkitse kokeilluksi".
+    Kun kokkaustila lopetetaan Uusi-reseptissä, kysytään "Teittekö tämän ensimmäistä kertaa?" (✓ Merkitse kokeilluksi / Ei vielä).
+    Lomakkeessa ruutu "Uusi (ei vielä kokeiltu)", **uudella reseptillä oletuksena päällä**. Viikkosuunnitelma ei poista merkintää
+    automaattisesti. **Ruokaehdotukset: Uusi-reseptejä voi tarjota, mutta niitä ei painoteta** (ei lisä- eikä miinuskerrointa).
+    Vanhoille resepteille merkintää ei lisätty takautuvasti (käyttäjän päätös 29.11.2026). Reseptilistan lisäysnappi "+ Uusi" → "+ Lisää",
+    ettei se sekoitu Uusi-merkintään (viinikellarin "+ Uusi" ennallaan).
   - **Vauvan ruoissa poikkeamat näkyvät suoraan aineksissa ja vaiheissa** (käyttäjän vaatimus 29.11.2026): vauvan ruoista avattuna
     ainesrivin alla sininen merkki "Ei vauvalle" (rivi yliviivattuna) / "Vauvan annoksen jälkeen" / "Vauvalle: …" ja vaiheen alussa
     sininen laatikko "Vauvalle: …" siinä vaiheessa, jossa tehdään jotain toisin (esim. annos otetaan sivuun). Vauvalaatikko ylhäällä
@@ -302,7 +310,7 @@ sovellusta, tietokantaa tai sääntöjä.** Vastaa käyttäjälle suomeksi.
   5★, Valmis juotavaksi, Laatu vastaa hintaa; Vivino tunnisti pullon Caparsino Riservaksi, ei varmistettu), Gattinara 2021
   (arvio 2015: 4★, Luonteikas, Kallis; juotavuutta ei merkitty, koska 2015:n juotavuus ei koske nuorta 2021:tä). Ei Viinilehden
   arviota: L'Oratoire des Papes 2023 (punainen; vain Blanc arvioitu), Scacciadiavoli Sagrantino 2018 (ei myöskään Alkossa).
-- Top-listalla 11 reseptiä (tilanne 22.11.2026).
+- Top-listalla 11 reseptiä (tilanne 22.11.2026). Uusi-merkintä käyttöön 29.11.2026, ei vielä yhdelläkään reseptillä.
 - "Tonnikalapasta liedellä": alkuperäisessä luki "noin 50 kapriksia". Mahdollisesti 50 g, käyttäjä ei ole vahvistanut.
 
 ## Työnkulku uudessa keskustelussa
@@ -443,7 +451,7 @@ Jokaisella näkymällä on oma `#/`-osoite, joten iPhonen pyyhkäisy taaksepäin
   järjestyksessä (muiden listojen suhteellinen järjestys säilyy) → RPC `set_recipe_order(p_ids, p_pos)`; virheessä palautus.
 - **Reseptirivi** (`recipeItem`, 22.11.2026): `.item.card` (kuvallisella lisäksi `.picr`), `.body` = nimi `.t` + metarivi `.m`, oikealla
   `.side` vain jos menumerkki tai kuva: menumerkki ja `<img class="thumb rthumb">` (56 px, `imgUrl(r, true)`). Ei alkukuvaa, ei päivää.
-  Metarivillä aika · tagit + Top-tähti (`ico("top")`, oma `.ticons`-span viimeisenä)
+  Metarivillä aika · tagit + Top-tähti (`ico("top")`, oma `.ticons`-span) + Uusi-pilleri `newPill()` (`.newtag`) viimeisenä
   kuvakkeina `tagIcons(r)`: järjestys `TAG_ICON`-vakion mukaan (pääaines → ruokalaji → tapa), sama kuvake yhdistetään
   (esim. peruna-kuvake = peruna + lisuke), nimi `aria-label`/`title`-attribuutissa, kuvakkeeton tagi tekstinä perässä.
   `tagLabel(t)` = HTML: kuvake + escapettu nimi (Tagit-chipit, lomake, reseptisivu; älä escapeta uudelleen). Päärajaus-chipit
@@ -466,6 +474,10 @@ Jokaisella näkymällä on oma `#/`-osoite, joten iPhonen pyyhkäisy taaksepäin
   asetukset, haku, tagi, kyna, parsakaali, sailyke, mauste, muut (kassi), timantti, vaaka, raha, tiimalasi, taimi.
   **Uusi kuvake:** piirrä 24 px ruudukkoon samalla viivalla (pyöristetyt päät, ei täyttöä A-tyylissä), tarkista isona ja 17 px:n
   kokoisena vaaleassa ja tummassa tilassa (Playwright-kuvakaappaus), lisää `ICONS`iin. Älä käytä emojeja käyttöliittymässä.
+- **Uusi** (`uusi`-tagi, 29.11.2026): `isNew(r)`, `newPill(teksti)` (`.newtag`, värit `--new` / `--newbg`). Reseptisivulla `.newrow` meta-rivin
+  alla (pilleri + muokkaajalle `data-act="tried"`). `triedAsk` = resepti, jonka kokkaustila juuri lopetettiin (vain Uusi + `canEdit`;
+  nollautuu toista reseptiä avattaessa): `.newask` cookbarin alla, napit `tried` (päivittää tagit ilman `uusi`, ilmoitus) ja `triedno`.
+  `GRID`-ryhmä `["uusi", "taimi", "Uusi", ["uusi"]]` molemmissa ja `PRIMARY.vauvanruoat`, `PRIM_ICON.uusi = "taimi"`.
 - **Resepti:** menumerkki oikeassa yläkulmassa avaa menun. Napit "Lisää Top-listalle" (tähtikuvake) ja "Muokkaa"
   (Poista on lomakkeen alaosassa, ettei sitä paina vahingossa).
   - **Rakenne** (`renderDetail`): `.dtop` (luokka `.haspic`, jos kuva) = `rimg-top` + `.dinfo` (otsikko, kuvaus, meta,
@@ -563,7 +575,7 @@ Jokaisella näkymällä on oma `#/`-osoite, joten iPhonen pyyhkäisy taaksepäin
   Tila `pic.kind`: `none` / `keep` / `new` / `removed` (Peru palauttaa edellisen). Kuvan valinta tekee lomakkeesta muutetun.
 - **Reseptilomake:** tagit valitaan napautettavista chipeistä (`editTags`). Valitun kategorian päärajaukset ensin,
   sitten muut käytössä olevat tagit aakkosjärjestyksessä. Uuden tagin voi kirjoittaa (pilkulla useita) ja lisätä
-  "Lisää"-napilla tai Enterillä. Ruudut ⭐ Top-listalla (`f_top`) ja 🍼 Näytä myös vauvan ruoissa (`f_baby`); kun jälkimmäinen on valittu,
+  "Lisää"-napilla tai Enterillä. Ruudut ⭐ Top-listalla (`f_top`), Uusi (`f_new`, uudella reseptillä valittuna) ja 🍼 Näytä myös vauvan ruoissa (`f_baby`); kun jälkimmäinen on valittu,
   näkyy kenttä 🍼 Vauvaohje (`f_babynotes` → `baby_notes`, tallennetaan vain ristiinmerkitylle, muuten null). Kirjoitettu mutta lisäämätön tagi tallentuu myös. Metatageja ei voi lisätä käsin.
   **Vauvan merkinnät** (`#f_bmwrap` Ohje-kentän alla, näkyy kun `babyCross()`): `renderBabyMarks()` rakentaa ainesriveistä (`bmIngLines()`,
   ilman väliotsikoita) rivit `.bmrow[data-bmi]` = teksti + `<select data-bmk>` (`BM_OPTS`: Ei muutosta / Ei vauvalle / Annoksen jälkeen /
@@ -897,15 +909,16 @@ Redirect URL = sivun osoite.
   (esim. kare) läpikypsäksi. Vauvaohje kertoo konkreettisesti, missä vaiheessa annos otetaan sivuun tai mitä jätetään pois
   (jos maustettua ei voi erottaa, esim. laatikko tai pyörykkämassa: jätä suola pois kokonaan ja suolaa aikuisten annokset).
 - **Top-lista:** `top`
+- **Uusi (ei vielä kokeiltu):** `uusi`. **Kun Claude lisää reseptin, siihen tulee `uusi`-tagi**, ellei käyttäjä kerro jo tehneensä sitä.
 - **Menu:** `menu:<Menun nimi>` (iso alkukirjain säilyy, sama kuin `menus.name`)
-- **Päärajaukset:** arki = valintasivun ryhmät (`GRID`): `top`, `kana`, Liha = `nauta`|`lammas`, `poro`, Kala = `kala`|`katkarapu`,
+- **Päärajaukset:** arki = valintasivun ryhmät (`GRID`): `top`, `uusi`, `kana`, Liha = `nauta`|`lammas`, `poro`, Kala = `kala`|`katkarapu`,
   `kasvis`, Keitot = `keitto`, Pastat = `pasta`, `lisuke`, `kastike`; viikonloppu = valintasivun ryhmät: `top`, Menut = `menu:`-tagi,
   `alkuruoka`, `illallinen`, `makeat`, `poro`, Liha = `nauta`|`lammas`, Kala = `kala`|`katkarapu`, `kasvis`, Pastat = `pasta`, `lisuke`;
-  vauvan ruoat = `top`, `sose`, `sormiruoka`
+  vauvan ruoat = `top`, `uusi`, `sose`, `sormiruoka`; viikonloppuherkuissa myös `uusi` Top-listan jälkeen
 - **Muut tagit** pienillä kirjaimilla: esim. `kala`, `keitto`, `uuniruoka`, `pasta`, `poro`, `feta`, `linssi`, `marjat`, `peruna`,
   `kastike`, `marinadi`, `katkarapu`, `pizza`, `lammas`, `papu`, `helppo`, `sienet`; vauvan ruoissa `sose`, `sormiruoka`
 - Lisukkeet (perunat, salaatit ym.) saavat `lisuke`-tagin. Kasvisruoka-lisuke voi saada myös `kasvis`-tagin.
-- Kategoria-, top- ja menu-tagit ovat "metatageja" (`isMeta`), eikä niitä näytetä tavallisina tageina.
+- Kategoria-, top-, uusi- ja menu-tagit ovat "metatageja" (`isMeta`), eikä niitä näytetä tavallisina tageina.
 - **Kuvakkeet** `TAG_ICON`-vakiossa (keittokirja.html): tagi → `ICONS`-kuvakeavain. Uudelle tagille lisää rivi sinne (ja tarvittaessa
   uusi piirretty kuvake `ICONS`iin, ks. Kuvakkeet); muuten tagi näkyy listarivillä tekstinä. Nykyiset: kuvake samanniminen kuin tagi,
   paitsi lisuke → peruna. Pata-tagilla ja Arkiruoka-osiolla on sama pata-kuvake.
@@ -922,6 +935,7 @@ Redirect URL = sivun osoite.
   kastikkeet/dipit/marinadit lisukkeena (tyypillisesti 4), alkuruoka-bruschetta 2 palaa per hlö,
   vauvan sose n. 1 dl per ateria (lihasose 1–1½ rkl), vauvan pikkupihvit 2–3 per ateria.
 - Jos kategoriaa ei kerrota, päättele se ja kerro valinta. Lisää sopivat päärajaustagit (kana/nauta/kasvis jne.).
+- Lisää uudelle reseptille `uusi`-tagi (ei vielä kokeiltu), ellei käyttäjä kerro jo tehneensä sitä; mainitse se raportissa.
 - Pelkkä linkki → tallenna `source` ja pyydä käyttäjää liittämään ohjeen teksti (iCloud ja monet sivut estävät lukemisen).
 - Käytä SQL:ssä dollar-quotingia (`$t$...$t$`, `$j$[...]$j$::jsonb`).
 - Raportoi lopuksi lyhyesti, mitä lisättiin ja mitä tulkintoja tehtiin.

@@ -552,6 +552,19 @@
   header .gear .ic { width: 1.05em; height: 1.05em; display: block; }
   .ticons .ic { width: 1.05em; height: 1.05em; vertical-align: -.2em; }
   .pstar .ic { width: .9em; height: .9em; vertical-align: -.1em; color: var(--muted); }
+  /* Uusi = ei vielä kokeiltu (tagi "uusi") */
+  :root { --new: #3f6b2b; --newbg: #e6f0dc; }
+  @media (prefers-color-scheme: dark) { :root { --new: #a9d18e; --newbg: #223019; } }
+  .newtag { display: inline-flex; align-items: center; gap: 3px; padding: 1px 8px 1px 6px; border-radius: 999px; font-size: .78rem;
+    font-weight: 600; line-height: 1.5; color: var(--new); background: var(--newbg); white-space: nowrap; vertical-align: 1px; }
+  .newtag .ic { width: 1.05em; height: 1.05em; }
+  .newrow { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 6px 0 2px; }
+  .newrow .newtag { font-size: .85rem; }
+  .newrow .link { min-height: 36px; color: var(--new); font-weight: 600; padding: 6px 2px; }
+  .newask { margin: 12px 0 4px; padding: 12px 14px; border-radius: 12px; border-left: 4px solid var(--new); background: var(--newbg); }
+  .newask p { margin: 0 0 10px; font-weight: 600; color: var(--ink); }
+  .newask p .ic { color: var(--new); }
+  .newask button { margin: 0 8px 0 0; }
   .shpan .ic { color: var(--muted); }
   .shq { color: var(--muted); } .shq .ic { width: 20px; height: 20px; }
   .shaisle .ic { width: 1.25em; height: 1.25em; vertical-align: -.3em; margin-right: 2px; }
@@ -801,7 +814,7 @@
     <h2 id="listTitle" style="margin:6px 0 14px">Kaikki reseptit</h2>
     <div class="search">
       <input id="q" type="search" placeholder="Hae nimellä tai aineksella…" autocomplete="off" enterkeyhint="search">
-      <button class="primary edit-only" id="newBtn">+ Uusi</button>
+      <button class="primary edit-only" id="newBtn" aria-label="Lisää uusi resepti">+ Lisää</button>
     </div>
     <div class="subgrid hidden" id="subGrid"></div>
     <div class="chips primary" id="primaryChips"></div>
@@ -848,6 +861,9 @@
       <datalist id="menuList"></datalist>
       <label style="display:flex;align-items:center;gap:8px;color:var(--ink)">
         <input type="checkbox" id="f_top" style="width:auto;margin:0"> <span class="ici" data-ic="top"></span> Top-listalla
+      </label>
+      <label style="display:flex;align-items:center;gap:8px;color:var(--ink)">
+        <input type="checkbox" id="f_new" style="width:auto;margin:0"> <span class="ici" data-ic="taimi"></span> Uusi <span class="muted">(ei vielä kokeiltu)</span>
       </label>
       <label id="f_babywrap" style="display:flex;align-items:center;gap:8px;color:var(--ink)">
         <input type="checkbox" id="f_baby" style="width:auto;margin:0"> <span class="ici" data-ic="vauva"></span> Näytä myös vauvan ruoissa
@@ -1335,7 +1351,7 @@
     ["menut", "menu", "Menut"], ["viinit", "viini", "Viinikellari"], ["viikko", "viikko", "Viikkosuunnitelma"]];
   // Päärajaukset kategorioittain: [tagi, otsikko]. "@menu" = reseptit, joilla on menu. Kuvake tulee TAG_ICON/PRIM_ICON-vakiosta.
   const PRIMARY = {
-    vauvanruoat: [["top", "Top-lista"], ["sose", "Soseet"], ["sormiruoka", "Sormiruoat"]],
+    vauvanruoat: [["top", "Top-lista"], ["uusi", "Uusi"], ["sose", "Soseet"], ["sormiruoka", "Sormiruoat"]],
   };
   // Tagien kuvakkeet. Listarivillä tagit näkyvät pelkkinä kuvakkeina tässä järjestyksessä (pääaines → ruokalaji → tapa),
   // samanlaiset kuvakkeet yhdistetään. Tagi ilman kuvaketta näkyy tekstinä. Muualla (Tagit-valinta, lomake, resepti) kuvake + nimi.
@@ -1346,7 +1362,7 @@
     sormiruoka: "sormiruoka", alkuruoka: "alkuruoka", illallinen: "illallinen", makeat: "makeat",
     uuniruoka: "uuniruoka", pata: "pata", helppo: "helppo",
   };
-  const PRIM_ICON = { top: "top", "@menu": "menu" };
+  const PRIM_ICON = { top: "top", uusi: "taimi", "@menu": "menu" };
   const TAG_ORDER = Object.keys(TAG_ICON);
   const tagRank = (t) => { const i = TAG_ORDER.indexOf(t); return i < 0 ? 1e9 : i; };
   const tagLabel = (t) => (TAG_ICON[t] ? ico(TAG_ICON[t]) + " " : "") + esc(t); // HTML: kuvake + nimi
@@ -1354,14 +1370,14 @@
   // Osoitteet #/reseptit/<kategoria> (valintasivu) ja #/reseptit/<kategoria>/<avain | "kaikki"> (lista).
   const GRID = {
     arkiruoka: { all: "Kaikki arkiruoat", groups: [
-      ["top", "top", "Top-lista", ["top"]], ["kana", "kana", "Kana", ["kana"]], ["liha", "liha", "Liha", ["nauta", "lammas"]],
+      ["top", "top", "Top-lista", ["top"]], ["uusi", "taimi", "Uusi", ["uusi"]], ["kana", "kana", "Kana", ["kana"]], ["liha", "liha", "Liha", ["nauta", "lammas"]],
       ["poro", "poro", "Poro", ["poro"]], ["kala", "kala", "Kala", ["kala", "katkarapu"]], ["kasvis", "kasvis", "Kasvis", ["kasvis"]],
       ["keitto", "keitto", "Keitot", ["keitto"]], ["pasta", "pasta", "Pastat", ["pasta"]], ["lisuke", "peruna", "Lisukkeet", ["lisuke"]],
       ["kastike", "kastike", "Kastikkeet", ["kastike"]],
     ] },
     // "@menu" = reseptit, joilla on menu (näytetään menuittain ryhmiteltynä).
     viikonloppuherkut: { all: "Kaikki viikonloppuherkut", groups: [
-      ["top", "top", "Top-lista", ["top"]], ["menut", "menu", "Menut", ["@menu"]], ["alkuruoka", "alkuruoka", "Alkuruoka", ["alkuruoka"]],
+      ["top", "top", "Top-lista", ["top"]], ["uusi", "taimi", "Uusi", ["uusi"]], ["menut", "menu", "Menut", ["@menu"]], ["alkuruoka", "alkuruoka", "Alkuruoka", ["alkuruoka"]],
       ["illallinen", "illallinen", "Illallinen", ["illallinen"]], ["makeat", "makeat", "Makeat", ["makeat"]], ["poro", "poro", "Poro", ["poro"]],
       ["liha", "liha", "Liha", ["nauta", "lammas"]], ["kala", "kala", "Kala", ["kala", "katkarapu"]], ["kasvis", "kasvis", "Kasvis", ["kasvis"]],
       ["pasta", "pasta", "Pastat", ["pasta"]], ["lisuke", "peruna", "Lisukkeet", ["lisuke"]],
@@ -1371,7 +1387,10 @@
   const groupOff = (g) => g[3].includes("@menu") && hidden.has("menut");   // Menut-ryhmä pois, jos menut piilossa
   const gridGroup = (cat, k) => GRID[cat]?.groups.find((g) => g[0] === k && !groupOff(g));
   const COURSE_ORDER = ["alkuruoka", "illallinen", "makeat"];
-  const isMeta = (t) => !!CATS[t] || t === "top" || t.startsWith("menu:");
+  // "uusi" = reseptiä ei ole vielä kokeiltu (käyttäjän päätös 29.11.2026); merkintä poistetaan "Merkitse kokeilluksi" -napista.
+  const isMeta = (t) => !!CATS[t] || t === "top" || t === "uusi" || t.startsWith("menu:");
+  const isNew = (r) => (r.tags || []).includes("uusi");
+  const newPill = (txt) => `<span class="newtag">${ico("taimi")} ${txt || "Uusi"}</span>`;
   const menuOf = (r) => { const t = (r.tags || []).find((x) => x.startsWith("menu:")); return t ? t.slice(5) : null; };
   const plainTags = (r) => (r.tags || []).filter((t) => !isMeta(t));
   const catOf = (r) => Object.keys(CATS).find((c) => (r.tags || []).includes(c)) || "";
@@ -2285,8 +2304,8 @@
   function recipeItem(r, hideMenu, sorting) {
     const menu = hideMenu || hidden.has("menut") ? null : menuOf(r);
     const top = (r.tags || []).includes("top");
-    const icons = [tagIcons(r), top ? `<span class="ticons"><span class="ti" role="img" aria-label="Top-listalla" title="Top-listalla">${ico("top")}</span></span>` : ""]
-      .filter(Boolean).join(" ");
+    const icons = [tagIcons(r), top ? `<span class="ticons"><span class="ti" role="img" aria-label="Top-listalla" title="Top-listalla">${ico("top")}</span></span>` : "",
+      isNew(r) ? newPill() : ""].filter(Boolean).join(" ");
     const meta = [r.prep_minutes ? esc(fmtTime(r.prep_minutes)) : "", icons].filter(Boolean).join(" · ");
     const tu = imgUrl(r, true);
     const pic = tu ? `<img class="thumb rthumb" src="${esc(tu)}" alt="" loading="lazy">` : "";
@@ -2766,8 +2785,9 @@
   }
   const bmBadge = (m) => `<span class="bmk">${ico("vauva")} <b>${BM_KIND[m.k]}${m.k === "muu" ? ":" : ""}</b>${
     m.t ? (m.k === "muu" ? " " : " · ") + esc(m.t) : ""}</span>`;
+  let triedAsk = null; // resepti, jonka kokkaus juuri lopetettiin: kysytään "Merkitse kokeilluksi"
   function openRecipe(r, baby) {
-    if (detailId !== r.id) { detailPlan = null; timerSheet = false; }
+    if (detailId !== r.id) { detailPlan = null; timerSheet = false; triedAsk = null; }
     detailId = r.id;
     detailBaby = !!baby && (r.tags || []).includes("vauvanruoat");
     renderDetail(r);
@@ -2816,6 +2836,8 @@
         ${r.added_on ? `<span>${ico("viikko")} Lisätty ${fiDate(r.added_on)}</span>` : ""}
         ${plainTags(r).length ? `<span>${plainTags(r).sort((a, b) => tagRank(a) - tagRank(b)).map((t) => TAG_ICON[t] ? tagLabel(t) : ico("tagi") + " " + esc(t)).join(", ")}</span>` : ""}
       </div>
+      ${isNew(r) ? `<div class="newrow">${newPill("Uusi – ei vielä kokeiltu")}${canEdit && triedAsk !== r.id
+        ? ` <button type="button" class="link" data-act="tried">✓ Merkitse kokeilluksi</button>` : ""}</div>` : ""}
       ${detailBaby && (r.baby_notes || bmk.all.length) ? `<div class="babybox"><strong>${ico("vauva")} Vauvalle</strong>${
         r.baby_notes ? `<div class="notes">${esc(r.baby_notes)}</div>` : ""}${
         bmk.used.size ? `<p class="bmhint">Vauvaa koskevat kohdat on merkitty aineksiin ja ohjeeseen ${ico("vauva")}-merkillä.</p>` : ""}${
@@ -2837,6 +2859,10 @@
         (r.instructions || []).length ? ` Ohjeen ajasta (${ico("ajastin")}) käynnistyy ajastin.` : ""}</p>` : ""}
       ${st.on && timerSheet ? timerSheetHtml() : ""}
       ${detailPlan ? detailPlanHtml() : ""}
+      ${triedAsk === r.id && isNew(r) && canEdit ? `<div class="newask" role="group" aria-label="Merkitäänkö kokeilluksi">
+        <p>${ico("taimi")} Teittekö tämän ensimmäistä kertaa?</p>
+        <button type="button" class="primary" data-act="tried">✓ Merkitse kokeilluksi</button>
+        <button type="button" data-act="triedno">Ei vielä</button></div>` : ""}
       </div>
       </div>
       <div class="dcols ${ings && side ? "two" : ""}">
@@ -2937,7 +2963,7 @@
       case "cook":
         st.on = !st.on; timerSheet = false;
         if (st.on) { detailPlan = null; st.lockOk = await lockScreen(); }
-        else { st.ing.clear(); st.st.clear(); if (!timersActive()) unlockScreen(); }
+        else { st.ing.clear(); st.st.clear(); if (!timersActive()) unlockScreen(); if (isNew(r) && canEdit) triedAsk = r.id; }
         renderDetail(r);
         break;
       case "tsheet": timerSheet = !timerSheet; renderDetail(r); if (timerSheet) document.querySelector(".tsheet")?.scrollIntoView({ block: "nearest" }); break;
@@ -2949,6 +2975,17 @@
         break;
       }
       case "edit": go(`#/resepti/${r.id}/muokkaa`); break;
+      case "triedno": triedAsk = null; renderDetail(r); break;
+      case "tried": {
+        b.disabled = true;
+        const { data, error } = await sb.from("recipes").update({ tags: (r.tags || []).filter((t) => t !== "uusi") }).eq("id", r.id).select().single();
+        if (error) { b.disabled = false; return toast("Tallennus epäonnistui: " + error.message, true); }
+        recipes[recipes.findIndex((x) => x.id === r.id)] = data;
+        triedAsk = null;
+        renderDetail(data);
+        toast("Merkitty kokeilluksi.");
+        break;
+      }
       case "top": {
         const isTop = (r.tags || []).includes("top");
         const tags = isTop ? (r.tags || []).filter((t) => t !== "top") : [...(r.tags || []), "top"];
@@ -3676,7 +3713,7 @@
   let editTags = new Set();
   const FORM_IDS = ["f_title", "f_category", "f_menu", "f_description", "f_servings", "f_prep", "f_added",
                     "f_ingredients", "f_instructions", "f_source", "f_notes", "f_babynotes", "f_newtag"];
-  const recipeFormState = () => JSON.stringify([...FORM_IDS.map((id) => $(id).value.trim()), $("f_top").checked, $("f_baby").checked, [...editTags].sort(), recipePic.kind,
+  const recipeFormState = () => JSON.stringify([...FORM_IDS.map((id) => $(id).value.trim()), $("f_top").checked, $("f_new").checked, $("f_baby").checked, [...editTags].sort(), recipePic.kind,
     collectBabyMarks()]);
 
   function openEditor(r, cat) {
@@ -3695,6 +3732,7 @@
     $("f_category").value = curCat;
     $("f_menu").value = r ? (menuOf(r) || "") : "";
     $("f_top").checked = !!r && (r.tags || []).includes("top");
+    $("f_new").checked = r ? isNew(r) : true; // uusi resepti on oletuksena kokeilematon
     $("f_baby").checked = !!r && catOf(r) !== "vauvanruoat" && (r.tags || []).includes("vauvanruoat");
     $("f_babynotes").value = r?.baby_notes || "";
     loadBabyMarks(r);
@@ -3836,6 +3874,7 @@
       tags: [...new Set([
         ...($("f_category").value ? [$("f_category").value] : []),
         ...($("f_top").checked ? ["top"] : []),
+        ...($("f_new").checked ? ["uusi"] : []),
         ...(babyCross() ? ["vauvanruoat"] : []),
         ...($("f_menu").value.trim() ? ["menu:" + $("f_menu").value.trim().replace(/\s+/g, " ")] : []),
         ...editTags,
