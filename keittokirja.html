@@ -2495,23 +2495,29 @@
   // Äänetön tila (29.11.2026): Web Audio on iOS:ssä oletuksena "ambient" (ja "transient" samoin), jonka äänetön tila mykistää.
   // Soidessa audioSession.type = "playback" (iOS 17+): soi äänettömässäkin tilassa mediaäänenvoimakkuudella, mutta keskeyttää
   // muun äänen (esim. musiikin). Kun mikään ajastin ei soi, takaisin "auto" (ambient), ettei käynnistys tai tauko keskeytä musiikkia.
-  let actx = null, lastBeep = 0, loudAudio = false;
+  // 29.11.2026: ääni toimi ensimmäisellä kerralla, mutta ei enää myöhemmin. iOS (erityisesti kotivalikon sovellus, WebKit-bugi 291892)
+  // voi jättää AudioContextin äänettömäksi, kun sivu on käynyt taustalla, vaikka tila näyttää "running". Siksi taustalla käynnin
+  // jälkeen (actxHid) seuraava napautus sulkee vanhan ja luo uuden AudioContextin. Avaus click/touchend-tapahtumasta: kosketuksen
+  // pointerdown ei ole iOS:ssä käyttäjän aktivointi, joten ääntä ei voinut avata siitä.
+  let actx = null, actxHid = false, lastBeep = 0, loudAudio = false;
   function audioLoud(on) {
     if (on === loudAudio) return; loudAudio = on;
     try { if (navigator.audioSession) navigator.audioSession.type = on ? "playback" : "auto"; } catch {}
   }
   function audioUnlock() {
     try {
-      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
-      if (actx.state !== "running") actx.resume();
+      if (actx && (actxHid || actx.state === "closed" || actx.state === "interrupted")) { try { actx.close(); } catch {} actx = null; }
+      if (!actx) { actx = new (window.AudioContext || window.webkitAudioContext)(); actxHid = false; }
+      if (actx.state !== "running") actx.resume().catch(() => {});
     } catch {}
   }
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden" && actx) actxHid = true; });
   function beep() {
     audioLoud(true);
     try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch {}
     if (!actx) return;
     try {
-      if (actx.state !== "running") actx.resume();
+      if (actx.state !== "running") actx.resume().catch(() => {});
       const t0 = actx.currentTime + 0.03;
       for (let i = 0; i < 3; i++) {
         const o = actx.createOscillator(), g = actx.createGain(), t = t0 + i * 0.28;
@@ -2625,8 +2631,8 @@
     if (card) delete card.dataset.state; // napit uudelleen
     tickTimers();
   };
-  // Sivun latauksen jälkeen ääni avataan ensimmäisestä napautuksesta (iOS), jos ajastimia on.
-  document.addEventListener("pointerdown", () => { if (timers.length) audioUnlock(); }, { passive: true });
+  // Sivun latauksen tai taustalla käynnin jälkeen ääni avataan seuraavasta napautuksesta (iOS), jos ajastimia on.
+  for (const ev of ["touchend", "click"]) document.addEventListener(ev, () => { if (timers.length) audioUnlock(); }, { capture: true, passive: true });
   addEventListener("resize", placeDock);
   renderDock();
 

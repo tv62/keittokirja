@@ -215,7 +215,8 @@ sovellusta, tietokantaa tai sääntöjä.** Vastaa käyttäjälle suomeksi.
     Valmis: kortti oranssiksi ja vilkkuu, äänimerkki 2,5 s välein kunnes ✓ (kuittaa) tai lisäaika; myöhemmin "Valmis 3 min sitten".
     **Ääni kuuluu myös äänettömässä tilassa** (käyttäjän toive 29.11.2026, iPad ei soittanut): soidessa ääni toistetaan kuten media
     (mediaäänenvoimakkuudella, iOS/iPadOS 17+); sivuvaikutus: soiva ajastin keskeyttää muun äänen, esim. musiikin. Käynnissä ja tauolla
-    oleva ajastin ei keskeytä mitään.
+    oleva ajastin ei keskeytä mitään. Ääni toimi ensin vain kerran (29.11.2026): taustalla käynnin jälkeen ääni avataan uudelleen
+    seuraavasta napautuksesta (uusi äänikanava), ks. tekninen osio.
     **Rajoitus:** soi vain, kun keittokirja on auki näytöllä (käynnissä oleva ajastin pitää näytön päällä kuten kokkaustila); ennen
     iOS 17:ää äänetön tila mykistää äänen. Hylätty vaihtoehto: iPhonen Kello-ajastin Pikakomennon kautta.
   - **Lomakkeissa Tallenna-palkki alareunassa** (22.11.2026): resepti- ja viinilomakkeen Tallenna + Peruuta pysyvät näytön
@@ -500,8 +501,11 @@ Jokaisella näkymällä on oma `#/`-osoite, joten iPhonen pyyhkäisy taaksepäin
     tekstin tai tilan muuttuessa, `dataset.v`). Soiva ja näkyvissä → `beep()` 2,5 s välein (Web Audio, kolme 880 Hz piippausta, `vibrate` jos tuettu).
     **Äänetön tila:** `audioLoud(true)` asettaa soidessa `navigator.audioSession.type = "playback"` (ohittaa äänettömän tilan, keskeyttää muun
     äänen) ja `tickTimers` palauttaa `"auto"`:n (`audioLoud(false)`), kun mikään ei soi tai ajastimia ei ole (oletus "ambient" ja
-    "transient" mykistyvät äänettömässä tilassa). Testi: init-skriptissä `navigator.audioSession`-olio, jonka `type`-asetukset kirjataan. `audioUnlock()` luo/jatkaa AudioContextin napautuksessa (iOS vaatii); sivun
-    latauksen jälkeen ensimmäinen `pointerdown` avaa sen. **Sijainti:** oletus kiinteä alareuna; ≥ 760 px kiinteä oikea alakulma (300 px).
+    "transient" mykistyvät äänettömässä tilassa). Testi: init-skriptissä `navigator.audioSession`-olio, jonka `type`-asetukset kirjataan. `audioUnlock()` luo/jatkaa AudioContextin napautuksessa (iOS vaatii):
+    jos sivu on käynyt taustalla (`actxHid`, `visibilitychange` hidden) tai tila on closed/interrupted, vanha suljetaan ja luodaan uusi
+    (iOS voi jättää taustalla käyneen kontekstin äänettömäksi, vaikka tila on "running"; WebKit-bugi 291892, erityisesti kotivalikon
+    sovellus). Kun ajastimia on, jokainen `touchend`/`click` (capture) kutsuu sitä (EI `pointerdown`: kosketuksen pointerdown ei ole iOS:ssä
+    käyttäjän aktivointi). Testi: `visibilityState` ylikirjoitetaan `Object.defineProperty`llä + `visibilitychange`, sitten klikkaus. **Sijainti:** oletus kiinteä alareuna; ≥ 760 px kiinteä oikea alakulma (300 px).
     `placeDock()` (route, resize, `renderDock`, tilan muutos ja **`renderDetail`in lopussa**, koska `#detail`-innerHTML irrottaa palkin) siirtää
     reseptisivulla ≥ 760 px palkin `#detail .dinfo`:n ensimmäiseksi lapseksi ja antaa luokan `.inpage` (`position: static; float: right`;
     `.dinfo:has(> .tdock.inpage)` = `flow-root`, sen `.tsheet/.dplan/.babybox/.sugg` saavat `overflow: hidden`, jotta tausta ei jää palkin alle);
