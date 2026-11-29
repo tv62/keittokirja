@@ -310,7 +310,7 @@ sovellusta, tietokantaa tai sääntöjä.** Vastaa käyttäjälle suomeksi.
   5★, Valmis juotavaksi, Laatu vastaa hintaa; Vivino tunnisti pullon Caparsino Riservaksi, ei varmistettu), Gattinara 2021
   (arvio 2015: 4★, Luonteikas, Kallis; juotavuutta ei merkitty, koska 2015:n juotavuus ei koske nuorta 2021:tä). Ei Viinilehden
   arviota: L'Oratoire des Papes 2023 (punainen; vain Blanc arvioitu), Scacciadiavoli Sagrantino 2018 (ei myöskään Alkossa).
-- Top-listalla 11 reseptiä (tilanne 22.11.2026). Uusi-merkintä käyttöön 29.11.2026, ei vielä yhdelläkään reseptillä.
+- Top-listalla 11 reseptiä (tilanne 22.11.2026). Uusi-merkintä käyttöön 29.11.2026 (ensimmäisenä Peperonata-pasta).
 - "Tonnikalapasta liedellä": alkuperäisessä luki "noin 50 kapriksia". Mahdollisesti 50 g, käyttäjä ei ole vahvistanut.
 
 ## Työnkulku uudessa keskustelussa
