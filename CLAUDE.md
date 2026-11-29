@@ -216,9 +216,17 @@ sovellusta, tietokantaa tai sääntöjä.** Vastaa käyttäjälle suomeksi.
     **Ääni kuuluu myös äänettömässä tilassa** (käyttäjän toive 29.11.2026, iPad ei soittanut): soidessa ääni toistetaan kuten media
     (mediaäänenvoimakkuudella, iOS/iPadOS 17+); sivuvaikutus: soiva ajastin keskeyttää muun äänen, esim. musiikin. Käynnissä ja tauolla
     oleva ajastin ei keskeytä mitään. Ääni toimi ensin vain kerran (29.11.2026): taustalla käynnin jälkeen ääni avataan uudelleen
-    seuraavasta napautuksesta (uusi äänikanava), ks. tekninen osio.
+    seuraavasta napautuksesta (uusi äänikanava), ks. tekninen osio. Käyttäjä vahvisti 29.11.2026 äänen toimivan.
+    **Äänenvoimakkuus nollassa → ei ääntä** (käyttäjä pitää sivunäppäimillä äänen yleensä nollassa): sivu ei voi nostaa eikä edes
+    tunnistaa iPadin äänenvoimakkuutta. Siksi (käyttäjän valinnat 29.11.2026): **käynnistysääni** = lyhyt nouseva kaksoispiippaus
+    ajastinta käynnistettäessä (sama äänitila kuin hälytyksellä: jos sitä ei kuule, ei kuule hälytystäkään → nosta ääntä) ja
+    **visuaalinen hälytys** = soidessa koko näytön ikkuna, joka vilkkuu oranssin ja tummanpunaisen välillä (1,2 s jakso): ravisteleva
+    ajastinkuvake, iso "Valmis!" (useita: "2 ajastinta valmiina"), ajastimen nimi, "Aika on kulunut" / "Valmis 3 min sitten" ja isot
+    napit ✓ Kuittaa ja +N min sekä "Piilota (ajastin soi edelleen)" (vain tämä soitto; lisäajan jälkeen ikkuna tulee taas).
+    Hylätyt 29.11.2026: muistutusteksti paneelissa ja Kello-sovelluksen ajastin Pikakomennon kautta (sovellusvaihto joka kerta,
+    keittokirja ei näe Kellon ajastinta; käyttäjä voi käyttää Siriä "ajastin 10 minuuttia").
     **Rajoitus:** soi vain, kun keittokirja on auki näytöllä (käynnissä oleva ajastin pitää näytön päällä kuten kokkaustila); ennen
-    iOS 17:ää äänetön tila mykistää äänen. Hylätty vaihtoehto: iPhonen Kello-ajastin Pikakomennon kautta.
+    iOS 17:ää äänetön tila mykistää äänen.
   - **Lomakkeissa Tallenna-palkki alareunassa** (22.11.2026): resepti- ja viinilomakkeen Tallenna + Peruuta pysyvät näytön
     alareunassa (`position: sticky`). Pitkät tekstikentät kasvavat tekstin mittaisiksi. Lomakkeen virheviesti myös ilmoituksena.
   - **Ohjetekstit näkyvät 5 kertaa** (22.11.2026): raahausohjeet (viikko, kellarikartta) ja ostoslistan kolme ohjetta; kerta =
@@ -498,7 +506,14 @@ Jokaisella näkymällä on oma `#/`-osoite, joten iPhonen pyyhkäisy taaksepäin
     jonka ✕ on "Lopeta"-tilassa, `.tdelarm`, tilassa `:del`), `armDel(id)` (4 s paluuajastin `delArmT`, null = peru); `data-tdel` käynnissä
     tai tauolla: 1. napautus virittää, toinen poistaa vasta ≥ 400 ms myöhemmin (`delArmAt`); muu napautus palkissa perii virityksen. Tauko/jatka = SVG-kuvakkeet `ICO_PAUSE` / `ICO_PLAY`
     (`.svgi`, `currentColor`; älä käytä ⏸/▶-merkkejä, iOS piirtää ne emojeina); tauolla `.tt`:n perässä `.tpz` (`tickTimers` päivittää `.tt`:n vain
-    tekstin tai tilan muuttuessa, `dataset.v`). Soiva ja näkyvissä → `beep()` 2,5 s välein (Web Audio, kolme 880 Hz piippausta, `vibrate` jos tuettu).
+    tekstin tai tilan muuttuessa, `dataset.v`). Soiva ja näkyvissä → `beep()` 2,5 s välein (Web Audio `tone(seq, gain)`, kolme 880 Hz piippausta,
+    `vibrate` jos tuettu). `startTimer` → `startBeep()` (660 + 990 Hz, gain 0,45, `audioLoud(true)` + `loudUntil` = 1,5 s, jottei `tickTimers`
+    palauta "auto"-tilaa kesken piippauksen). Lisäaika `snooze(t)`, napin teksti `addLabel(t)` (yhteiset kortille ja hälytysikkunalle).
+    **Hälytysikkuna** `#talarm` (`alarmEl`, `.talarm`, z-index 90 palkin päällä, `body.alarm-on` estää vierityksen): `tickTimers` → `renderAlarm(soivat)`
+    (piirtää uudelleen vain, kun allekirjoitus id:end:minuutit muuttuu; tyhjä lista piilottaa; ensimmäisellä näytöllä fokus ✓-nappiin).
+    Napit `data-aok` (= `removeTimer`), `data-aadd` (= `snooze`), `data-ahide` (lisää soivien `alarmKey(t)` = `id:end` joukkoon `alarmHidden`).
+    Vilkkuminen `@keyframes taflash` (askel 50 %: #e8590c ↔ #7c1d0f), `prefers-reduced-motion` → pehmeä `taflashsoft` 2,4 s; kuvake `tashake`.
+    Testeissä ikkuna peittää palkin: piilota se (`#talarm [data-ahide]`) ennen palkin nappeja tai käytä ikkunan nappeja.
     **Äänetön tila:** `audioLoud(true)` asettaa soidessa `navigator.audioSession.type = "playback"` (ohittaa äänettömän tilan, keskeyttää muun
     äänen) ja `tickTimers` palauttaa `"auto"`:n (`audioLoud(false)`), kun mikään ei soi tai ajastimia ei ole (oletus "ambient" ja
     "transient" mykistyvät äänettömässä tilassa). Testi: init-skriptissä `navigator.audioSession`-olio, jonka `type`-asetukset kirjataan. `audioUnlock()` luo/jatkaa AudioContextin napautuksessa (iOS vaatii):
