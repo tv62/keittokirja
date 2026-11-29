@@ -111,6 +111,27 @@
   .babybox { margin: 14px 0 4px; padding: 12px 14px; border-radius: 12px; background: var(--card);
     border: 1px solid var(--line); border-left: 4px solid #6aa5d8; }
   .babybox strong { display: block; margin-bottom: 4px; }
+  .babybox .bmhint { margin: 6px 0 0; font-size: .88rem; color: var(--muted); }
+  .babybox .bmlost { margin: 6px 0 0; padding-left: 18px; font-size: .88rem; }
+  /* Vauvan merkinnät aineksissa ja vaiheissa (baby_marks, vain vauvan ruoista avattuna) */
+  :root { --baby: #2c6a9e; --babybg: #e5f0f9; }
+  @media (prefers-color-scheme: dark) { :root { --baby: #9ccaf0; --babybg: #1d2a36; } }
+  ul.ing li.bm-pois > .bmtxt { text-decoration: line-through; color: var(--muted); }
+  .bmk { display: block; width: fit-content; margin: 3px 0 2px; padding: 3px 10px; border-radius: 10px; font-size: .84rem;
+    line-height: 1.35; color: var(--baby); background: var(--babybg); }
+  .bmk .ic, .bstep .ic { vertical-align: -.2em; }
+  .bstep { display: block; margin: 0 0 6px; padding: 6px 10px; border-radius: 8px; border-left: 3px solid var(--baby);
+    background: var(--babybg); color: var(--ink); font-size: .95rem; }
+  .bstep b, .bmk b { color: var(--baby); }
+  .bmed { margin-top: 10px; padding: 10px 12px; border: 1px solid var(--line); border-left: 4px solid #6aa5d8; border-radius: 12px; }
+  .bmed > p { margin: 0 0 8px; font-size: .88rem; }
+  .bmed h4 { margin: 12px 0 4px; font-size: .95rem; }
+  .bmrow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 6px 0; border-top: 1px solid var(--line); }
+  .bmrow:first-of-type { border-top: none; }
+  .bmrow .bmline { flex: 1 1 120px; font-size: .92rem; }
+  .bmrow select { flex: 0 1 auto; width: auto; max-width: 100%; margin: 0; min-height: 40px; padding: 6px 8px; font-size: .88rem; color: var(--muted); }
+  .bmrow select.on { color: var(--baby); font-weight: 600; border-color: var(--baby); }
+  .bmrow input { flex: 1 1 100%; margin: 0; }
   a { color: var(--accent); word-break: break-word; }
   .home { display: grid; gap: 14px; margin-top: 8px; }
   @media (min-width: 600px) { .home { grid-template-columns: 1fr 1fr; } .home .wide { grid-column: 1 / -1; } }
@@ -845,6 +866,14 @@
       <textarea class="grow" id="f_ingredients" placeholder="2 dl kermaa&#10;1 sipuli"></textarea>
       <label for="f_instructions">Ohje (yksi vaihe per rivi)</label>
       <textarea class="grow" id="f_instructions" placeholder="Kuullota sipuli voissa.&#10;Lisää kerma ja keitä hiljalleen."></textarea>
+      <div id="f_bmwrap" class="bmed hidden">
+        <label style="margin-top:0"><span class="ici" data-ic="vauva"></span> Vauvan merkinnät aineksiin ja vaiheisiin</label>
+        <p class="muted">Ainekset: <b>Ei vauvalle</b> = jätetään vauvalta pois, <b>Annoksen jälkeen</b> = lisätään vasta, kun vauvan annos
+          on otettu sivuun, <b>Muu ohje</b> = kirjoita itse. Vaiheisiin kirjoitetaan, mitä vauvan kohdalla tehdään toisin.
+          Merkinnät näkyvät vain, kun resepti avataan vauvan ruoista.</p>
+        <div id="f_bming"></div>
+        <div id="f_bmstep"></div>
+      </div>
       <label>Tagit <span style="font-size:.85rem">(napauta valitaksesi)</span></label>
       <div class="chips tagpick" id="f_tagpick" role="group" aria-label="Tagit"></div>
       <div class="search" style="margin:0">
@@ -2726,6 +2755,17 @@
       <p class="dpnow">${esc(dayLabel(day))} ${MEAL_LC[meal]}: ${now.length ? "suunniteltu jo " + esc(now.join(", ")) : "vapaa"}</p>
       <div class="actions"><button type="button" class="primary" data-act="dpgo">Jatka ›</button><button type="button" data-act="dpcancel">Peruuta</button></div></div>`;
   }
+  // Vauvan merkinnät (baby_marks, 29.11.2026): rivikohtaiset poikkeamat, jotka näkyvät vain vauvan ruoista avattuna.
+  // Rivi tunnistetaan tekstistä (l), joten muuttunut rivi ei saa väärää merkintää; sellainen näytetään vauvalaatikossa.
+  const BM_KIND = { pois: "Ei vauvalle", jalkeen: "Vauvan annoksen jälkeen", muu: "Vauvalle" };
+  function babyMarks(r) {
+    const bm = r.baby_marks || {}, ing = new Map(), step = new Map(), all = [];
+    for (const m of Array.isArray(bm.ing) ? bm.ing : []) if (m && typeof m.l === "string" && BM_KIND[m.k]) { ing.set(m.l, m); all.push(m); }
+    for (const m of Array.isArray(bm.step) ? bm.step : []) if (m && typeof m.l === "string" && m.t) { step.set(m.l, m); all.push(m); }
+    return { ing, step, all, used: new Set() };
+  }
+  const bmBadge = (m) => `<span class="bmk">${ico("vauva")} <b>${BM_KIND[m.k]}${m.k === "muu" ? ":" : ""}</b>${
+    m.t ? (m.k === "muu" ? " " : " · ") + esc(m.t) : ""}</span>`;
   function openRecipe(r, baby) {
     if (detailId !== r.id) { detailPlan = null; timerSheet = false; }
     detailId = r.id;
@@ -2742,13 +2782,22 @@
     const src = r.source ? (safeUrl(r.source) ? `<a href="${esc(r.source)}" target="_blank" rel="noopener">${esc(r.source)}</a>` : esc(r.source)) : "";
     const menu = hidden.has("menut") ? null : menuOf(r);
     const isTop = (r.tags || []).includes("top");
+    const bmk = detailBaby ? babyMarks(r) : null; // vauvan merkinnät rivien tekstin mukaan
     const ings = (r.ingredients || []).map((i, k) => {
       const t = asText(i);
-      return isSub(t) ? `<li class="sub">${esc(t.replace(/\s*:\s*$/, ""))}</li>`
+      if (isSub(t)) return `<li class="sub">${esc(t.replace(/\s*:\s*$/, ""))}</li>`;
+      const m = bmk && bmk.ing.get(t);
+      if (m) bmk.used.add(m);
+      return m ? `<li data-ing="${k}" class="bm bm-${m.k} ${st.ing.has(k) ? "done" : ""}"><span class="bmtxt">${scaleLine(t, f)}</span>${bmBadge(m)}</li>`
         : `<li data-ing="${k}" class="${st.ing.has(k) ? "done" : ""}">${scaleLine(t, f)}</li>`;
     }).join("");
-    const steps = (r.instructions || []).map((s, k) =>
-      `<li data-step="${k}" class="${st.st.has(k) ? "done" : ""}">${st.on ? timeChips(esc(asText(s)), k) : esc(asText(s))}</li>`).join("");
+    const steps = (r.instructions || []).map((s, k) => {
+      const t = asText(s), m = bmk && bmk.step.get(t);
+      if (m) bmk.used.add(m);
+      return `<li data-step="${k}" class="${m ? "bm " : ""}${st.st.has(k) ? "done" : ""}">${m ? `<span class="bstep">${ico("vauva")} <b>Vauvalle:</b> ${esc(m.t)}</span>` : ""}${
+        st.on ? timeChips(esc(t), k) : esc(t)}</li>`;
+    }).join("");
+    const bmLost = bmk ? bmk.all.filter((m) => !bmk.used.has(m)) : [];
     const lockNote = st.lockOk ? "Näyttö pysyy päällä." : "Tämä selain ei pysty pitämään näyttöä päällä.";
     $("detail").classList.toggle("cooking", st.on);
     const hasPic = !!imgUrl(r);
@@ -2767,7 +2816,11 @@
         ${r.added_on ? `<span>${ico("viikko")} Lisätty ${fiDate(r.added_on)}</span>` : ""}
         ${plainTags(r).length ? `<span>${plainTags(r).sort((a, b) => tagRank(a) - tagRank(b)).map((t) => TAG_ICON[t] ? tagLabel(t) : ico("tagi") + " " + esc(t)).join(", ")}</span>` : ""}
       </div>
-      ${detailBaby && r.baby_notes ? `<div class="babybox"><strong>${ico("vauva")} Vauvalle</strong><div class="notes">${esc(r.baby_notes)}</div></div>` : ""}
+      ${detailBaby && (r.baby_notes || bmk.all.length) ? `<div class="babybox"><strong>${ico("vauva")} Vauvalle</strong>${
+        r.baby_notes ? `<div class="notes">${esc(r.baby_notes)}</div>` : ""}${
+        bmk.used.size ? `<p class="bmhint">Vauvaa koskevat kohdat on merkitty aineksiin ja ohjeeseen ${ico("vauva")}-merkillä.</p>` : ""}${
+        bmLost.length ? `<p class="bmhint">Merkinnät, joiden rivi on muuttunut:</p><ul class="bmlost">${bmLost.map((m) =>
+          `<li>${esc(m.l)}: ${esc(m.k ? BM_KIND[m.k] + (m.t ? " · " + m.t : "") : m.t)}</li>`).join("")}</ul>` : ""}</div>` : ""}
       ${suggBoxHtml(r)}
       <div class="cookbar">
         ${r.servings ? `<div class="stepper ${st.on ? "locked" : ""}" role="group" aria-label="Annosmäärä${st.on ? " (lukittu kokkauksen ajaksi)" : ""}"
@@ -3623,7 +3676,8 @@
   let editTags = new Set();
   const FORM_IDS = ["f_title", "f_category", "f_menu", "f_description", "f_servings", "f_prep", "f_added",
                     "f_ingredients", "f_instructions", "f_source", "f_notes", "f_babynotes", "f_newtag"];
-  const recipeFormState = () => JSON.stringify([...FORM_IDS.map((id) => $(id).value.trim()), $("f_top").checked, $("f_baby").checked, [...editTags].sort(), recipePic.kind]);
+  const recipeFormState = () => JSON.stringify([...FORM_IDS.map((id) => $(id).value.trim()), $("f_top").checked, $("f_baby").checked, [...editTags].sort(), recipePic.kind,
+    collectBabyMarks()]);
 
   function openEditor(r, cat) {
     editingId = r ? r.id : null;
@@ -3643,6 +3697,7 @@
     $("f_top").checked = !!r && (r.tags || []).includes("top");
     $("f_baby").checked = !!r && catOf(r) !== "vauvanruoat" && (r.tags || []).includes("vauvanruoat");
     $("f_babynotes").value = r?.baby_notes || "";
+    loadBabyMarks(r);
     syncBabyBox();
     $("menuList").innerHTML = [...new Set(recipes.map(menuOf).filter(Boolean))]
       .map((m) => `<option value="${esc(m)}"></option>`).join("");
@@ -3691,9 +3746,75 @@
     // Vauva piilotettu tältä käyttäjältä → ruksi ja kenttä piiloon, mutta arvot säilyvät tallennuksessa.
     $("f_babywrap").classList.toggle("hidden", hidden.has("vauvanruoat") || ["vauvanruoat", ""].includes($("f_category").value));
     $("f_babynoteswrap").classList.toggle("hidden", hidden.has("vauvanruoat") || !babyCross());
+    $("f_bmwrap").classList.toggle("hidden", hidden.has("vauvanruoat") || !babyCross());
+    renderBabyMarks();
   }
   $("f_category").onchange = () => { renderTagPick(); syncBabyBox(); };
   $("f_baby").onchange = syncBabyBox;
+
+  // Vauvan merkinnät lomakkeessa: ainesrivi → { k: pois|jalkeen|muu, t }, vaihe → teksti. Avaimena rivin teksti.
+  let bmIng = new Map(), bmStep = new Map(), bmLastIng = [], bmLastStep = [];
+  const bmIngLines = () => lines($("f_ingredients").value).filter((t) => !isSub(t));
+  const bmStepLines = () => lines($("f_instructions").value);
+  const BM_OPTS = [["", "Ei muutosta"], ["pois", "Ei vauvalle"], ["jalkeen", "Annoksen jälkeen"], ["muu", "Muu ohje…"]];
+  const bmPh = (k) => (k === "muu" ? "Mitä vauvalle tehdään? (esim. vettä liemen tilalle)" : "Lisätieto (valinnainen)");
+  function loadBabyMarks(r) {
+    const m = r ? babyMarks(r) : null;
+    bmIng = new Map(m ? [...m.ing].map(([l, x]) => [l, { k: x.k, t: x.t || "" }]) : []);
+    bmStep = new Map(m ? [...m.step].map(([l, x]) => [l, x.t]) : []);
+    bmLastIng = bmIngLines(); bmLastStep = bmStepLines();
+  }
+  // Muokattu rivi (sama kohta, uusi teksti) perii merkinnän, jos vanhaa tekstiä ei ole enää listassa (esim. kirjoitusvirheen korjaus).
+  function carryMarks(map, oldL, newL) {
+    newL.forEach((l, i) => {
+      const o = oldL[i];
+      if (!map.has(l) && o !== undefined && o !== l && map.has(o) && !newL.includes(o)) map.set(l, map.get(o));
+    });
+  }
+  function renderBabyMarks() {
+    if ($("f_bmwrap").classList.contains("hidden")) return;
+    const ing = bmIngLines(), stp = bmStepLines();
+    carryMarks(bmIng, bmLastIng, ing); carryMarks(bmStep, bmLastStep, stp);
+    bmLastIng = ing; bmLastStep = stp;
+    $("f_bming").innerHTML = ing.length ? `<h4>Ainekset</h4>` + ing.map((l, i) => {
+      const m = bmIng.get(l) || { k: "", t: "" };
+      return `<div class="bmrow" data-bmi="${i}"><div class="bmline">${esc(l)}</div>
+        <select data-bmk class="${m.k ? "on" : ""}" aria-label="Vauvalle: ${esc(l)}">${BM_OPTS.map(([v, n]) => `<option value="${v}" ${v === m.k ? "selected" : ""}>${n}</option>`).join("")}</select>
+        <input data-bmt class="${m.k ? "" : "hidden"}" maxlength="200" value="${esc(m.t || "")}" placeholder="${bmPh(m.k)}" aria-label="Lisätieto: ${esc(l)}"></div>`;
+    }).join("") : "";
+    $("f_bmstep").innerHTML = stp.length ? `<h4>Vaiheet</h4>` + stp.map((l, i) =>
+      `<div class="bmrow" data-bms="${i}"><div class="bmline"><b>${i + 1}.</b> ${esc(l.length > 110 ? l.slice(0, 107) + "…" : l)}</div>
+        <input data-bmst maxlength="300" value="${esc(bmStep.get(l) || "")}" placeholder="Vauvalle tässä vaiheessa… (tyhjä = ei muutosta)" aria-label="Vauvalle vaiheessa ${i + 1}"></div>`).join("") : "";
+  }
+  function collectBabyMarks() {
+    if (!babyCross()) return null;
+    const ing = [...new Set(bmIngLines())], stp = [...new Set(bmStepLines())];
+    carryMarks(bmIng, bmLastIng, ing); carryMarks(bmStep, bmLastStep, stp);
+    const out = {
+      ing: ing.filter((l) => { const m = bmIng.get(l); return m && m.k && (m.k !== "muu" || m.t); })
+        .map((l) => { const m = bmIng.get(l); return m.t ? { l, k: m.k, t: m.t } : { l, k: m.k }; }),
+      step: stp.filter((l) => bmStep.get(l)).map((l) => ({ l, t: bmStep.get(l) })),
+    };
+    return out.ing.length || out.step.length ? out : null;
+  }
+  $("f_bmwrap").addEventListener("change", (e) => {
+    const row = e.target.closest("[data-bmi]");
+    if (!row || !e.target.matches("[data-bmk]")) return;
+    const l = bmLastIng[+row.dataset.bmi], k = e.target.value, inp = row.querySelector("[data-bmt]");
+    if (k) bmIng.set(l, { k, t: inp.value.trim() }); else bmIng.delete(l);
+    inp.classList.toggle("hidden", !k);
+    e.target.classList.toggle("on", !!k);
+    inp.placeholder = bmPh(k);
+    if (k === "muu" && !inp.value) inp.focus();
+  });
+  $("f_bmwrap").addEventListener("input", (e) => {
+    const r1 = e.target.closest("[data-bmi]");
+    if (r1 && e.target.matches("[data-bmt]")) { const m = bmIng.get(bmLastIng[+r1.dataset.bmi]); if (m) m.t = e.target.value.trim(); }
+    const r2 = e.target.closest("[data-bms]");
+    if (r2) { const l = bmLastStep[+r2.dataset.bms], v = e.target.value.trim(); if (v) bmStep.set(l, v); else bmStep.delete(l); }
+  });
+  $("f_ingredients").addEventListener("change", renderBabyMarks);
+  $("f_instructions").addEventListener("change", renderBabyMarks);
 
   $("cancelBtn").onclick = () => {
     const c = $("f_category").value;
@@ -3722,6 +3843,7 @@
       source: $("f_source").value.trim() || null,
       notes: $("f_notes").value.trim() || null,
       baby_notes: babyCross() ? ($("f_babynotes").value.trim() || null) : null,
+      baby_marks: collectBabyMarks(),
     };
     const old = editingId ? recipes.find((x) => x.id === editingId) : null;
     const saveTxt = $("saveBtn").textContent;
