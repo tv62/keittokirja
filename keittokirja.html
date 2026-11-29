@@ -2492,7 +2492,14 @@
     if (!timersActive() && !cookingNow()) unlockScreen();
   }
   // Ääni: Web Audio -piippaus (kolme lyhyttä), toistuu 2,5 s välein kunnes kuitataan. iOS vaatii äänen avaamisen napautuksesta.
-  let actx = null, lastBeep = 0;
+  // Äänetön tila (29.11.2026): Web Audio on iOS:ssä oletuksena "ambient" (ja "transient" samoin), jonka äänetön tila mykistää.
+  // Soidessa audioSession.type = "playback" (iOS 17+): soi äänettömässäkin tilassa mediaäänenvoimakkuudella, mutta keskeyttää
+  // muun äänen (esim. musiikin). Kun mikään ajastin ei soi, takaisin "auto" (ambient), ettei käynnistys tai tauko keskeytä musiikkia.
+  let actx = null, lastBeep = 0, loudAudio = false;
+  function audioLoud(on) {
+    if (on === loudAudio) return; loudAudio = on;
+    try { if (navigator.audioSession) navigator.audioSession.type = on ? "playback" : "auto"; } catch {}
+  }
   function audioUnlock() {
     try {
       actx = actx || new (window.AudioContext || window.webkitAudioContext)();
@@ -2500,7 +2507,7 @@
     } catch {}
   }
   function beep() {
-    try { if (navigator.audioSession) navigator.audioSession.type = "transient"; } catch {}
+    audioLoud(true);
     try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch {}
     if (!actx) return;
     try {
@@ -2552,7 +2559,7 @@
     tickTimers(); placeDock();
   }
   function tickTimers() {
-    if (!timers.length) return;
+    if (!timers.length) { audioLoud(false); return; }
     const now = Date.now(); let ringing = false;
     for (const t of timers) {
       const c = dockEl.querySelector(`[data-tid="${t.id}"]`); if (!c) continue;
@@ -2579,6 +2586,7 @@
       }
     }
     if (ringing && document.visibilityState === "visible" && now - lastBeep > 2500) { lastBeep = now; beep(); }
+    if (!ringing) audioLoud(false);
   }
   setInterval(tickTimers, 500);
   dockEl.onclick = (e) => {

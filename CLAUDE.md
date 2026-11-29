@@ -213,8 +213,11 @@ sovellusta, tietokantaa tai sääntöjä.** Vastaa käyttäjälle suomeksi.
     sulkeutuu ✓:stä tai 8 s viimeisen napautuksen jälkeen. Toimii käynnissä ja tauolla (ei soidessa); vähennys ei vie alle 1 s:n
     (liian iso miinusnappi himmeänä).
     Valmis: kortti oranssiksi ja vilkkuu, äänimerkki 2,5 s välein kunnes ✓ (kuittaa) tai lisäaika; myöhemmin "Valmis 3 min sitten".
-    **Rajoitus:** soi vain, kun keittokirja on auki näytöllä (käynnissä oleva ajastin pitää näytön päällä kuten kokkaustila); iPhonen
-    äänetön tila voi mykistää äänen. Hylätty vaihtoehto: iPhonen Kello-ajastin Pikakomennon kautta.
+    **Ääni kuuluu myös äänettömässä tilassa** (käyttäjän toive 29.11.2026, iPad ei soittanut): soidessa ääni toistetaan kuten media
+    (mediaäänenvoimakkuudella, iOS/iPadOS 17+); sivuvaikutus: soiva ajastin keskeyttää muun äänen, esim. musiikin. Käynnissä ja tauolla
+    oleva ajastin ei keskeytä mitään.
+    **Rajoitus:** soi vain, kun keittokirja on auki näytöllä (käynnissä oleva ajastin pitää näytön päällä kuten kokkaustila); ennen
+    iOS 17:ää äänetön tila mykistää äänen. Hylätty vaihtoehto: iPhonen Kello-ajastin Pikakomennon kautta.
   - **Lomakkeissa Tallenna-palkki alareunassa** (22.11.2026): resepti- ja viinilomakkeen Tallenna + Peruuta pysyvät näytön
     alareunassa (`position: sticky`). Pitkät tekstikentät kasvavat tekstin mittaisiksi. Lomakkeen virheviesti myös ilmoituksena.
   - **Ohjetekstit näkyvät 5 kertaa** (22.11.2026): raahausohjeet (viikko, kellarikartta) ja ostoslistan kolme ohjetta; kerta =
@@ -494,8 +497,10 @@ Jokaisella näkymällä on oma `#/`-osoite, joten iPhonen pyyhkäisy taaksepäin
     jonka ✕ on "Lopeta"-tilassa, `.tdelarm`, tilassa `:del`), `armDel(id)` (4 s paluuajastin `delArmT`, null = peru); `data-tdel` käynnissä
     tai tauolla: 1. napautus virittää, toinen poistaa vasta ≥ 400 ms myöhemmin (`delArmAt`); muu napautus palkissa perii virityksen. Tauko/jatka = SVG-kuvakkeet `ICO_PAUSE` / `ICO_PLAY`
     (`.svgi`, `currentColor`; älä käytä ⏸/▶-merkkejä, iOS piirtää ne emojeina); tauolla `.tt`:n perässä `.tpz` (`tickTimers` päivittää `.tt`:n vain
-    tekstin tai tilan muuttuessa, `dataset.v`). Soiva ja näkyvissä → `beep()` 2,5 s välein (Web Audio, kolme 880 Hz piippausta, `navigator.audioSession.type =
-    "transient"` jos tuettu, `vibrate` jos tuettu). `audioUnlock()` luo/jatkaa AudioContextin napautuksessa (iOS vaatii); sivun
+    tekstin tai tilan muuttuessa, `dataset.v`). Soiva ja näkyvissä → `beep()` 2,5 s välein (Web Audio, kolme 880 Hz piippausta, `vibrate` jos tuettu).
+    **Äänetön tila:** `audioLoud(true)` asettaa soidessa `navigator.audioSession.type = "playback"` (ohittaa äänettömän tilan, keskeyttää muun
+    äänen) ja `tickTimers` palauttaa `"auto"`:n (`audioLoud(false)`), kun mikään ei soi tai ajastimia ei ole (oletus "ambient" ja
+    "transient" mykistyvät äänettömässä tilassa). Testi: init-skriptissä `navigator.audioSession`-olio, jonka `type`-asetukset kirjataan. `audioUnlock()` luo/jatkaa AudioContextin napautuksessa (iOS vaatii); sivun
     latauksen jälkeen ensimmäinen `pointerdown` avaa sen. **Sijainti:** oletus kiinteä alareuna; ≥ 760 px kiinteä oikea alakulma (300 px).
     `placeDock()` (route, resize, `renderDock`, tilan muutos ja **`renderDetail`in lopussa**, koska `#detail`-innerHTML irrottaa palkin) siirtää
     reseptisivulla ≥ 760 px palkin `#detail .dinfo`:n ensimmäiseksi lapseksi ja antaa luokan `.inpage` (`position: static; float: right`;
