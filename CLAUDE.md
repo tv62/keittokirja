@@ -357,7 +357,12 @@ sovellusta, tietokantaa tai sääntöjä.** Vastaa käyttäjälle suomeksi.
   vuosikerrat; viinikaappi 12 °C): Faustino I GR 2016 2024–2032, Sagrantino 2018 2025–2033, Boschetti Gomba Barolo 2020 2025–2032,
   Caparsa Chianti Classico 2020 2023–2029 (ei lähdettä; Riservana pidempi), Gattinara 2021 2027–2036 (Vinous 2027–, kauppa 2024–2030:
   valittiin kriitikon mukaan → Odota), L'Oratoire des Papes 2023 2026–2033, Norton Privada 2023 2025–2031. Juotujen viinien ikkunoita ei
-  arvioitu (ei pulloja). `food_tags` täytetty 32 viinille `food_pairing`-tekstin mukaan; 16 viiniltä puuttuu ruokapari, joten tagitkin.
+  arvioitu (ei pulloja). `food_tags` täytetty 32 viinille `food_pairing`-tekstin mukaan. Samana iltana (käyttäjän pyyntö) ruokapari ja
+  tagit myös 20 muulle viinille, joten kaikilla 52 viinillä on molemmat: 10 Viinilehden ruokasuosituksesta omin sanoin (osa toisen
+  vuosikerran arviosta), 5 muista lähteistä (Systembolaget, maahantuoja/kauppa: Rioja Santiago, Montecillo, Mont-Redon, Ogier 2021,
+  Gran Mirador), 5 tyylin mukaan ilman tuottajan suositusta (Comai Sauvignon, Oberrotweil Spätburgunder, Silanus Joven, Terre del Barolo
+  Rocche, osin Gran Mirador). Samalla rypäleet 6 viinille lähteistä (Sénéchaux, Mont-Redon, Ogier 2021, Montecillo, Rioja Santiago,
+  López de Haro). Tommasi Valpolicella Ripasso 2021 on kahdesti (kaksi riviä, kumpikin yksi juontikerta; ei yhdistetty).
   Kaikki kellarin viinit punaisia: kala- ja kanaruoille ei ole kellarista ehdotusta (Viiniksi kertoo viinityypin).
 - Top-listalla 11 reseptiä (tilanne 22.11.2026). Uusi-merkintä käyttöön 29.11.2026 (ensimmäisenä Peperonata-pasta).
 - Grilli-osio 30.11.2026: aluksi vain kaksi arkiruoan marinadia ristiinmerkitty (Marinadi broilerille, Kanan maustaminen salaattiin).
