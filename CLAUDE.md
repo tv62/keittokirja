@@ -116,7 +116,9 @@ sovellusta, tietokantaa tai sääntöjä.** Vastaa käyttäjälle suomeksi.
     Ehdotukset ovat vain ehdottajan laitteella, kunnes ne hyväksytään (koko perheelle näkyvät ehdotukset = Toiveet, backlog).
   - **Arkiruoka avautuu valintasivuna** (hyväksytty 11/2026): 2 saraketta ruutuja (iPadilla 3), emoji + nimi + määrä:
     Top-lista, Uusi, Kana, Liha, Poro, Kala, Kasvis, Keitot, Pastat, Lisukkeet, Kastikkeet + leveä "Kaikki arkiruoat".
-    Tyhjät ryhmät piilotetaan. Ryhmän listassa ylhäällä "← Arkiruoka" ja päärajaukset yhdellä pyyhkäistävällä rivillä.
+    Tyhjät ryhmät piilotetaan, **paitsi Top-lista ja Uusi, jotka näkyvät aina** (myös "0 reseptiä") kahtena ensimmäisenä ruutuna
+    (käyttäjän toive 30.11.2026: kun kortit eivät vaihtele paikkaa, navigointi on miellyttävämpää; tyhjässä ryhmässä ohjeteksti).
+    Ryhmän listassa ylhäällä "← Arkiruoka" ja päärajaukset yhdellä pyyhkäistävällä rivillä.
   - **Grilli** (käyttäjän päätös 30.11.2026, Clauden ehdotuksen mukaan): oma etusivun osio ja reseptikategoria `grilli`, kuvake
     pallogrilli (piirretty samaan tyyliin kuin pata) tavallisella sävyllä, ei punaisena (käyttäjän toive 30.11.2026: neutraalimpi;
     musta kaasugrilli -luonnokset A/B/C hylättiin, vanha muoto jäi). **Kuten vauvan ruoat:** osiossa voi olla pelkkiä grillireseptejä
@@ -124,9 +126,10 @@ sovellusta, tietokantaa tai sääntöjä.** Vastaa käyttäjälle suomeksi.
     Viikonloppuherkuissa ja Grillissä). Aluksi tavallinen lista ilman valintasivua; päärajaukset pyyhkäistävällä rivillä: Top, Uusi,
     Liha (nauta/lammas/poro), Kana, Kala, Kasvis, Lisukkeet, Marinadit ja kastikkeet (tyhjät piilossa). Ruutuvalintasivu (`GRID`) vasta,
     kun reseptejä on enemmän. **Grilliruokia ehdotetaan viikkosuunnitelmaan vain touko–syyskuussa** (omat ja ristiinmerkityt).
-  - **Viikonloppuherkut avautuu samanlaisena valintasivuna** (käyttäjän pyyntö 11/2026): Top-lista, Uusi, Menut (linkki menulistaan), Alkuruoka,
-    Illallinen, Makeat, Poro, Liha, Kala, Kasvis, Pastat, Lisukkeet + leveä "Kaikki viikonloppuherkut".
-  - Vauvan ruoissa ja Grillissä (ei valintasivua) päärajaukset aina näkyvissä (tyhjät rajaukset piilossa 30.11.2026 alkaen). Pikatagit aina piilossa "🏷 Tagit" -napin takana.
+  - **Viikonloppuherkut avautuu samanlaisena valintasivuna** (käyttäjän pyyntö 11/2026): Top-lista, Uusi, Alkuruoka,
+    Illallinen, Makeat, Poro, Liha, Kala, Kasvis, Pastat, Lisukkeet, **Menut viimeisenä** (linkki menulistaan; käyttäjän toive 30.11.2026,
+    pysyvä paikka) + leveä "Kaikki viikonloppuherkut". Top-lista ja Uusi aina näkyvissä kuten arkiruoassa.
+  - Vauvan ruoissa ja Grillissä (ei valintasivua) päärajaukset aina näkyvissä (tyhjät rajaukset piilossa 30.11.2026 alkaen, paitsi Top ja Uusi, jotka näkyvät aina). Pikatagit aina piilossa "🏷 Tagit" -napin takana.
   - **Reseptien järjestys** (11/2026, käyttäjä valitsi "molemmat"): jokaisen oma lajitteluvalinta listan yläpuolella
     (Uusimmat ensin / Oma järjestys / Aakkosjärjestys / Vanhimmat ensin / Nopeimmat ensin) + oma yhteinen järjestys, jota
     muokkaajat raahaavat (↕ Järjestä näkyy vain Oma järjestys -valinnassa). **Oletus kaikissa listoissa Uusimmat ensin**
@@ -405,7 +408,8 @@ Jokaisella näkymällä on oma `#/`-osoite, joten iPhonen pyyhkäisy taaksepäin
   tietokannan check-rajoite, `my_visible_cats()` ja reseptien RLS-säännön kategorialista). Reititys, lista, haku ja lomake toimivat
   sen jälkeen automaattisesti.
 - **Valintasivu (`GRID`):** `GRID[kategoria] = { all, groups: [[avain, kuvake, otsikko, tagit, linkki?]] }` (arkiruoka ja viikonloppuherkut).
-  **Linkkiruutu** (5. alkio = osoite, nyt vain Menut → `#/menut`): ruudussa menujen määrä ("1 menu", `data-link`), ei näy ryhmälistan
+  **Aina näkyvät** `ALWAYS` = top, uusi (ruutu myös 0 reseptillä; tyhjässä ryhmässä listan teksti `EMPTY_MSG[avain]` ilman hakua ja
+  tagia, muuten "Ei osumia."). **Linkkiruutu** (5. alkio = osoite, nyt vain Menut → `#/menut`, viimeisenä): ruudussa menujen määrä ("1 menu", `data-link`), ei näy ryhmälistan
   chip-rivillä eikä `gridGroup`issa (vanha osoite `…/viikonloppuherkut/menut` → etusivu); ruoan lisäyksessä se on rajaus `@menu`.
   Ryhmään kuuluu resepti, jolla on mikä tahansa ryhmän tageista (`hasTag(r, t)`; erikoistagi `"@menu"` = reseptillä on menu,
   ryhmä näytetään menuittain ryhmiteltynä `menuMode`, ja `groupOff(g)` piilottaa sen, jos menut on piilotettu).
@@ -418,7 +422,7 @@ Jokaisella näkymällä on oma `#/`-osoite, joten iPhonen pyyhkäisy taaksepäin
 - **Reseptilista:** päärajaukset `PRIMARY`-vakiossa kategorioittain (grilli ja vauvan ruoat; GRID-kategorioissa ryhmät): rivi
   `[avain, otsikko, tagit?]` (ilman tageja = `[avain]`, mikä tahansa riittää), `primOf(cat)` → `[avain, kuvake, otsikko, tagit]` (sama muoto
   kuin GRID-ryhmissä; käytössä listassa, ruoan lisäyksessä ja lomakkeen tagijärjestyksessä). Listalla tyhjät rajaukset piilotetaan
-  (paitsi valittu), ja yli 4 rajauksen rivi on pyyhkäistävä (`.scroll`, valittu keskitetään `centerChip()`, myös `show()`:n jälkeen,
+  (paitsi valittu ja `ALWAYS` = top, uusi), ja yli 4 rajauksen rivi on pyyhkäistävä (`.scroll`, valittu keskitetään `centerChip()`, myös `show()`:n jälkeen,
   koska piilossa olevaa riviä ei voi vierittää). Pikatagit piilossa "🏷 Tagit" -napin takana. "Menut"-ryhmä (`@menu`) ryhmittelee menuittain, järjestys `COURSE_ORDER` = alkuruoka → illallinen → makeat.
 - **Järjestys** (`#sortBar`, piilossa valintasivulla ja Menut-ryhmittelyssä): `sortMode` (`SORTS`: oma = `sort_order`, az,
   uusin/vanhin = `added_on` (null loppuun, sitten `created_at`), nopein = `prep_minutes`, tasatilanteessa nimi), oletus `uusin`,
@@ -897,9 +901,10 @@ Redirect URL = sivun osoite.
 - **Uusi (ei vielä kokeiltu):** `uusi`. **Kun Claude lisää reseptin, siihen tulee `uusi`-tagi**, ellei käyttäjä kerro jo tehneensä sitä.
 - **Menu:** `menu:<Menun nimi>` (iso alkukirjain säilyy, sama kuin `menus.name`)
 - **Päärajaukset:** arki = valintasivun ryhmät (`GRID`): `top`, `uusi`, `kana`, Liha = `nauta`|`lammas`, `poro`, Kala = `kala`|`katkarapu`,
-  `kasvis`, Keitot = `keitto`, Pastat = `pasta`, `lisuke`, `kastike`; viikonloppu = valintasivun ryhmät: `top`, Menut = `menu:`-tagi,
-  `alkuruoka`, `illallinen`, `makeat`, `poro`, Liha = `nauta`|`lammas`, Kala = `kala`|`katkarapu`, `kasvis`, Pastat = `pasta`, `lisuke`;
-  vauvan ruoat = `top`, `uusi`, `sose`, `sormiruoka`; viikonloppuherkuissa myös `uusi` Top-listan jälkeen; grilli ks. edellä
+  `kasvis`, Keitot = `keitto`, Pastat = `pasta`, `lisuke`, `kastike`; viikonloppu = valintasivun ryhmät: `top`, `uusi`,
+  `alkuruoka`, `illallinen`, `makeat`, `poro`, Liha = `nauta`|`lammas`, Kala = `kala`|`katkarapu`, `kasvis`, Pastat = `pasta`, `lisuke`,
+  Menut = `menu:`-tagi (viimeisenä);
+  vauvan ruoat = `top`, `uusi`, `sose`, `sormiruoka`; grilli ks. edellä. `top` ja `uusi` näkyvät aina, myös tyhjinä
 - **Muut tagit** pienillä kirjaimilla: esim. `kala`, `keitto`, `uuniruoka`, `pasta`, `poro`, `feta`, `linssi`, `marjat`, `peruna`,
   `kastike`, `marinadi`, `katkarapu`, `pizza`, `lammas`, `papu`, `helppo`, `sienet`; vauvan ruoissa `sose`, `sormiruoka`
 - Lisukkeet (perunat, salaatit ym.) saavat `lisuke`-tagin. Kasvisruoka-lisuke voi saada myös `kasvis`-tagin.
