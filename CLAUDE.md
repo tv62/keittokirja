@@ -114,6 +114,11 @@ sovellusta, tietokantaa tai sääntöjä.** Vastaa käyttäjälle suomeksi.
     Rivitasolla pyydetyn ehdotuksen tähteet tulevat heti näkyviin: hyväksytyt ruoat pysyvät paikallaan, hyväksymätön ehdotus
     siirtyy seuraavaan samanlaiseen paikkaan (arkiruoka ei siirrä la–su illallista; pe päivällinen on arkipäivällinen).
     Ehdotukset ovat vain ehdottajan laitteella, kunnes ne hyväksytään (koko perheelle näkyvät ehdotukset = Toiveet, backlog).
+    **Kevyt sesonkipainotus** (käyttäjän pyyntö 30.11.2026, "kevyt"): tuoreet sesonkiraaka-aineet aineksissa (kantarellit, suppilovahverot,
+    herkkutatit, parsa, raparperi, uudet perunat, ravut, villiyrtit, mansikat, mustikat, kotimaiset tomaatit, kesäkurpitsa, kurpitsa, puolukat,
+    karpalot, juurekset, riista, muikut) painottavat ehdotusta kaudella ×1,3, ja kortissa lukee vihreällä "Sesongissa: kantarellit". Vain
+    kaudella tuoreena saatavat (metsäsienet, parsa, raparperi, uudet perunat, ravut, villiyrtit) kauden ulkopuolella ×0,8. Keitot ja padat
+    talvella (marras–maalis) ×1,15, kesällä (kesä–elo) ×0,85. Säilykkeet, pakasteet ja kuivatut eivät ole sesonkia (tomaattimurska ≠ tomaatti).
   - **Arkiruoka avautuu valintasivuna** (hyväksytty 11/2026): 2 saraketta ruutuja (iPadilla 3), emoji + nimi + määrä:
     Top-lista, Uusi, Kana, Liha, Poro, Kala, Kasvis, Keitot, Pastat, Lisukkeet, Kastikkeet + leveä "Kaikki arkiruoat".
     Tyhjät ryhmät piilotetaan, **paitsi Top-lista ja Uusi, jotka näkyvät aina** (myös "0 reseptiä") kahtena ensimmäisenä ruutuna
@@ -138,6 +143,15 @@ sovellusta, tietokantaa tai sääntöjä.** Vastaa käyttäjälle suomeksi.
     aina ylöspäin pyöristäen (käyttäjän päätös; 60 → "1 h", 65 → "1,5 h", 160 → "3 h") listarivillä ja reseptisivulla (`fmtTime(m)`). Lomakkeessa aika syötetään minuutteina.
   - **Lisäyspäivä** (11/2026): reseptisivulla "📅 Lisätty 18.1.2023", lomakkeessa kenttä Lisäyspäivä (uudelle tänään),
     **listarivillä ei päivää** (käyttäjän päätös 22.11.2026: ei tuo lisäarvoa; Uusimmat/Vanhimmat ensin -järjestys toimii silti).
+  - **Viimeksi syöty** (käyttäjän pyyntö 30.11.2026): reseptisivun metarivillä "Viimeksi syöty 21.11. (9 pv sitten) · 2 kertaa"
+    (tähteetkin ovat syömistä; kerrat = valmistuskerrat ilman tähteitä; vuosi näkyy, jos eri kuin tämä vuosi) ja "Viikkosuunnitelmassa
+    la 5.12." / "tänään" / "huomenna", jos resepti on tulossa. Vain, jos viikkosuunnitelma näkyy käyttäjälle. Historia alkaa
+    viikkosuunnitelman käyttöönotosta 11.11.2026. **Syöntihistoria säilytetään kokonaan** tietokannassa (meal_plan-rivejä ei poisteta),
+    myöhempiä tilastoja varten; poistetun reseptin rivit jäävät nimellä (`recipe_id` → null, `title` säilyy).
+  - **Jaa resepti** (käyttäjän pyyntö 30.11.2026, backlogin "Clauden ehdotuksia"): reseptisivun alaosan napeissa "Jaa…" (jakokuvake,
+    kaikille myös ilman muokkausoikeutta; järjestys Top · Jaa… · Muokkaa) avaa iOS:n jakovalikon: nimi, kuvaus, annokset · aika, ainekset
+    (valitulla annosmäärällä, väliotsikot), ohje numeroituna, muistiinpanot ja lähde tekstinä. Vauvan ruoista avattuna mukana vauvaohje
+    ja -merkinnät. Ilman jakovalikkoa (tietokone) nappi on "Kopioi resepti".
   - **Reseptirivi** (käyttäjän päätös 22.11.2026): ei kuvaa eikä emojia rivin alussa; nimi ja alla aika · tagikuvakkeet, **Top-listan ⭐
     emojirivin viimeisenä**. Oikeassa reunassa menumerkki ja **reseptin oma kuva, jos sellainen on** (56 px). Kaikissa reseptilistoissa
     (kategoriat, etusivun haku, menun reseptit, ruoan lisäys). Menumerkki myös reseptin oikeassa yläkulmassa.
@@ -367,6 +381,7 @@ sovellusta, tietokantaa tai sääntöjä.** Vastaa käyttäjälle suomeksi.
   Kaikki kellarin viinit punaisia: kala- ja kanaruoille ei ole kellarista ehdotusta (Viiniksi kertoo viinityypin).
 - Top-listalla 11 reseptiä (tilanne 22.11.2026). Uusi-merkintä käyttöön 29.11.2026 (ensimmäisenä Peperonata-pasta).
 - Grilli-osio 30.11.2026: aluksi vain kaksi arkiruoan marinadia ristiinmerkitty (Marinadi broilerille, Kanan maustaminen salaattiin).
+- 30.11.2026 illalla: Jaa resepti, Viimeksi syöty (syöntihistoria 11.11.2026 alkaen, 28 suunnitelmariviä) ja kevyt sesonkipainotus.
 - "Tonnikalapasta liedellä": alkuperäisessä luki "noin 50 kapriksia". Mahdollisesti 50 g, käyttäjä ei ole vahvistanut.
 
 ## Työnkulku uudessa keskustelussa
@@ -404,6 +419,10 @@ sovellusta, tietokantaa tai sääntöjä.** Vastaa käyttäjälle suomeksi.
 - iPadin vaakataso: näkymä 1180×820 (pystyssä 820×1180). Vaakatasoasettelu vaatii `orientation: landscape` ja ≥ 960 px.
   Stubin `auth.signOut` kannattaa kutsua tallennettua `onAuthStateChange`-callbackia (`"SIGNED_OUT", null`), jotta uloskirjautumisen voi testata.
 - Headless-Chromium ei anna Wake Lockia, joten kokkaustila näyttää siinä "ei pysty pitämään näyttöä päällä".
+- Syöntihistoria: stubin `rpc("recipe_meal_stats")` laskee `__DB.meal_plan`ista (day < p_today; last_day myös tähteistä, times ilman). Lisää
+  fixtuuriin ikkunaa (`planFrom()`) vanhempi rivi ja tarkista, ettei se lataudu alussa mutta latautuu, kun viikko avataan (`#/viikko/<maanantai>`),
+  eikä katoa `refreshPlan(true)`:ssa. Jaa: headlessissä ei `navigator.share`a → "Kopioi resepti" (`clipboard-read` + `readText()`); jakovalikon
+  testiin init-skripti `navigator.share = async (d) => { window.__shared = d; }`. Sesonki: `page.evaluate` → `seasonOf(resepti, "2026-08-15")`.
 - Viinikellari 2: juomaikkunan tila riippuu vuodesta, joten aja kiinteällä päivällä (`set_fixed_time`) ja testaa Juo pian / Ohittanut parhaan
   muuttamalla fixtuurin `drink_to`. Stubiin `wines`-riveille `drink_from`, `drink_to`, `food_tags`, `to_buy` ja pulloille `saved_for`, `recipe_id`;
   `update().in("id", …)` (ostoslista). Lauantain viiniehdotus tarvitsee suunnitelmaan lauantain päivällisen reseptin, jolle kellarissa on sopiva pullo.
@@ -477,7 +496,11 @@ Jokaisella näkymällä on oma `#/`-osoite, joten iPhonen pyyhkäisy taaksepäin
 - Listan rajaukset (kategoria, päärajaus, tagi, haku) säilyvät, kun reseptistä palataan. Ne nollataan,
   kun lista avataan etusivun kortista (`resetListFilters()`). Sama viineissä (`wineType`, `wq`).
 - Data (reseptit, menut, viinit, pullot `bottleQuery()`, admin-tieto, viikkosuunnitelma `loadPlan()`) ladataan kerralla `loadAll()`-funktiossa ennen
-  ensimmäistä `route()`-kutsua. Viikkosuunnitelma haetaan lisäksi uudelleen (`refreshPlan()`), kun etusivu tai viikko avataan
+  ensimmäistä `route()`-kutsua. **Viikkosuunnitelmasta ladataan vain ikkuna** (30.11.2026): `planFrom()` = kuluvan viikon maanantai −
+  `PLAN_PAST_WEEKS` (8) viikkoa → `meal_plan` ja `meal_plan_notes` `gte("day", from)`; ikkunaa vanhemmat rivit säilyvät `planItems`issa
+  sellaisinaan. Vanhempi viikko haetaan `loadPlanWeek(mon)`-funktiolla aina, kun se avataan (`openPlan`). Koko historian reseptikohtaiset
+  tiedot `mealStats` (Map reseptin id → { last, times }) RPC:llä `recipe_meal_stats(p_today)` samassa `loadPlan()`issa. (Ilman ikkunaa
+  PostgRESTin 1000 rivin raja olisi katkaissut suunnitelman parin vuoden päästä.) Viikkosuunnitelma haetaan lisäksi uudelleen (`refreshPlan()`), kun etusivu tai viikko avataan
   (enintään 15 s välein) ja kun sovellus palaa näkyviin, jotta muiden muutokset näkyvät.
 - Viikkosuunnitelman sisäiset siirtymät: viikon vaihto `‹ ›` korvaa historiarivin (takaisin-ele → etusivu). Reseptin tallennus
   riittää-sivulta ja sen Peruuta palaavat `leaveDeleted()`-funktiolla kaksi askelta (ohi lisäyssivun) viikkoon.
@@ -543,15 +566,20 @@ Jokaisella näkymällä on oma `#/`-osoite, joten iPhonen pyyhkäisy taaksepäin
   marinadi (purkki), sose (lusikka), sormiruoka (käsi), alkuruoka, illallinen (lautanen), makeat, uuniruoka (liekki), helppo,
   liha (luullinen liha), top, ajastin, kokkaus (kokin hattu), ostos, ehdota (lamppu), tahteet, kuva, kopioi, kirja, koti, muistio,
   asetukset, haku, tagi, kyna, parsakaali, sailyke, mauste, muut (kassi), timantti, vaaka, raha, tiimalasi, taimi,
-  lahja (säästetty pullo, 30.11.2026), tilasto (kolme pylvästä, kellarin tilastot).
+  lahja (säästetty pullo, 30.11.2026), tilasto (kolme pylvästä, kellarin tilastot), jaa (avoin laatikko + nuoli ylös, Jaa resepti).
   **Uusi kuvake:** piirrä 24 px ruudukkoon samalla viivalla (pyöristetyt päät, ei täyttöä A-tyylissä), tarkista isona ja 17 px:n
   kokoisena vaaleassa ja tummassa tilassa (Playwright-kuvakaappaus), lisää `ICONS`iin. Älä käytä emojeja käyttöliittymässä.
 - **Uusi** (`uusi`-tagi, 29.11.2026): `isNew(r)`, `newPill(teksti)` (`.newtag`, värit `--new` / `--newbg`). Reseptisivulla `.newrow` meta-rivin
   alla (pilleri + muokkaajalle `data-act="tried"`). `triedAsk` = resepti, jonka kokkaustila juuri lopetettiin (vain Uusi + `canEdit`;
   nollautuu toista reseptiä avattaessa): `.newask` cookbarin alla, napit `tried` (päivittää tagit ilman `uusi`, ilmoitus) ja `triedno`.
   `GRID`-ryhmä `["uusi", "taimi", "Uusi", ["uusi"]]` molemmissa ja `PRIMARY.vauvanruoat`, `PRIM_ICON.uusi = "taimi"`.
-- **Resepti:** menumerkki oikeassa yläkulmassa avaa menun. Napit "Lisää Top-listalle" (tähtikuvake) ja "Muokkaa"
-  (Poista on lomakkeen alaosassa, ettei sitä paina vahingossa).
+- **Resepti:** menumerkki oikeassa yläkulmassa avaa menun. Napit "Lisää Top-listalle" (tähtikuvake), "Jaa…" (`data-act="share"`, kaikille)
+  ja "Muokkaa" (Poista on lomakkeen alaosassa, ettei sitä paina vahingossa).
+  - **Viimeksi syöty** `eatenHtml(r)` metarivillä Lisätty-päivän jälkeen (`.eaten`-spanit): `eatenInfo(r)` = `mealStats` + `planItems`in menneet
+    päivät (viimeisin) ja ensimmäinen päivä ≥ tänään (`next`); null, jos viikko piilotettu tai tietoa ei ole. `relDays(iso)` ("eilen", "9 pv sitten",
+    "3 viikkoa sitten", "5 kk sitten", "yli vuosi sitten"), `shortDate(iso)` ("21.11." tai "21.11.2025").
+  - **Jaa** `shareRecipe(r)` → `recipeText(r)` (teksti, määrät `scaleLine` → `textContent`, vauvanäkymässä `babyMarks`) → `navigator.share({ title, text })`
+    suoraan napautuksessa (Safari vaatii käyttäjän eleen; ei awaitia ennen); ilman sitä `shopCopyText` + ilmoitus.
   - **Rakenne** (`renderDetail`): `.dtop` (luokka `.haspic`, jos kuva) = `rimg-top` + `.dinfo` (otsikko, kuvaus, meta,
     vauvalaatikko, annos- ja kokkausnapit); `.dcols` (luokka `.two`, jos sekä ainekset että ohje/muistiinpanot/lähde) =
     `.dcol-ing` (Ainekset + skaalausohje) ja `.dcol-main` (Ohje, Muistiinpanot, Lähde, Viiniksi `recipeWineHtml(r)` = `.winebox`, ei
@@ -741,7 +769,11 @@ Jokaisella näkymällä on oma `#/`-osoite, joten iPhonen pyyhkäisy taaksepäin
     (≤ 20 min ×1,5, ≤ 30 ×1, keitto/kasvis/helppo/pasta ×1,3, uuni/pata ×0,5; jos saman päivän päivällinen ≥ 60 min, lounas ≤ 20 min),
     arkipäivällinen (myös pe) ≤ 45 min, la pääherkku ja työläs (≥ 90 min ×2,5, ≥ 60 ×1,6, viikonloppuherkut ×4), su iso satsi
     (≥ 6 annosta ×3, pata/keitto/uuni/linssi ×2, muut ×0,3, viikonloppuherkut ×0,3), Top ×2, pääaines (`proteinOf`: kala/poro/liha/kana/kasvis) ei samaa viereisinä päivinä (×0,15), ≥ 2 kertaa viikossa ×0,4,
-    puuttuva kala tai kasvis ×1,8. ✓ = `acceptSuggestions(keys)` (alkuperäiset yhdellä insertillä, tähteet toisella),
+    puuttuva kala tai kasvis ×1,8, lopuksi sesonki `seasonOf(r, päivä).w`: `SEASON` = [nimi, regex, kuukaudet, kerroin kauden ulkopuolella],
+    `seasonHits(r)` (ainesrivit pienaakkosina ilman väliotsikoita ja `NOT_FRESH`-rivejä: murska, pyree, sose, kastike, säilyke, purkki, tölkki/tlk,
+    pakaste, kuivattu, passata, mehu, hillo, jauhe, liemi; välimuisti `seasonCache` reseptin `updated_at`in mukaan); `label` (enintään 2 nimeä)
+    → `suggHtml` rivi `.pm.sseason` (väri `--new`). Uusi sesonkiraaka-aine → rivi `SEASON`iin (regexin pitää välttää sekaannukset: `parsa(?!kaal)`,
+    ravut ilman katkarapuja, kurpitsa ilman kesäkurpitsaa). ✓ = `acceptSuggestions(keys)` (alkuperäiset yhdellä insertillä, tähteet toisella),
     ↻ Toinen = `rejectSuggestion`, Jätä tyhjäksi = `skipSuggestion`, nimen tai 📖-napin (`.sgview`) napautus = `openSuggestion(key, replace?)` →
     `#/resepti/<id>/ehdotus/<päivä>/<ateria>` (`suggUrl`; asettaa `cookState(r).servings` = ehdotuksen annokset). Reitti asettaa
     `detailSugg` (paikka-avain; vain `canEdit`), `renderDetail` näyttää `suggBoxHtml(r)` (`.sugg.dsugg`) vain, jos `curSugg(r)` = muistissa oleva
@@ -976,6 +1008,8 @@ Yksityinen skeema `private` (ei API:ssa):
 RPC-funktiot (public, security definer):
 - `am_i_admin()`, `can_i_edit()`, `my_hidden_sections()` – kirjautuneen omat oikeudet ja piilotetut osiot.
 - `set_recipe_order(p_ids uuid[], p_pos int[])` – security invoker (RLS), tarkistaa `can_edit()`; päivittää `sort_order`-arvot.
+- `recipe_meal_stats(p_today date)` – security invoker (meal_plan-RLS: `can_see('viikko')`), palauttaa reseptikohtaisesti `recipe_id`,
+  `last_day` (viimeisin päivä ennen `p_today`, myös tähteet) ja `times` (rivit ilman tähteitä). Reseptisivun Viimeksi syöty (30.11.2026).
 - `move_bottle(p_id uuid, p_shelf int, p_slot int)` – security invoker, tarkistaa `can_edit()`; siirtää kaapissa olevan pullon
   paikkaan (null = ei paikkaa). Jos paikassa on toinen pullo, paikat vaihtuvat yhdessä transaktiossa (toinen ensin ilman paikkaa,
   koska paikan yksilöllisyysindeksi tarkistetaan heti). Paikaton pullo varattuun paikkaan → toinen jää ilman paikkaa.

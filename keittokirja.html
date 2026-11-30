@@ -516,6 +516,7 @@
   .sugg, .sresv { border: 1px dashed var(--accent); border-radius: 12px; padding: 8px 10px 10px; margin: 2px 0 4px;
     background: var(--bg); background: color-mix(in srgb, var(--accent) 8%, var(--card)); }
   .sresv { padding: 8px 12px 10px; }
+  .sseason { color: var(--new); font-weight: 600; } /* ehdotuskortin "sesongissa: …" */
   .sresv .sgh { min-height: 20px; }
   .sresv .pt { margin-top: 2px; }
   .sgh { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: .8rem; font-weight: 600; color: var(--accent); }
@@ -1430,6 +1431,8 @@
     "lahja":{"p":[["M4.8 11.2h14.4v8.3a1.5 1.5 0 0 1-1.5 1.5H6.3a1.5 1.5 0 0 1-1.5-1.5Z","cream"],["M3.8 7.6h16.4v3.6H3.8Z","red"]],"l":["M12 7.6V21","M12 7.6C10.6 4.2 7.2 3.7 7.2 5.7c0 1.5 2.4 1.9 4.8 1.9","M12 7.6c1.4-3.4 4.8-3.9 4.8-1.9 0 1.5-2.4 1.9-4.8 1.9"]},
     // Tilastot (30.11.2026): kolme pylvästä perusviivalla
     "tilasto":{"p":[["M4.5 13.5h3.6v6.5H4.5Z","gold"],["M10.2 8.5h3.6V20h-3.6Z","red"],["M15.9 4.5h3.6V20h-3.6Z","green"]],"l":["M3 20.5h18"]},
+    // Jaa (30.11.2026): avoin laatikko ja nuoli ylös kuten iOS:n jakopainike
+    "jaa":{"p":[["M8.5 9.5H7A1.5 1.5 0 0 0 5.5 11v8.5A1.5 1.5 0 0 0 7 21h10a1.5 1.5 0 0 0 1.5-1.5V11A1.5 1.5 0 0 0 17 9.5h-1.5","cream"]],"l":["M12 14.5V3","M8.5 6.5 12 3l3.5 3.5"]},
   };
   const IC_PAL = { red: "#d8301f", red2: "#b9251b", cream: "#f7ecd3", gold: "#e9b949", wood: "#c9965f", steel: "#b9bec4", glass: "#f6f2ec",
     wine: "#8e1b2c", milk: "#eef3f8", blue: "#6fa3c6", orange: "#e8823a", green: "#5f8f3e", pink: "#efb2a6", dark: "#5a4a3d" };
@@ -2920,6 +2923,64 @@
   }
   const bmBadge = (m) => `<span class="bmk">${ico("vauva")} <b>${BM_KIND[m.k]}${m.k === "muu" ? ":" : ""}</b>${
     m.t ? (m.k === "muu" ? " " : " · ") + esc(m.t) : ""}</span>`;
+  // Viimeksi syöty (30.11.2026): koko syöntihistoriasta (mealStats, RPC recipe_meal_stats; tähteetkin ovat syömistä,
+  // kertoihin vain valmistuskerrat) + sivun lataamat menneet päivät; lisäksi seuraava kerta viikkosuunnitelmassa.
+  function eatenInfo(r) {
+    if (hidden.has("viikko")) return null;
+    const today = todayIso(), s = mealStats.get(r.id);
+    let last = s?.last || null, next = null;
+    for (const x of planItems) if (x.recipe_id === r.id) {
+      if (x.day < today) { if (!last || x.day > last) last = x.day; }
+      else if (!next || x.day < next) next = x.day;
+    }
+    return last || next ? { last, times: s?.times || 0, next } : null;
+  }
+  const relDays = (iso) => {
+    const n = Math.round((dateOf(todayIso()) - dateOf(iso)) / 864e5);
+    return n <= 1 ? "eilen" : n < 14 ? `${n} pv sitten` : n < 60 ? `${Math.floor(n / 7)} viikkoa sitten` : n < 365 ? `${Math.round(n / 30.4)} kk sitten` : "yli vuosi sitten";
+  };
+  const shortDate = (iso) => iso.slice(0, 4) === todayIso().slice(0, 4) ? `${+iso.slice(8, 10)}.${+iso.slice(5, 7)}.` : fiDate(iso);
+  function eatenHtml(r) {
+    const e = eatenInfo(r); if (!e) return "";
+    const t = todayIso(), when = e.next === t ? "tänään" : e.next === addDays(t, 1) ? "huomenna" : e.next && dayShort(e.next);
+    return (e.last ? `<span class="eaten">${ico("illallinen")} Viimeksi syöty ${shortDate(e.last)} (${relDays(e.last)})${e.times > 1 ? ` · ${e.times} kertaa` : ""}</span>` : "") +
+      (e.next ? `<span class="eaten">${ico("viikko")} Viikkosuunnitelmassa ${esc(when)}</span>` : "");
+  }
+  // Jaa resepti (30.11.2026): ainekset ja ohje tekstinä iOS:n jakovalikkoon (Viestit, WhatsApp, Muistiinpanot…), määrät
+  // valitulla annosmäärällä. Vauvan ruoista avattuna mukana vauvaohje ja -merkinnät. Ilman jakovalikkoa teksti kopioidaan.
+  function recipeText(r) {
+    const st = cookState(r), n = st.servings || r.servings, f = r.servings && n ? n / r.servings : 1;
+    const plain = (h) => { const d = document.createElement("div"); d.innerHTML = h; return d.textContent; };
+    const bmk = detailBaby ? babyMarks(r) : null;
+    const L = [r.title];
+    if (r.description) L.push(r.description);
+    const meta = [r.servings ? servingsTxt(n) : "", r.prep_minutes ? fmtTime(r.prep_minutes) : ""].filter(Boolean).join(" · ");
+    if (meta) L.push(meta);
+    if (bmk && r.baby_notes) L.push("", "Vauvalle: " + r.baby_notes);
+    const ings = (r.ingredients || []).map(asText).filter((t) => t.trim());
+    if (ings.length) {
+      L.push("", "Ainekset:");
+      for (const t of ings) {
+        if (isSub(t)) { L.push("", t.replace(/\s*:\s*$/, "") + ":"); continue; }
+        const m = bmk && bmk.ing.get(t);
+        L.push("• " + plain(scaleLine(t, f)) + (m ? ` (${BM_KIND[m.k]}${m.t ? (m.k === "muu" ? ": " : ", ") + m.t : ""})` : ""));
+      }
+      if (f !== 1) L.push(`(Määrät ${n} annokselle, alkuperäinen ${r.servings}. Ohjeen tekstin määrät ovat alkuperäiset.)`);
+    }
+    const steps = (r.instructions || []).map(asText).filter((t) => t.trim());
+    if (steps.length) {
+      L.push("", "Ohje:");
+      steps.forEach((t, i) => { const m = bmk && bmk.step.get(t); L.push(`${i + 1}. ${m ? `(Vauvalle: ${m.t}) ` : ""}${t}`); });
+    }
+    if (r.notes) L.push("", "Muistiinpanot:", r.notes);
+    if (r.source) L.push("", "Lähde: " + r.source);
+    return L.join("\n");
+  }
+  async function shareRecipe(r) {
+    const text = recipeText(r);
+    if (navigator.share) { try { await navigator.share({ title: r.title, text }); } catch {} return; }
+    toast(await shopCopyText(text) ? "Resepti kopioitu. Liitä se esim. viestiin." : "Kopiointi ei onnistunut.", false);
+  }
   let triedAsk = null; // resepti, jonka kokkaus juuri lopetettiin: kysytään "Merkitse kokeilluksi"
   function openRecipe(r, baby) {
     if (detailId !== r.id) { detailPlan = null; timerSheet = false; triedAsk = null; }
@@ -2970,6 +3031,7 @@
       <div class="meta">
         ${r.prep_minutes ? `<span>${ico("ajastin")} ${fmtTime(r.prep_minutes)}</span>` : ""}
         ${r.added_on ? `<span>${ico("viikko")} Lisätty ${fiDate(r.added_on)}</span>` : ""}
+        ${eatenHtml(r)}
         ${plainTags(r).length ? `<span>${plainTags(r).sort((a, b) => tagRank(a) - tagRank(b)).map((t) => TAG_ICON[t] ? tagLabel(t) : ico("tagi") + " " + esc(t)).join(", ")}</span>` : ""}
       </div>
       ${isNew(r) ? `<div class="newrow">${newPill("Uusi – ei vielä kokeiltu")}${canEdit && triedAsk !== r.id
@@ -3014,10 +3076,11 @@
       </div>` : ""}
       </div>
       ${pic("rimg-end")}
-      ${canEdit ? `<div class="actions">
-        <button type="button" data-act="top">${ico("top")} ${isTop ? "Poista Top-listalta" : "Lisää Top-listalle"}</button>
-        <button type="button" data-act="edit">Muokkaa</button>
-      </div>` : ""}`;
+      <div class="actions">
+        ${canEdit ? `<button type="button" data-act="top">${ico("top")} ${isTop ? "Poista Top-listalta" : "Lisää Top-listalle"}</button>` : ""}
+        <button type="button" data-act="share">${ico("jaa")} ${navigator.share ? "Jaa…" : "Kopioi resepti"}</button>
+        ${canEdit ? `<button type="button" data-act="edit">Muokkaa</button>` : ""}
+      </div>`;
     markCurrentStep(st);
     placeDock(); // iPadilla ajastimet takaisin reseptin yläosaan (innerHTML korvasi sen)
   }
@@ -3114,6 +3177,7 @@
         break;
       }
       case "edit": go(`#/resepti/${r.id}/muokkaa`); break;
+      case "share": shareRecipe(r); break;
       case "triedno": triedAsk = null; renderDetail(r); break;
       case "tried": {
         b.disabled = true;
@@ -4425,16 +4489,25 @@
   const titleOf = (it) => recipeOf(it)?.title || it.title;
   const origOf = (it) => it.leftover && it.leftover_of ? planItems.find((x) => x.id === it.leftover_of) || null : null;
 
+  // Syöntihistoria säilyy kokonaan tietokannassa (meal_plan-rivejä ei poisteta). Sivulle ladataan vain ikkuna: kuluva viikko,
+  // PLAN_PAST_WEEKS edellistä viikkoa ja kaikki tulevat (PostgRESTin 1000 rivin raja ei tule vastaan). Vanhempi viikko haetaan,
+  // kun se avataan (loadPlanWeek), ja reseptikohtaiset tiedot (viimeksi syöty, kertaa) koko historiasta RPC:llä recipe_meal_stats.
+  const PLAN_PAST_WEEKS = 8;
+  const planFrom = () => addDays(mondayOf(todayIso()), -7 * PLAN_PAST_WEEKS);
+  let mealStats = new Map();   // reseptin id → { last: viimeksi syöty (myös tähteet) ennen tätä päivää, times: tehty kertaa }
   async function loadPlan() {
-    const t0 = Date.now();
-    const [p, n, s, c] = await Promise.all([
-      sb.from("meal_plan").select("*").order("day").order("sort"),
-      sb.from("meal_plan_notes").select("*"),
+    const t0 = Date.now(), from = planFrom();
+    const [p, n, s, c, ms] = await Promise.all([
+      sb.from("meal_plan").select("*").gte("day", from).order("day").order("sort"),
+      sb.from("meal_plan_notes").select("*").gte("day", from),
       sb.from("plan_settings").select("*"),
       loadShopChecks(),
+      sb.rpc("recipe_meal_stats", { p_today: todayIso() }),
     ]);
-    if (!p.error) planItems = p.data || [];
-    if (!n.error) planNotes = new Map((n.data || []).map((x) => [x.day, x.note]));
+    // Ikkunaa vanhemmat (avatut vanhat viikot) säilyvät sellaisinaan.
+    if (!p.error) planItems = [...planItems.filter((x) => x.day < from), ...(p.data || [])];
+    if (!n.error) planNotes = new Map([...[...planNotes].filter(([d]) => d < from), ...(n.data || []).map((x) => [x.day, x.note])]);
+    if (!ms.error && Array.isArray(ms.data)) mealStats = new Map(ms.data.map((x) => [x.recipe_id, { last: x.last_day, times: x.times || 0 }]));
     if (!c.error) setShopChecks(c.data, t0);
     if (!s.error && s.data && s.data[0]) {
       ppm = Number(s.data[0].portions_per_meal) || 2;
@@ -4507,7 +4580,19 @@
     msg($("planMsg"), "");
     renderPlan();
     show("planView");
-    refreshPlan();
+    if (mon < planFrom()) loadPlanWeek(mon); else refreshPlan();
+  }
+  // Ladattua ikkunaa vanhempi viikko haetaan erikseen joka kerta, kun se avataan (syöntihistoria).
+  async function loadPlanWeek(mon) {
+    const sun = addDays(mon, 6);
+    const [p, n] = await Promise.all([
+      sb.from("meal_plan").select("*").gte("day", mon).lte("day", sun).order("day").order("sort"),
+      sb.from("meal_plan_notes").select("*").gte("day", mon).lte("day", sun),
+    ]);
+    if (p.error) return msg($("planMsg"), "Viikon lataus epäonnistui: " + p.error.message, true);
+    planItems = [...planItems.filter((x) => x.day < mon || x.day > sun), ...(p.data || [])];
+    if (!n.error) planNotes = new Map([...[...planNotes].filter(([d]) => d < mon || d > sun), ...(n.data || []).map((x) => [x.day, x.note])]);
+    if (currentView === "planView" && planWeek === mon && !noteEdit) renderPlan();
   }
   function planItemHtml(it) {
     const r = recipeOf(it), o = origOf(it);
@@ -5307,6 +5392,48 @@
   // Grilliruokia (grilli-tagi: omat ja ristiinmerkityt) ehdotetaan vain touko–syyskuussa (käyttäjän päätös 30.11.2026).
   const GRILL_MONTHS = [5, 6, 7, 8, 9];
   const grillSeason = (day) => GRILL_MONTHS.includes(dateOf(day).getMonth() + 1);
+  // Kevyt sesonkipainotus (30.11.2026, käyttäjän toive): kaudella tuoreet sesonkiraaka-aineet ×1,3 ja kortissa "sesongissa: …";
+  // vain kaudella tuoreena saatavat (metsäsienet, parsa, raparperi, uudet perunat, ravut, villiyrtit) kauden ulkopuolella ×0,8.
+  // Keitot ja padat talvella (marras–maalis) ×1,15, kesällä (kesä–elo) ×0,85. Haku aines riveistä; säilykkeet, pakasteet,
+  // kuivatut ja mehut ohitetaan (esim. tomaattimurska ei ole tuore tomaatti). [nimi, regex, kuukaudet, kerroin kauden ulkopuolella]
+  const SEASON = [
+    ["kantarellit", /kantarell|finferl/, [7, 8, 9], 0.8],
+    ["suppilovahverot", /suppilovahver/, [8, 9, 10, 11], 0.8],
+    ["herkkutatit", /herkkutat|porcini/, [7, 8, 9], 0.8],
+    ["parsa", /parsa(?!kaal)/, [5, 6], 0.8],
+    ["raparperi", /raparper/, [5, 6, 7], 0.8],
+    ["uudet perunat", /uu(det|sia|si|sien) perun|varhaisperun/, [6, 7, 8], 0.8],
+    ["ravut", /(^|[^a-zåäö])ra(pu|vu)/, [7, 8], 0.8],
+    ["villiyrtit", /nokko|karhunlauk|ramsl|vuohenputk/, [5, 6], 0.8],
+    ["mansikat", /mansik/, [6, 7], 1],
+    ["mustikat", /mustik/, [7, 8], 1],
+    ["kotimaiset tomaatit", /tomaat/, [7, 8, 9], 1],
+    ["kesäkurpitsa", /kesäkurpits/, [7, 8, 9], 1],
+    ["kurpitsa", /(^|[^ä])kurpits/, [9, 10, 11], 1],
+    ["puolukat", /puoluk/, [9, 10, 11, 12], 1],
+    ["karpalot", /karpalo/, [10, 11, 12], 1],
+    ["juurekset", /punajuur|lanttu|lantu|palsternak|maa-artisok|juurek/, [10, 11, 12, 1, 2, 3], 1],
+    ["riista", /hirv|riista|metsäkau|fasaan/, [9, 10, 11, 12], 1],
+    ["muikut", /muiku|muikk/, [8, 9, 10], 1],
+  ];
+  const NOT_FRESH = /murska|pyre|sose|kastike|säilyk|purk|tölk|\btlk\b|pakaste|kuivat|aurinkokuiv|passata|ketsup|mehu|hillo|jauhe|liemi/;
+  const seasonCache = new Map(); // reseptin id → { v: updated_at, hits: SEASON-indeksit }
+  function seasonHits(r) {
+    const c = seasonCache.get(r.id);
+    if (c && c.v === r.updated_at) return c.hits;
+    const lines = (r.ingredients || []).map((i) => asText(i).toLowerCase()).filter((t) => !isSub(t) && !NOT_FRESH.test(t));
+    const hits = SEASON.map((s, i) => lines.some((t) => s[1].test(t)) ? i : -1).filter((i) => i >= 0);
+    seasonCache.set(r.id, { v: r.updated_at, hits });
+    return hits;
+  }
+  function seasonOf(r, day) {
+    const mo = dateOf(day).getMonth() + 1, hits = seasonHits(r).map((i) => SEASON[i]);
+    const on = hits.filter((s) => s[2].includes(mo)), off = hits.filter((s) => !s[2].includes(mo) && s[3] < 1);
+    let w = on.length ? 1.3 : off.length ? 0.8 : 1;
+    const t = r.tags || [];
+    if (t.includes("keitto") || t.includes("pata")) w *= [11, 12, 1, 2, 3].includes(mo) ? 1.15 : [6, 7, 8].includes(mo) ? 0.85 : 1;
+    return { w, label: on.slice(0, 2).map((s) => s[0]).join(", ") };
+  }
   // Ehdotettavat: arkiruoan pääruoat (kaudella myös Grillin omat); la–su päivälliselle myös viikonloppuherkkujen illalliset ja pastat.
   function suggPool(day, meal) {
     const weekend = isWeekendDinner(day, meal), grill = grillSeason(day);
@@ -5365,7 +5492,7 @@
       if (n >= 2) w *= 0.4;
       if ((g === "kala" || g === "kasvis") && !n) w *= 1.8;           // viikkoon kalaa ja kasvisruokaa
     }
-    return w;
+    return w * seasonOf(r, day).w;                                    // kevyt sesonkipainotus
   }
   function chooseSuggestion(day, meal) {
     const exclude = new Set(suggRejected);
@@ -5440,8 +5567,10 @@
   function suggHtml(s) {
     const r = recipes.find((x) => x.id === s.rid); if (!r) return "";
     const thumb = emoPh(r, "pth");
+    const se = seasonOf(r, s.day).label;
     const meta = [r.prep_minutes ? esc(fmtTime(r.prep_minutes)) : "", tagIcons(r), s.meals > 1 ? `riittää ${s.meals} ateriaan` : ""].filter(Boolean).join(" · ");
-    const left = s.slots.length ? `<span class="pm">${ico("tahteet")} tähteet: ${esc(s.slots.map(slotLabel).join(", "))}</span>` : "";
+    const left = (se ? `<span class="pm sseason">Sesongissa: ${esc(se)}</span>` : "") +
+      (s.slots.length ? `<span class="pm">${ico("tahteet")} tähteet: ${esc(s.slots.map(slotLabel).join(", "))}</span>` : "");
     const star = (r.tags || []).includes("top") ? ` <span class="pstar" title="Top-listalla">${ico("top")}</span>` : "", dis = suggBusy ? "disabled" : "";
     return `<div class="sugg" data-drag="s:${s.key}"><div class="sgh"><span>${ico("ehdota")} Ehdotus</span><button type="button" class="sgskip" data-sskip="${s.key}" ${dis}>Jätä tyhjäksi ✕</button></div>
       <div class="pi"><button type="button" class="pbody" data-sopen="${s.key}">${thumb}<span class="ptxt"><span class="pt">${esc(r.title)}${star}</span><span class="pm">${meta}</span>${left}</span></button></div>
