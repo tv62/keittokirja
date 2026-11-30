@@ -258,7 +258,10 @@ sovellusta, tietokantaa tai sääntöjä.** Vastaa käyttäjälle suomeksi.
     Lista "Nimi | 18.1.2023 klo 9.31" → `added_on` täsmäyttämällä nimet (pienet kirjaimet, sulut ja muut kuin kirjaimet/numerot pois).
     Muistiinpanojen kuvat eivät tule viennissä mukaan, eikä Claude voi ladata kuvia Storageen (ei avainta). Käyttäjä lisää ne
     itse: Muistiinpanoissa kuvaa pitkään → Kopioi → keittokirjassa Muokkaa → 📋 Liitä kuva (tai iPadilla raahaus).
-  - Verkkosivut (esim. Yhteishyvä, HS): linkkejä ei yleensä voi lukea, joten pyydä käyttäjää liittämään teksti.
+  - Verkkosivut (esim. Yhteishyvä, HS): linkkejä ei yleensä voi lukea, joten pyydä käyttäjää liittämään teksti. Kokeile silti ensin
+    WebFetchiä: **valio.fi toimii** (30.11.2026; työkalu antaa ainekset tarkasti ja vaiheet tiivistettyinä, ja annosmäärän voi tarkistaa
+    WebSearchilla `allowed_domains: valio.fi`, sivun `recipeYield`). Kirjoita vaiheet omin sanoin, sisältö ennallaan; tuotemerkit
+    yleisnimellä ja merkki sulkuihin ("6 dl maitoa (esim. Valio Kiehu)").
   - Claude Design -canvasit (menukortit ja viinilistat): ks. "Kuvitetun menun tuominen".
 
 ## Työn tila
