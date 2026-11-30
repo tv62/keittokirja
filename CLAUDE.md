@@ -170,7 +170,7 @@ sovellusta, tietokantaa tai sääntöjä.** Vastaa käyttäjälle suomeksi.
   - **Juontihistoria** (käyttäjän toive 13.11.2026): mukana saman viinin muiden vuosikertojen juontikerrat, vuosikerta suluissa
     päivämäärän perässä ("31.12.2025 (2021)"; kaikilla riveillä, jos joukossa on muu vuosikerta). Juontipäivä lihavoituna vain, jos
     se tiedetään (ei "Päivä ei tiedossa" -tekstiä); ostotiedot omalla harmaalla rivillä "ostettu 9.1.2026 · Alko".
-  - **Viinikellari, versio 1** (käyttäjän valinta 12.11.2026, "ryhmä 1"; muut viini-ideat backlogissa): viinikaappi **5 hyllyä ×
+  - **Viinikellari, versio 1** (käyttäjän valinta 12.11.2026, "ryhmä 1"; muut viini-ideat toteutettiin versiossa 2, ks. alla): viinikaappi **5 hyllyä ×
     3 pulloa** (hylly 1 = ylin, paikka 1 = vasen), yleensä 5–10 pulloa, ostot pääosin Alkosta (ostopaikan oletus "Alko").
     Pullomäärä listalla (pullomerkki + 2) ja rajaus Kellarissa / Avatut / kaikki (**oletus koko lista**, käyttäjän toive 13.11.2026). **Listan rajaukset tiiviisti**
     (käyttäjä valitsi vaihtoehdon A 13.11.2026; hylätty B = kaksi valikkoa): Kellarikartta pienenä nappina (pyramidikuvake) otsikon vieressä,
@@ -188,6 +188,32 @@ sovellusta, tietokantaa tai sääntöjä.** Vastaa käyttäjälle suomeksi.
     (käyttäjän toive 12.11.2026, kuten viikkosuunnitelmassa): pitkä painallus → raahaus toiseen paikkaan; varattuun paikkaan
     pudotettu pullo vaihtaa paikkaa. Myös "Ilman paikkaa" -listan viinin voi raahata kellariin. Ostotiedot pullokohtaisesti (päivä, paikka, hinta) ja
     Alkon tuotenumero + linkki viinille. Viinin oma arvio = uusimman tähdillä arvioidun juontikerran tähdet.
+  - **Viinikellari, versio 2** (30.11.2026, käyttäjän pyyntö "tehdään viinikellarin kehitykset" = kaikki backlogin viini-ideat;
+    ulkoasu Clauden valinta, käyttäjä voi pyytää muutoksia). Kellari on **viinikaappi, tasainen 12 °C** (käyttäjän tieto 30.11.2026):
+    juomaikkunoita ei lyhennetä huoneenlämmön takia.
+    **Juomaikkuna** "Parhaimmillaan 2024–2032" viinin sivulla otsikon alla ja merkki (piste + teksti, ei pelkkä väri): vihreä **Juo nyt**,
+    keltainen **Odota** (ennen ikkunaa), punainen **Juo pian** (ikkunan viimeinen vuosi) / **Ohittanut parhaan** (ikkuna ohi). Merkki vain
+    kellarin viineille: listarivin kolmas rivi ("● Juo nyt 2024–2032"), kellarikartan ruudun oikea yläkulma (piste + selite kartan alla),
+    viinin sivu (+ lyhyt ohje Odota/Juo pian -tilassa). **Etusivun Viinikellari-kortissa "● Juo pian: N pulloa"** vain, kun sellaisia on.
+    Claude arvioi ikkunan viiniä lisätessään (ks. Viinien lisääminen); käyttäjä voi muuttaa sen lomakkeessa.
+    **Säästetään** = pullokohtainen merkintä (juhla tai vuosi, esim. "Syntymäpäivä 2030"): pullolomakkeessa kenttä (vain yhdelle pullolle;
+    usean pullon lisäyksessä piilossa), viinin sivulla lahjapaketti + "Säästetään: …" ja punainen huomautus, jos vuosi on juomaikkunan
+    jälkeen; kellarikartassa lahjapaketti ruudun vasemmassa yläkulmassa. **Säästettyä pulloa ei ehdoteta** reseptille eikä viikkosuunnitelmaan,
+    mutta se lasketaan Juo pian -varoitukseen. Avattaessa juhla tulee valmiiksi tilaisuudeksi ja merkintä poistuu.
+    **Ruoka ja viini:** reseptisivulla ohjeen/muistiinpanojen jälkeen osio **Viiniksi**: viinityyppi (esim. "Täyteläinen punaviini"),
+    **Kellarista sopisi** (enintään 3 pulloa: pian juotavat ensin, sitten parhaiten sopivat, sitten aikaisimmin päättyvä ikkuna; rivillä merkki ja
+    hylly/paikka) ja **Juotu tämän kanssa** (juontikerrat, joiden ruoka on tämä resepti). Ei kastikkeille, marinadeille, lisukkeille eikä vauvan
+    ruoille. **Lauantain päivälliselle** (tänään tai tulevat) viikkosuunnitelmassa katkoviivarivi "🍷 Kellarista: Brunello di Montalcino 2019" ensimmäisen
+    reseptin alla (napautus avaa viinin). **Avaa pullo / juontikerta** -lomakkeessa "Ruoka keittokirjasta" (valikko: viikkosuunnitelman ruoat
+    ±1 pv, sitten kaikki reseptit; valmiiksi juontipäivän päivällinen). Viinin sivulla **Sopii**-rivi (ruokien kuvakkeet) ja kellarin viineille
+    **Ruoaksi keittokirjasta** (enintään 5 sopivaa reseptiä); juontihistorian rivillä ruoka linkkinä.
+    **Tilastot** Kellarikartta-sivun alaosassa (ei omaa sivua, ettei viinilistan otsikkoriville tule lisänappeja): ruudut pullot · kellarin arvo ·
+    täyttöaste · juotu 12 kk, pylväslistat juomaikkunat, maat, rypäleet, tyypit ja juontikerrat vuosittain.
+    **Viinien ostoslista** = rajausrivin kolmas nappi (ostoskärry + määrä, Kellarissa- ja Avatut-nappien jälkeen): listalla viinit, joilla
+    `to_buy` (osta uudelleen tai toive = viini ilman pulloja). Yläosan kortissa Kopioi lista / Jaa…, alla **"Osta uudelleen? Parhaiksi
+    arvioimasi"** (oma arvio ★4–5, ei kellarissa eikä listalla, sama viini kerran) + "+ Listalle". Viinin sivulla "Lisää ostoslistalle" /
+    "Poista ostoslistalta" (muokkaajalle) ja merkki "Ostoslistalla". **Kun viinin pullo lisätään kellariin, viini (kaikki vuosikerrat) poistuu
+    ostoslistalta** (ilmoitus).
   - Reseptikuvat aina neliöitä, **viinikuvat pystykuvia 2:3** (käyttäjän toive 11/2026: koko pullo mahtuu kuvaan), kaikki
     värillisiä. Viinin sivulla kuva omassa muodossaan (enintään 300×450, vanhat neliökuvat neliöinä). Viinilistalla pikkukuva rivin
     vasemmassa laidassa (ilman kuvaa alkukirjain); reseptilistalla kuva rivin oikeassa reunassa, ilman kuvaa ei kuvapaikkaa (ks. Reseptirivi).
@@ -319,6 +345,10 @@ kysymykset) on claude.ai-projektin "Keittokirja" dokumentissa `claude/tyon-tila.
 - iPadin vaakataso: näkymä 1180×820 (pystyssä 820×1180). Vaakatasoasettelu vaatii `orientation: landscape` ja ≥ 960 px.
   Stubin `auth.signOut` kannattaa kutsua tallennettua `onAuthStateChange`-callbackia (`"SIGNED_OUT", null`), jotta uloskirjautumisen voi testata.
 - Headless-Chromium ei anna Wake Lockia, joten kokkaustila näyttää siinä "ei pysty pitämään näyttöä päällä".
+- Viinikellari 2: juomaikkunan tila riippuu vuodesta, joten aja kiinteällä päivällä (`set_fixed_time`) ja testaa Juo pian / Ohittanut parhaan
+  muuttamalla fixtuurin `drink_to`. Stubiin `wines`-riveille `drink_from`, `drink_to`, `food_tags`, `to_buy` ja pulloille `saved_for`, `recipe_id`;
+  `update().in("id", …)` (ostoslista). Lauantain viiniehdotus tarvitsee suunnitelmaan lauantain päivällisen reseptin, jolle kellarissa on sopiva pullo.
+  Kopioitu lista: `clipboard-read` ja `navigator.clipboard.readText()`.
 - Ajastin: `page.clock.install(…)` + `page.clock.run_for(ms)` kuluttaa aikaa; piippaukset voi laskea korvaamalla `window.beep`
   (`page.evaluate("window.__beeps = 0; window.beep = () => __beeps++")`). Tulkinnan voi testata suoraan `timeChips(esc(teksti), 0)`.
   Ajastimet säilyvät `localStorage`n `kk_ajastimet`-avaimessa (uudelleenlataus = sama tila). Kello kulkee napautusten välissä:
@@ -396,8 +426,8 @@ Jokaisella näkymällä on oma `#/`-osoite, joten iPhonen pyyhkäisy taaksepäin
 ### Näkymät
 
 - **Etusivu:** hakukenttä (`#hq`) ja kortit Arkiruoka, Viikonloppuherkut, Grilli, Vauvan ruoat (`data-cat`), Viinikellari ja Menut
-  (`data-nav`; Viinikellarin laskuri "N pulloa kellarissa", ilman pulloja "N viiniä"; Menut-kortti vain, jos viikonloppuherkut on
-  piilotettu, `applyHidden()`). Kategoriakortin laskuri sisältää ristiinmerkityt.
+  (`data-nav`; Viinikellarin laskuri "N pulloa kellarissa", ilman pulloja "N viiniä", alla `#soon_wines` (`.s.dsoon`) "● Juo pian: N pulloa",
+  kun `soonBottles()` ei ole tyhjä; Menut-kortti vain, jos viikonloppuherkut on piilotettu, `applyHidden()`). Kategoriakortin laskuri sisältää ristiinmerkityt.
   Haku etsii resepteistä (nimi, kuvaus, kaikkien kategoriatagien nimet, ainekset, tagit, menu), menuista ja viineistä. Haun aikana kortit
   piilotetaan ja tulokset näytetään ryhmiteltynä. Haku säilyy, kun tuloksesta palataan. Otsikko (pata-logo + "Keittokirja")
   vie etusivulle ja tyhjentää haun. `data-home`-elementti = takaisin etusivulle.
@@ -453,7 +483,8 @@ Jokaisella näkymällä on oma `#/`-osoite, joten iPhonen pyyhkäisy taaksepäin
   lammas, poro, kala, katkarapu, kasvis, linssi, papu, peruna, sienet, feta, marjat, keitto, pasta, pizza, kastike (kastikekulho),
   marinadi (purkki), sose (lusikka), sormiruoka (käsi), alkuruoka, illallinen (lautanen), makeat, uuniruoka (liekki), helppo,
   liha (luullinen liha), top, ajastin, kokkaus (kokin hattu), ostos, ehdota (lamppu), tahteet, kuva, kopioi, kirja, koti, muistio,
-  asetukset, haku, tagi, kyna, parsakaali, sailyke, mauste, muut (kassi), timantti, vaaka, raha, tiimalasi, taimi.
+  asetukset, haku, tagi, kyna, parsakaali, sailyke, mauste, muut (kassi), timantti, vaaka, raha, tiimalasi, taimi,
+  lahja (säästetty pullo, 30.11.2026), tilasto (kolme pylvästä, kellarin tilastot).
   **Uusi kuvake:** piirrä 24 px ruudukkoon samalla viivalla (pyöristetyt päät, ei täyttöä A-tyylissä), tarkista isona ja 17 px:n
   kokoisena vaaleassa ja tummassa tilassa (Playwright-kuvakaappaus), lisää `ICONS`iin. Älä käytä emojeja käyttöliittymässä.
 - **Uusi** (`uusi`-tagi, 29.11.2026): `isNew(r)`, `newPill(teksti)` (`.newtag`, värit `--new` / `--newbg`). Reseptisivulla `.newrow` meta-rivin
@@ -464,7 +495,8 @@ Jokaisella näkymällä on oma `#/`-osoite, joten iPhonen pyyhkäisy taaksepäin
   (Poista on lomakkeen alaosassa, ettei sitä paina vahingossa).
   - **Rakenne** (`renderDetail`): `.dtop` (luokka `.haspic`, jos kuva) = `rimg-top` + `.dinfo` (otsikko, kuvaus, meta,
     vauvalaatikko, annos- ja kokkausnapit); `.dcols` (luokka `.two`, jos sekä ainekset että ohje/muistiinpanot/lähde) =
-    `.dcol-ing` (Ainekset + skaalausohje) ja `.dcol-main` (Ohje, Muistiinpanot, Lähde); sitten `rimg-end` ja napit.
+    `.dcol-ing` (Ainekset + skaalausohje) ja `.dcol-main` (Ohje, Muistiinpanot, Lähde, Viiniksi `recipeWineHtml(r)` = `.winebox`, ei
+    vauvanäkymässä); sitten `rimg-end` ja napit. Viiniksi-rivin `data-gowine` avaa viinin (`#detail`-klikkauskäsittelijä).
     **Vaakataso** `@media (min-width: 960px) and (orientation: landscape)`: `show()` asettaa `body.v-detail` reseptisivulla →
     `.wrap` 1160 px (muut sivut 760 px); `.dcols.two` grid 2fr/3fr, `.dcol-ing` `position: sticky` (top 12 px, max-korkeus
     näytön korkeus, oma vieritys); `.dtop.haspic` grid, kuva 210 px oikealle; annos- ja kokkausnappi vierekkäin vasemmalla.
@@ -613,6 +645,9 @@ Jokaisella näkymällä on oma `#/`-osoite, joten iPhonen pyyhkäisy taaksepäin
     Arkipäivän tyhjä lounas (ei ehdotusta, ei ehdotuksen tähteitä, ei "Ei enempää ehdotuksia") = `.meal.mlite`: otsikkorivillä
     `.mlbtns` = 💡 (`.sone`, `data-sone`, vain tänään ja tulevat) ja + (`data-add`); `data-slot` säilyy, joten se on raahauskohde.
     Lukijalle ei nappeja, tyhjä ateria "–".
+    **Lauantain viiniehdotus** (30.11.2026) `satWineHtml(day, its)`: lauantain päivällinen (tänään tai tulevat), ensimmäinen ei-tähde-resepti,
+    jolle `cellarPicks(r, 1)` löytää pullon → `<button class="pwine" data-gowine>` ruokarivien alle (ei raahattava; `#days`-klikkaus avaa viinin).
+    Ei, jos viinit on piilotettu.
   - **Lisäys** (`openPlanAdd`, `renderPlanAdd`): ✏️ Oma merkintä (vapaa teksti) tai resepti: haku (kaikista näkyvistä
     resepteistä), kategoriachipit (näkyvät kategoriat), ryhmächipit (`GRID`-ryhmät / grillillä ja vauvalla `primOf`), järjestys (sama `sortMode`).
   - **Riittää** (`openPick`, `renderPick`, `savePick`, tila `pick`): 1 / 2 / 3 ateriaan, ehdotus `suggestMeals` = floor(servings ÷ ppm),
@@ -747,7 +782,7 @@ Jokaisella näkymällä on oma `#/`-osoite, joten iPhonen pyyhkäisy taaksepäin
   hakee viinit ja pullot taustalla, kun lista tai kaappikartta avataan.
   - **Lista** (`renderWines`): otsikkorivi `.whead` = h2 + `#cellarBtn` (`.cellarpill`, kuvake `<img class="cmapico" src="kellarikartta.svg">` 1,6em + "Kellarikartta 3/15", `#cellarSum`;
     aria-label kertoo paikat), haku, rajausrivi `#wineFilt` (`.chips.primary.scroll.wfilt`): `wineStatus` `data-wst` kaapissa (`inSet`) /
-    juodut (nimi "Avatut", `openSet` = viinit, joilla on `juotu`-rivi; määrä `.n` vain valittuna, aria-labelissa aina), valitun napautus → `"kaikki"` (oletus `"kaikki"`, nollautuu etusivun kortista avattaessa kuten `wineType` ja haku); erotin `.fsep`; tyyppiryhmät
+    juodut (nimi "Avatut", `openSet` = viinit, joilla on `juotu`-rivi; määrä `.n` vain valittuna, aria-labelissa aina), ostos (nimi "Ostoslista", ostoskärry, `buySet` = `to_buy`; määrä aina, 30.11.2026), valitun napautus → `"kaikki"` (oletus `"kaikki"`, nollautuu etusivun kortista avattaessa kuten `wineType` ja haku); erotin `.fsep`; tyyppiryhmät
     `data-wtype` = `WGROUPS`-avaimet (`[avain, nimi, wine_type-lista, väri?]`: punainen, valkoinen, rosé, kuohuvat = kuohuviini +
     jälkiruokaviini, muu), näkyvät vain olemassa olevat ja vain jos niitä on ≥ 2; `inGroup(w, ryhmä)`; merkki `.wdot` (`--c`, väri
     `WCOLOR`), valitussa nimi (yli 12 merkkiä → `.l2` kahdelle riville), valittu vieritetään näkyviin. `wineType` = ryhmän avain.
@@ -799,6 +834,39 @@ Jokaisella näkymällä on oma `#/`-osoite, joten iPhonen pyyhkäisy taaksepäin
     ja Juotavuus (`w_src_ready`), alla ruutu Luonteikas viini (`w_src_char`). Haku (`wineHay`) löytää myös hinta-laatusuhteen,
     juotavuuden ja sanan "luonteikas".
     Viinin poisto poistaa myös pullot ja juontihistorian (FK on delete cascade; vahvistus kertoo sen).
+    **Versio 2 (30.11.2026):** juomaikkuna `w_dfrom` / `w_dto` (vuodet 1900–2100, alku ≤ loppu), ruoat chipeinä `#w_foods` (`wineFoods`-Set,
+    `renderFoodChips()`, `data-food`) ja ruutu `w_buy` (ostoslista). Kaikki mukana `wineFormState`issa.
+  - **Viinikellari 2 – yhteiset apurit** (oma lohko `wineTitle`:n jälkeen):
+    - Juomaikkuna: `drinkState(w, vuosi?)` → `odota` / `nyt` / `pian` (vuosi ≥ `drink_to`) / `yli` (vuosi > `drink_to`) / null; `DSTATE` (tekstit),
+      `dCls(s)` (`d-nyt` / `d-odota` / `d-pian`, yli = pian), `soonState`, `drinkRange(w)` ("2024–2032"), `dPill(s, teksti?)` = `.dstate` + `.dd`-piste
+      (värit `--d-nyt/--d-odota/--d-pian`, tumma tila omat). `soonBottles()` = kellarin pullot, joiden viini on pian/yli (myös säästetyt).
+    - Säästetty: `wine_bottles.saved_for`, `savedYear(b)` (ensimmäinen nelinumeroinen vuosi). `bottleRow` → `.svline` (`.svd` + `.svwarn`),
+      `.brow:has(.svline)` rivittyy. Pullolomakkeen `#bSavedWrap` piiloon, kun määrä > 1 (`renderBottlePlaces`); tallennus `saved_for` vain yhdelle.
+      Avaus (`tastingForm`, tila avaa) asettaa `saved_for: null`, `openTasting` esitäyttää tilaisuuden juhlalla.
+    - Ruoka ja viini: `WFOODS` = [tagi, nimi, kuvake] (sama sanasto kuin reseptien tagit ja tietokannan check), `WFOOD_NAME`, `WFOOD_ICON`,
+      `foodLabel`. `recipeFoods(r)` = reseptin WFOODS-tagit; `wineableRecipe(r)` = viinit näkyvät, ei vauvan oma ruoka, ei `NO_WINE`-tagia
+      (kastike, marinadi, lisuke, sose, sormiruoka), vähintään yksi ruokatagi. `pairScore(r, w)`: jos reseptillä on `PROTEINS`-tagi (nauta, lammas,
+      poro, kana, kala, katkarapu), viinin pitää osua johonkin niistä (muuten 0); pisteet = proteiiniosumat × 3 + muut osumat. `PAIR_HINT`/`pairHint(r)` =
+      viinityyppi ensimmäisen osuvan tagin mukaan (makeat → kala → katkarapu → kana → poro → lammas → nauta → pizza → pata → sienet → pasta → kasvis).
+      `cellarPicks(r, max)` = viinit, joilla säästämätön pullo kellarissa, tila ei `odota`, piste > 0; järjestys pian/yli → piste → `drink_to` → nimi.
+      `drunkWith(r)` = juontikerrat, joiden `recipe_id` = r. `recipeWineHtml(r)` (reseptisivu), `pickRow(p)` (`.wpick`, `data-gowine`),
+      `recipesForWine(w, 5)` (viinin sivun "Ruoaksi keittokirjasta", `data-gorecipe`, Top-reseptit tasapisteissä ensin).
+    - Juontikerran ruoka: `#t_recipe` (`#t_recWrap`, piilossa jos reseptejä ei näy), `plannedFor(päivä)` = suunnitelman reseptit päivä, −1, +1,
+      `renderTRecipe(arvo?)` (optgroupit "Viikkosuunnitelmasta" ja "Kaikki reseptit", ei vauvan omia ruokia), `tRecTouched` (käyttäjän valinta
+      pysyy päivää vaihdettaessa; muuten valitaan juontipäivän päivällinen tai lounas). Näkymätön tallennettu resepti säilyy omana vaihtoehtonaan.
+      `tastingRow` näyttää ruoan `.trec`-linkkinä (`data-gorecipe`, käsitellään ennen `data-wact`:ia, joten rivin napautus muualta avaa muokkauksen).
+    - Ostoslista: `wineStatus = "ostos"` (rajausnappi `data-wst="ostos"`, `buySet`), järjestys nimen mukaan, rivillä Alko-numero ja hinta (`wineItem`).
+      `renderWineBuy(shown)` täyttää `#wineBuy` (kortti, `data-wbuy` copy/share, teksti `buyText` = `buyLine(w)`-rivit) ja `#wineSug`
+      (`rebuySuggestions()`: oma arvio ≥ 4, `wineKey` ei listalla eikä mikään vuosikerta kellarissa, uusin vuosikerta, max 8; `data-addbuy`).
+      `setToBuy(ids, arvo)` = `wines.update({ to_buy }).in("id", ids)` + paikallinen tila. Pullolomakkeen uusi pullo → saman `wineKey`:n
+      `to_buy`-viinit pois listalta. Viinin sivun nappi `data-wact="buy"`.
+    - Listarivi `wineItem`: kellarin viineillä `.m.dw` = `dPill` + vuodet + säästetyt ("säästetään" / "1 säästetty"); ostoslistalla Alko + hinta.
+      Kellarikartan ruutu `cellarTile`: `.dmark` (piste, `.cslot.full > .dmark`, koska `.cslot.full > span` on `position: relative`) ja `.svt` (lahja),
+      aria-labelissa tila ja säästö. `#cellarLegend` (`.dleg`) näyttää vain esiintyvät tilat.
+    - Tilastot `cellarStatsHtml()` → `#cellarStats` (`.wstats`) `renderCellar`in lopussa: `.sttiles` (2 saraketta, ≥ 600 px 4), `barList(rivit)` =
+      `.stlist`-grid (nimi, `.stbar` leveys % suurimmasta, luku `.sn2`; juomaikkunoilla tilaväri `--dc`), `countBy(lista, avainFn)`. Arvo = pullon
+      `price`, sen puuttuessa viinin `price` (euroina ilman senttejä). Rypäleet: sulkuosat pois, jako pilkulla / "ja".
+    - Haku `wineHay` löytää myös kellarin viinin tilan ("juo nyt", "odota", "juo pian"), ruokien nimet, "ostoslista" ja "säästetään <juhla>".
 - Napautettavat chipit ovat vähintään 44 px korkeita (sormelle sopiva koko).
 - **Gridit `minmax(0, 1fr)`** (`.list`, `.days`): ilman sitä `white-space: nowrap` -teksti (esim. tiivistetyn menneen päivän
   ruokalista `.dsum`) levensi sarakkeen ja koko sivun yli näytön (korjattu 22.11.2026, näkyi sunnuntaisin). Uudessa gridissä samoin.
@@ -834,8 +902,8 @@ Ilmaistasossa 1 Gt tilaa ja 5 Gt siirtoa kuukaudessa riittävät tuhansille kuvi
 | `meal_plan_notes` | day (date, pääavain), note (1–300 merkkiä), updated_at |
 | `plan_settings` | id (aina 1, yksi rivi), portions_per_meal (numeric, oletus 2: perhe syö aterialla noin näin monta annosta), pantry (text[], perusaineet perusmuodossa, ostoslistalla valmiiksi rastitettuina; check enintään 100) |
 | `shop_checks` | key (pääavain `<meal_plan.id>:<rivin tunniste>` tai `…:yh`; check: muoto ja alku = plan_id), plan_id (FK meal_plan, on delete cascade, indeksi), val (rastituspäivä `YYYY-MM-DD` tai `0` = perusaineen oletusrasti poistettu; check), updated_at (trigger `touch_updated_at`) |
-| `wines` | id, name, producer, vintage, wine_type (`punainen`/`valkoinen`/`rosé`/`kuohuviini`/`jälkiruokaviini`/`muu`), grapes, region, country, price, alko_id (Alkon tuotenumero, 3–8 numeroa), source_rating (teksti, esim. "92/100"), source_name, source_url, source_characterful (bool, Viinilehden "Luonteikas viini"), source_value (Viinilehden hinta-laatusuhde: `Löytö`/`Edullinen ostos`/`Laatu vastaa hintaa`/`Kallis`, check), source_readiness (Viinilehden juotavuus: `Valmis juotavaksi`/`Valmis, mutta kehittyy`/`Kehittyy varastoinnin myötä`, max 60 merkkiä), own_rating (1–5), own_notes, description, food_pairing, image_path (esim. `viinit/<uuid>.jpg`), image_url (vanha, ei lomakkeessa), created_at, updated_at. (drunk_on ja occasion poistettu 11/2026 → wine_bottles.) |
-| `wine_bottles` | id, wine_id (FK wines, on delete cascade), status (`kaapissa` = pullo kaapissa / `juotu` = juontikerta), shelf (1–5) + slot (1–3) (molemmat tai ei kumpaakaan; vain kaapissa; yksilöllinen paikka kaapissa olevilla: osittainen indeksi `wine_bottles_place_uniq`), purchased_on, purchase_place, price (per pullo), opened_on (juontipäivä, voi puuttua), occasion, rating (1–5), notes, created_by, created_at, updated_at (trigger `touch_updated_at`) |
+| `wines` | id, name, producer, vintage, wine_type (`punainen`/`valkoinen`/`rosé`/`kuohuviini`/`jälkiruokaviini`/`muu`), grapes, region, country, price, alko_id (Alkon tuotenumero, 3–8 numeroa), source_rating (teksti, esim. "92/100"), source_name, source_url, source_characterful (bool, Viinilehden "Luonteikas viini"), source_value (Viinilehden hinta-laatusuhde: `Löytö`/`Edullinen ostos`/`Laatu vastaa hintaa`/`Kallis`, check), source_readiness (Viinilehden juotavuus: `Valmis juotavaksi`/`Valmis, mutta kehittyy`/`Kehittyy varastoinnin myötä`, max 60 merkkiä), own_rating (1–5), own_notes, description, food_pairing, drink_from + drink_to (juomaikkuna vuosina, smallint, 1900–2100, alku ≤ loppu, 30.11.2026), food_tags (text[], oletus `{}`, check ⊆ nauta, lammas, poro, kana, kala, katkarapu, kasvis, pasta, pizza, pata, sienet, grilli, makeat), to_buy (bool, oletus false: viinien ostoslistalla), image_path (esim. `viinit/<uuid>.jpg`), image_url (vanha, ei lomakkeessa), created_at, updated_at. (drunk_on ja occasion poistettu 11/2026 → wine_bottles.) |
+| `wine_bottles` | id, wine_id (FK wines, on delete cascade), status (`kaapissa` = pullo kaapissa / `juotu` = juontikerta), shelf (1–5) + slot (1–3) (molemmat tai ei kumpaakaan; vain kaapissa; yksilöllinen paikka kaapissa olevilla: osittainen indeksi `wine_bottles_place_uniq`), purchased_on, purchase_place, price (per pullo), opened_on (juontipäivä, voi puuttua), occasion, rating (1–5), notes, saved_for (säästetään: juhla tai vuosi, 1–80 merkkiä, null = ei säästetty; 30.11.2026), recipe_id (juontikerran ruoka; FK recipes, on delete set null, indeksi), created_by, created_at, updated_at (trigger `touch_updated_at`) |
 
 Yksityinen skeema `private` (ei API:ssa):
 - `family_members(email, is_admin, can_edit, hidden_sections text[], added_at)` – pääsylista. Vain listalla olevat sähköpostit näkevät datan.
@@ -959,7 +1027,15 @@ Käyttäjä lähettää kuvan pullosta chattiin → Claude lukee etiketin ja lis
 - **Pullot:** jokaisesta pullosta rivi `wine_bottles` (status `kaapissa`). Paikka (`shelf`, `slot`) vain, jos käyttäjä kertoo;
   ostotiedot (`purchased_on`, `purchase_place`, `price`) vain kerrotut. Kuvaa Claude ei voi tallentaa (ei Storage-avainta):
   käyttäjä lisää sen sovelluksessa (Muokkaa → 📷 Lisää kuva).
+- **Juomaikkuna** (`drink_from`, `drink_to`, 30.11.2026): arvioi aina kellariin tulevalle viinille ja kerro arvio käyttäjälle. Lähteet:
+  Viinilehden juotavuus, tuottajan suositus, kauppojen ja kriitikoiden "drinking window" (WebSearch `<tuottaja> <nimi> <vuosikerta>
+  drinking window`), vuosikerran luonne ja tyyli (esim. aikaisin avautuva vuosikerta, Gran Reserva valmis myyntiin tullessa). Kellari on
+  viinikaappi 12 °C, joten ikkunaa ei lyhennetä. Ristiriidassa painota kriitikkoa kaupan sijaan. Juodulle viinille ikkunaa ei tarvita.
+- **Ruoat** (`food_tags`): `food_pairing`-tekstin mukaan WFOODS-sanastosta (nauta, lammas, poro = myös riista, kana = myös vaalea liha,
+  kala, katkarapu = äyriäiset, kasvis, pasta, pizza, pata = padat ja haudukset, sienet, grilli, makeat). Näillä resepti löytää viinin.
 - Tarkista ensin, onko sama viini (nimi + tuottaja + vuosikerta) jo kellarissa → silloin vain uusi pullo.
+- Jos viini on viinien ostoslistalla (`to_buy`), sovellus poistaa merkinnän, kun pullo lisätään sovelluksessa; SQL:llä lisätessä aseta
+  `to_buy = false` saman tuottajan + nimen viineille itse.
 
 ## Juotujen viinien tuonti Vivinosta
 
@@ -970,6 +1046,7 @@ Käyttäjä on skannannut juomansa viinit Vivinoon ("jos olen skannannut, olen m
    sijainnit): niitä ei lueta, käytetä eikä tallenneta minnekään. Vivinon dataa ei laiteta repoon.
 3. **Viinit:** Winery → `producer`, Wine name → `name`, Vintage, Wine type → `wine_type` (Red Wine = punainen jne.), Region →
    `region` (alue suluissa kuten etiketeissä), Country suomeksi. Sama viini (tuottaja + nimi + vuosikerta) kerran.
+   `food_tags` ruokaparin mukaan (ks. edellinen luku); juomaikkunaa ei tarvita juoduille.
    **Juontikerrat:** jokaisesta skannauksesta `wine_bottles`-rivi, status `juotu`, `purchased_on` = Scan date (skannattu ostaessa,
    käyttäjän päätös 13.11.2026), `opened_on` tyhjä.
    Oma arvio (Your rating) pyöristetään lähimpään kokonaiseen tähteen (3,9 → 4) juontikerran `rating`-kenttään, ja

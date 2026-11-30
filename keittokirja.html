@@ -273,6 +273,70 @@
   .trow2 .tn { white-space: pre-wrap; margin-top: 2px; }
   .prow { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
   .prow span { width: 22px; color: var(--muted); flex: none; }
+  /* Juomaikkuna (30.11.2026): merkki = värillinen piste + teksti (Juo nyt / Odota / Juo pian), ei koskaan pelkkä väri */
+  :root { --d-nyt: #3d8a35; --d-odota: #c99400; --d-pian: #c8321f; }
+  @media (prefers-color-scheme: dark) { :root { --d-nyt: #74c46a; --d-odota: #e8bd45; --d-pian: #ff7461; } }
+  .dstate { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; font-weight: 600; color: var(--ink); }
+  .dstate .dd { width: 9px; height: 9px; border-radius: 50%; background: var(--dc); flex: none; }
+  .d-nyt { --dc: var(--d-nyt); } .d-odota { --dc: var(--d-odota); } .d-pian { --dc: var(--d-pian); }
+  .item .m.dw { margin-top: 3px; }
+  .dwrow { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 8px 0 0; font-size: .92rem; }
+  .dwrow .muted b { color: var(--ink); font-weight: 600; }
+  .dwhint { margin: 4px 0 0; font-size: .82rem; color: var(--muted); }
+  .cslot.full > .dmark { position: absolute; top: 9px; right: 5px; width: 10px; height: 10px; border-radius: 50%; background: var(--dc);
+    box-shadow: 0 0 0 2px var(--card); z-index: 2; }
+  .cslot.full > .svt { position: absolute; top: 7px; left: 4px; z-index: 2; color: var(--muted); font-size: .85rem; line-height: 1; }
+  .dleg { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: .85rem; color: var(--muted); margin: 8px 0 0; }
+  .dleg .dstate { font-weight: 400; color: var(--muted); }
+  /* Etusivun Viinikellari-kortti: pian juotavat pullot */
+  .cat .s.dsoon { display: flex; align-items: center; gap: 5px; margin-top: 2px; color: var(--ink); font-weight: 600; }
+  .cat .s.dsoon .dd { width: 9px; height: 9px; border-radius: 50%; background: var(--d-pian); flex: none; }
+  /* Säästetty pullo (ei ehdoteta arkeen) */
+  .svd { display: inline-flex; align-items: center; gap: 4px; margin-top: 3px; font-size: .85rem; padding: 2px 9px; border-radius: 999px;
+    background: var(--chip); color: var(--ink); }
+  .svwarn { font-size: .82rem; color: var(--danger); margin-top: 3px; }
+  .brow:has(.svline) { flex-wrap: wrap; }
+  .brow .svline { flex: 1 0 100%; margin-top: -2px; }
+  /* Viini ja ruoka: reseptin "Viiniksi", viinin ruoat, juontikerran ruoka */
+  .winebox h3 .ic { vertical-align: -.2em; }
+  .winebox .whint { margin: 0 0 6px; }
+  .winebox .wlbl { font-size: .85rem; color: var(--muted); margin: 10px 0 2px; }
+  .wpick { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 9px 0; border: none;
+    border-top: 1px solid var(--line); border-radius: 0; background: none; color: inherit; min-height: 44px; }
+  .wpick .wpt { flex: 1; min-width: 0; }
+  .wpick .wpt b { font-weight: 600; }
+  .wpick .m { display: block; color: var(--muted); font-size: .85rem; margin-top: 1px; }
+  .wpick .chev { color: var(--muted); }
+  .trec { display: inline-flex; align-items: center; gap: 4px; margin-top: 3px; font-size: .88rem; color: var(--accent); }
+  .pwine { display: flex; align-items: center; gap: 6px; width: 100%; margin: 6px 0 0; padding: 7px 10px; border-radius: 10px;
+    border: 1px dashed var(--line); background: transparent; color: var(--muted); font-size: .86rem; text-align: left; min-height: 40px; }
+  .pwine b { color: var(--ink); font-weight: 600; }
+  .pwine .ic { flex: none; font-size: 1.1rem; }
+  .foodchips { margin: 4px 0 0; }
+  .foodchips .chip { gap: 5px; }
+  /* Viinien ostoslista ja Osta uudelleen -ehdotukset */
+  .wbuy { padding: 14px 16px; margin-bottom: 10px; }
+  .wbuy .actions { margin-top: 10px; }
+  .wbuy .hint { margin: 6px 0 0; }
+  .wsug { display: flex; align-items: center; gap: 8px; }
+  .wsug > button:first-child { flex: 1; min-width: 0; text-align: left; }
+  .wsug > button:last-child { flex: none; min-height: 44px; }
+  .onlist { display: inline-flex; align-items: center; gap: 4px; font-size: .8rem; padding: 2px 9px; border-radius: 999px;
+    background: var(--chip); color: var(--ink); margin-top: 6px; }
+  /* Kellarin tilastot (Kellarikartta-sivun alaosa): tunnusluvut + pylväslistat yhdellä värillä, arvot tekstinä */
+  .wstats { margin-top: 8px; }
+  .sttiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  @media (min-width: 600px) { .sttiles { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .sttile { padding: 12px 14px; }
+  .sttile .v { font: 600 1.45rem/1.2 Georgia, serif; }
+  .sttile .k { font-size: .82rem; color: var(--muted); margin-top: 2px; }
+  .stfill { height: 8px; border-radius: 4px; background: var(--chip); margin-top: 8px; overflow: hidden; }
+  .stfill > span { display: block; height: 100%; border-radius: 4px; background: var(--accent); }
+  .stlist { max-width: 560px; display: grid; grid-template-columns: minmax(0, auto) minmax(60px, 1fr) auto; gap: 6px 10px; align-items: center; font-size: .92rem; }
+  .stlist .sl2 { overflow-wrap: anywhere; display: flex; align-items: center; gap: 6px; }
+  .stlist .stbar { height: 10px; border-radius: 0 4px 4px 0; background: color-mix(in srgb, var(--accent) 75%, transparent); min-width: 3px; }
+  .stlist .sn2 { color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
+  .stnote { font-size: .82rem; color: var(--muted); margin: 8px 0 0; }
   .lbl { color: var(--muted); font-size: .75rem; text-transform: uppercase; letter-spacing: .08em; }
   .urow { padding: 14px 16px; }
   .urow .em { font-weight: 600; word-break: break-all; }
@@ -794,7 +858,7 @@
           <span class="e" data-ic="grilli"></span><span>Grilli<span class="s" id="cnt_grilli"></span></span>
         </button>
         <button class="cat card" data-nav="wines">
-          <span class="e" data-ic="viini"></span><span>Viinikellari<span class="s" id="cnt_wines"></span></span>
+          <span class="e" data-ic="viini"></span><span>Viinikellari<span class="s" id="cnt_wines"></span><span class="s dsoon hidden" id="soon_wines"></span></span>
         </button>
         <!-- Menut ovat Viikonloppuherkkujen valintasivulla (30.11.2026); kortti näkyy vain, jos viikonloppuherkut on piilotettu -->
         <button class="cat card" data-nav="menus">
@@ -966,7 +1030,9 @@
     </div>
     <div class="chips primary scroll wfilt" id="wineFilt" role="group" aria-label="Rajaa viinejä"></div>
     <div id="wineMsg" class="msg hidden"></div>
+    <div id="wineBuy" class="hidden"></div>
     <div class="list cols" id="wineList"></div>
+    <div id="wineSug" class="hidden"></div>
   </section>
 
   <!-- Yksi viini -->
@@ -981,9 +1047,11 @@
     <h2 style="margin:6px 0 4px">Kellarikartta</h2>
     <p class="muted" id="cellarInfo" style="margin:0 0 12px"></p>
     <div class="cellar card" id="cellarGrid"></div>
+    <div class="dleg hidden" id="cellarLegend"></div>
     <p class="hint" id="cellarHint">Hylly 1 on ylin, paikka 1 vasemmalla.</p>
     <p class="hint hidden" id="cellarDragHint" data-hint="kellari-raahaus">Siirrä pulloa pitämällä sitä hetki sormella ja raahaamalla. Varattuun paikkaan pudotettu pullo vaihtaa paikkaa.</p>
     <div id="cellarLoose"></div>
+    <div id="cellarStats" class="wstats"></div>
   </section>
 
   <!-- Tyhjä paikka kaapissa → mikä viini -->
@@ -1021,6 +1089,11 @@
       </div>
       <label for="b_place">Ostopaikka</label>
       <input id="b_place" maxlength="100" placeholder="esim. Alko">
+      <div id="bSavedWrap">
+        <label for="b_saved">Säästetään (valinnainen)</label>
+        <input id="b_saved" maxlength="80" placeholder="esim. Hääpäivä 2028 tai Joulu">
+        <p class="hint">Säästettyä pulloa ei ehdoteta ruoille eikä viikkosuunnitelmaan.</p>
+      </div>
       <div id="bottleMsg" class="msg hidden"></div>
       <div class="actions"><button type="submit" class="primary" id="bottleSaveBtn">Tallenna</button></div>
       <div id="bDelWrap" class="actions hidden" style="margin-top:28px">
@@ -1040,6 +1113,11 @@
       <div id="t_buyWrap" class="hidden"><label for="t_buy">Ostopäivä</label><input id="t_buy" type="date"></div>
       <label for="t_occasion">Tilaisuus</label>
       <input id="t_occasion" maxlength="200" placeholder="esim. Lauantai-illallinen, poropaisti">
+      <div id="t_recWrap">
+        <label for="t_recipe">Ruoka keittokirjasta</label>
+        <select id="t_recipe"></select>
+        <p class="hint" id="t_recHint">Viini näkyy reseptin sivulla kohdassa Viiniksi, ja resepti tämän viinin juontihistoriassa.</p>
+      </div>
       <label>Tähdet</label>
       <div class="starpick" id="t_stars" role="group" aria-label="Arvio, 1–5 tähteä"></div>
       <label for="t_notes">Muistiinpanot</label>
@@ -1085,6 +1163,11 @@
         <div><label for="w_price">Hinta (€)</label><input id="w_price" inputmode="decimal" placeholder="esim. 24,90"></div>
         <div><label for="w_alko">Alkon tuotenumero</label><input id="w_alko" inputmode="numeric" maxlength="8" placeholder="esim. 905267"></div>
       </div>
+      <div class="row">
+        <div><label for="w_dfrom">Parhaimmillaan alkaen (vuosi)</label><input id="w_dfrom" type="number" min="1900" max="2100" inputmode="numeric" placeholder="esim. 2026"></div>
+        <div><label for="w_dto">Parhaimmillaan asti (vuosi)</label><input id="w_dto" type="number" min="1900" max="2100" inputmode="numeric" placeholder="esim. 2032"></div>
+      </div>
+      <p class="hint" style="margin-top:4px">Juomaikkunasta tulee merkki Juo nyt / Odota / Juo pian. Claude arvioi ikkunan, kun lisää viinin.</p>
       <h3>Arvio lähteestä</h3>
       <div class="row">
         <div><label for="w_src_rating">Arvio</label><input id="w_src_rating" placeholder="esim. ★★★★ (2021) tai 93/100"></div>
@@ -1122,6 +1205,11 @@
       <textarea class="grow" id="w_desc" style="min-height:90px"></textarea>
       <label for="w_food">Ruokapari</label>
       <input id="w_food">
+      <label>Sopii ruoille (reseptien ehdotuksiin)</label>
+      <div class="chips foodchips" id="w_foods" role="group" aria-label="Ruoat, joille viini sopii"></div>
+      <label style="display:flex;align-items:center;gap:8px;color:var(--ink);min-height:44px">
+        <input type="checkbox" id="w_buy" style="width:auto;margin:0"> Viinien ostoslistalla (osta uudelleen tai toive)
+      </label>
       <label>Kuva</label>
       <div id="w_imgbox">
         <img id="w_imgprev" class="imgprev tall hidden" alt="Viinin kuva">
@@ -1338,6 +1426,10 @@
     "taimi":{"p":[["M12 13.5c0-3.5-2.5-5.5-6.5-5.5 0 3.5 2.5 5.5 6.5 5.5Z","green"],["M12 11c0-4 2.5-6.5 7-6.5 0 4.5-2.5 6.5-7 6.5Z","green"]],"l":["M12 20.5V11","M7 20.5h10"]},
     // Pallogrilli sivulta (30.11.2026): kansi + kahva, kulho, kolme jalkaa
     "grilli":{"p":[["M4.5 11C4.5 7.3 7.9 4.8 12 4.8s7.5 2.5 7.5 6.2Z","red2"],["M10.6 4.8V3.6h2.8v1.2","steel"],["M4.5 11h15c0 3.6-3.4 6.3-7.5 6.3S4.5 14.6 4.5 11Z","red"]],"l":["M8.3 16.5 6.4 21","M15.7 16.5l1.9 4.5","M12 17.3V21"]},
+    // Säästetty pullo (30.11.2026): lahjapaketti, rusetti ja nauha
+    "lahja":{"p":[["M4.8 11.2h14.4v8.3a1.5 1.5 0 0 1-1.5 1.5H6.3a1.5 1.5 0 0 1-1.5-1.5Z","cream"],["M3.8 7.6h16.4v3.6H3.8Z","red"]],"l":["M12 7.6V21","M12 7.6C10.6 4.2 7.2 3.7 7.2 5.7c0 1.5 2.4 1.9 4.8 1.9","M12 7.6c1.4-3.4 4.8-3.9 4.8-1.9 0 1.5-2.4 1.9-4.8 1.9"]},
+    // Tilastot (30.11.2026): kolme pylvästä perusviivalla
+    "tilasto":{"p":[["M4.5 13.5h3.6v6.5H4.5Z","gold"],["M10.2 8.5h3.6V20h-3.6Z","red"],["M15.9 4.5h3.6V20h-3.6Z","green"]],"l":["M3 20.5h18"]},
   };
   const IC_PAL = { red: "#d8301f", red2: "#b9251b", cream: "#f7ecd3", gold: "#e9b949", wood: "#c9965f", steel: "#b9bec4", glass: "#f6f2ec",
     wine: "#8e1b2c", milk: "#eef3f8", blue: "#6fa3c6", orange: "#e8823a", green: "#5f8f3e", pink: "#efb2a6", dark: "#5a4a3d" };
@@ -1468,7 +1560,10 @@
   };
   const recipeHay = (r) => [r.title, r.description, ...(r.tags || []).filter((t) => CATS[t]).map((t) => CATS[t]), menuOf(r),...(r.ingredients || []).map(asText), ...plainTags(r)];
   const wineHay = (w) => [w.name, w.producer, w.vintage, w.grapes, w.region, w.country, w.alko_id, w.own_notes, w.description,
-    w.source_value, w.source_readiness, w.source_characterful && "luonteikas"];
+    w.source_value, w.source_readiness, w.source_characterful && "luonteikas", w.food_pairing,
+    // Viinikellari 2 (30.11.2026): haku löytää myös juomaikkunan merkin, ruoat, ostoslistan ja säästetyt pullot
+    inCellar(w.id).length && drinkState(w) ? DSTATE[drinkState(w)] : null, ...(w.food_tags || []).map((t) => WFOOD_NAME[t]),
+    w.to_buy && "ostoslista", ...inCellar(w.id).filter((b) => b.saved_for).map((b) => "säästetään " + b.saved_for)];
   const menuHay = (m) => [m.name, m.subtitle, m.description];
 
   // ---------- Kuvat (Supabase Storage, yksityinen bucket) ----------
@@ -2161,6 +2256,10 @@
     $("cnt_menus").textContent = nm + (nm === 1 ? " menu" : " menua");
     const nb = inCellar().length;
     $("cnt_wines").textContent = nb ? pullot(nb) + " kellarissa" : nw + (nw === 1 ? " viini" : " viiniä");
+    // Pian juotavat pullot (juomaikkunan viimeinen vuosi tai ohi), ettei mikään vanhene kellariin (30.11.2026)
+    const ns = soonBottles().length;
+    $("soon_wines").innerHTML = ns ? `<span class="dd" aria-hidden="true"></span>Juo pian: ${pullot(ns)}` : "";
+    $("soon_wines").classList.toggle("hidden", !ns);
     renderPlanCard();
   }
   function openHome() { renderHome(); renderHomeSearch(); show("homeView"); refreshPlan(); }
@@ -2857,7 +2956,8 @@
     const lockNote = st.lockOk ? "Näyttö pysyy päällä." : "Tämä selain ei pysty pitämään näyttöä päällä.";
     $("detail").classList.toggle("cooking", st.on);
     const hasPic = !!imgUrl(r);
-    const side = steps || r.notes || src;
+    const wineBox = detailBaby ? "" : recipeWineHtml(r); // Viiniksi: viinityyppi, kellarin pullot, aiemmin juodut (30.11.2026)
+    const side = steps || r.notes || src || wineBox;
     $("detail").innerHTML = `
       <div class="dtop ${hasPic ? "haspic" : ""}">
       ${pic("rimg-top")}
@@ -2910,6 +3010,7 @@
       ${steps ? `<h3>Ohje</h3><ol class="steps">${steps}</ol>` : ""}
       ${r.notes ? `<h3>Muistiinpanot</h3><p class="notes">${esc(r.notes)}</p>` : ""}
       ${src ? `<h3>Lähde</h3><p>${src}</p>` : ""}
+      ${wineBox}
       </div>` : ""}
       </div>
       ${pic("rimg-end")}
@@ -2948,6 +3049,8 @@
     const st = cookState(r);
     const mb = e.target.closest("[data-openmenu]");
     if (mb) return go(`#/menut/${enc(mb.dataset.openmenu)}`);
+    const gw = e.target.closest("[data-gowine]"); // Viiniksi-laatikon viini
+    if (gw) return go(`#/viinit/${gw.dataset.gowine}`);
     const tm = e.target.closest("[data-tmr]"); // ohjeen aika → ajastin (ei merkitse vaihetta tehdyksi)
     if (tm) {
       const [sec, extra] = tm.dataset.tmr.split("|").map(Number), k = +tm.closest("li").dataset.step;
@@ -3147,6 +3250,102 @@
   const alkoUrl = (id) => /^[0-9]{3,8}$/.test(id || "") ? `https://www.alko.fi/tuotteet/${id}/` : null;
   const wineTitle = (w) => w.name + (w.vintage ? " " + w.vintage : "");
 
+  // ----- Juomaikkuna (30.11.2026): wines.drink_from / drink_to vuosina -----
+  // odota = ennen ikkunaa, nyt = ikkunan sisällä, pian = ikkunan viimeinen vuosi, yli = ikkuna on ohi.
+  // Merkki näytetään aina tekstin kanssa (piste + "Juo nyt"), ei pelkkänä värinä.
+  const thisYear = () => new Date().getFullYear();
+  function drinkState(w, y = thisYear()) {
+    const a = w.drink_from, b = w.drink_to;
+    if (!a && !b) return null;
+    if (a && y < a) return "odota";
+    if (b && y > b) return "yli";
+    if (b && y >= b) return "pian";
+    return "nyt";
+  }
+  const DSTATE = { nyt: "Juo nyt", odota: "Odota", pian: "Juo pian", yli: "Ohittanut parhaan" };
+  const dCls = (s) => "d-" + (s === "yli" ? "pian" : s);
+  const soonState = (s) => s === "pian" || s === "yli";
+  const drinkRange = (w) => w.drink_from && w.drink_to ? (w.drink_from === w.drink_to ? String(w.drink_from) : `${w.drink_from}–${w.drink_to}`)
+    : w.drink_from ? `${w.drink_from} alkaen` : w.drink_to ? `${w.drink_to} asti` : "";
+  const dPill = (s, txt) => s ? `<span class="dstate ${dCls(s)}"><span class="dd" aria-hidden="true"></span>${txt || DSTATE[s]}</span>` : "";
+  // Säästetty pullo (wine_bottles.saved_for): juhlaan tai tiettyyn vuoteen, ei ehdoteta arkeen
+  const savedYear = (b) => { const m = /\b(19|20)\d{2}\b/.exec(b.saved_for || ""); return m ? +m[0] : null; };
+  // Pian juotavat pullot kellarissa (myös säästetyt: niistäkin varoitetaan)
+  const soonBottles = () => inCellar().filter((b) => { const w = wines.find((x) => x.id === b.wine_id); return w && soonState(drinkState(w)); });
+
+  // ----- Ruoka ja viini (30.11.2026) -----
+  // wines.food_tags = reseptien tagisanastoa. Resepti ja viini sopivat, jos niillä on yhteinen tagi; jos reseptillä on
+  // pääraaka-aine (liha, kana, kala…), sen pitää osua (lohipasta ei saa Chiantia pelkän pasta-tagin perusteella).
+  const WFOODS = [["nauta", "Nauta", "nauta"], ["lammas", "Lammas", "lammas"], ["poro", "Poro ja riista", "poro"], ["kana", "Kana", "kana"],
+    ["kala", "Kala", "kala"], ["katkarapu", "Äyriäiset", "katkarapu"], ["kasvis", "Kasvis", "kasvis"], ["pasta", "Pasta", "pasta"],
+    ["pizza", "Pizza", "pizza"], ["pata", "Padat", "pata"], ["sienet", "Sienet", "sienet"], ["grilli", "Grilli", "grilli"], ["makeat", "Jälkiruoat", "makeat"]];
+  const WFOOD_NAME = Object.fromEntries(WFOODS.map(([k, n]) => [k, n]));
+  const WFOOD_ICON = Object.fromEntries(WFOODS.map(([k, , i]) => [k, i]));
+  const PROTEINS = new Set(["nauta", "lammas", "poro", "kana", "kala", "katkarapu"]);
+  const foodLabel = (t) => `${ico(WFOOD_ICON[t])} ${esc(WFOOD_NAME[t] || t)}`;
+  // Viiniä ei ehdoteta kastikkeille, marinadeille, lisukkeille eikä vauvan omille ruoille.
+  const NO_WINE = ["kastike", "marinadi", "lisuke", "sose", "sormiruoka"];
+  const recipeFoods = (r) => (r.tags || []).filter((t) => WFOOD_NAME[t]);
+  const wineableRecipe = (r) => !hidden.has("viinit") && catOf(r) !== "vauvanruoat" && !(r.tags || []).some((t) => NO_WINE.includes(t)) && recipeFoods(r).length > 0;
+  function pairScore(r, w) {
+    const rf = recipeFoods(r), wf = new Set(w.food_tags || []);
+    const p = rf.filter((t) => PROTEINS.has(t)), pm = p.filter((t) => wf.has(t)).length;
+    if (p.length && !pm) return 0;
+    return pm * 3 + rf.filter((t) => !PROTEINS.has(t) && wf.has(t)).length;
+  }
+  // Viinityyppi reseptille (yleinen suositus, näkyy vaikka kellarissa ei olisi sopivaa)
+  const PAIR_HINT = [["makeat", "Makea jälkiruokaviini"], ["kala", "Raikas valkoviini"], ["katkarapu", "Raikas valkoviini tai kuohuviini"],
+    ["kana", "Täyteläinen valkoviini tai kevyt punaviini"], ["poro", "Punaviini, jossa on tanniinia ja raikkautta (esim. nebbiolo)"],
+    ["lammas", "Täyteläinen punaviini"], ["nauta", "Täyteläinen punaviini"], ["pizza", "Hedelmäinen italialainen punaviini"],
+    ["pata", "Täyteläinen punaviini"], ["sienet", "Maanläheinen punaviini (esim. pinot noir tai nebbiolo)"],
+    ["pasta", "Tomaattiselle pastalle hapokas punaviini, kermaiselle valkoviini"], ["kasvis", "Kevyt punaviini tai raikas valkoviini"]];
+  const pairHint = (r) => { const f = new Set(recipeFoods(r)); const h = PAIR_HINT.find(([k]) => f.has(k)); return h ? h[1] : ""; };
+  // Kellarista sopivat viinit: pullo kellarissa (ei säästetty), ei "Odota", sopii ruoalle.
+  // Järjestys: pian juotavat ensin, sitten parhaiten sopivat, sitten ikkunan loppuvuosi (aikaisin ensin).
+  function cellarPicks(r, max = 3) {
+    if (!wineableRecipe(r)) return [];
+    const out = [];
+    for (const w of wines) {
+      const free = inCellar(w.id).filter((b) => !b.saved_for);
+      if (!free.length) continue;
+      const s = drinkState(w);
+      if (s === "odota") continue;
+      const sc = pairScore(r, w);
+      if (sc > 0) out.push({ w, s, sc, b: free[0], n: free.length });
+    }
+    return out.sort((a, b) => (soonState(b.s) - soonState(a.s)) || (b.sc - a.sc) || ((a.w.drink_to || 9999) - (b.w.drink_to || 9999))
+      || a.w.name.localeCompare(b.w.name, "fi")).slice(0, max);
+  }
+  // Juontikerrat, joissa viini on juotu tämän reseptin kanssa (uusin ensin)
+  const drunkWith = (r) => bottles.filter((b) => b.status === "juotu" && b.recipe_id === r.id).sort(tSort);
+  const pickRow = (p) => `<button type="button" class="wpick" data-gowine="${p.w.id}"><span class="wpt"><b>${esc(p.w.name)}</b>${p.w.vintage ? ` ${p.w.vintage}` : ""}
+      <span class="m">${[dPill(p.s), p.b.shelf ? `hylly ${p.b.shelf}, paikka ${p.b.slot}` : "kellarissa", p.n > 1 ? pullot(p.n) : ""].filter(Boolean).join(" · ")}</span></span><span class="chev" aria-hidden="true">›</span></button>`;
+  // Reseptisivun "Viiniksi": viinityyppi, sopivat pullot kellarista ja aiemmin juodut
+  function recipeWineHtml(r) {
+    if (hidden.has("viinit")) return "";
+    const drunk = drunkWith(r);
+    if (!wineableRecipe(r) && !drunk.length) return "";
+    const hint = wineableRecipe(r) ? pairHint(r) : "", picks = cellarPicks(r);
+    const drows = drunk.slice(0, 4).map((t) => {
+      const w = wines.find((x) => x.id === t.wine_id); if (!w) return "";
+      const d = t.opened_on ? fiDate(t.opened_on) : "";
+      return `<button type="button" class="wpick" data-gowine="${w.id}"><span class="wpt"><b>${esc(w.name)}</b>${w.vintage ? ` ${w.vintage}` : ""}
+        <span class="m">${[d, t.rating ? `<span class="stars">${starsTxt(t.rating)}</span>` : ""].filter(Boolean).join(" · ") || esc(w.producer || "")}</span></span><span class="chev" aria-hidden="true">›</span></button>`;
+    }).join("");
+    if (!hint && !picks.length && !drows) return "";
+    return `<div class="winebox"><h3>${ico("viini")} Viiniksi</h3>
+      ${hint ? `<p class="whint">${esc(hint)}</p>` : ""}
+      ${picks.length ? `<div class="wlbl">Kellarista sopisi</div>${picks.map(pickRow).join("")}` : hint && inCellar().length ? `<p class="muted" style="margin:0;font-size:.9rem">Kellarissa ei nyt ole tälle sopivaa juotavaa pulloa.</p>` : ""}
+      ${drows ? `<div class="wlbl">Juotu tämän kanssa</div>${drows}` : ""}</div>`;
+  }
+  // Viinille sopivat reseptit keittokirjasta (viinin sivulla, kun pullo on kellarissa)
+  function recipesForWine(w, max = 5) {
+    if (!(w.food_tags || []).length) return [];
+    return recipes.filter(wineableRecipe).map((r) => ({ r, sc: pairScore(r, w) })).filter((x) => x.sc > 0)
+      .sort((a, b) => (b.sc - a.sc) || (((b.r.tags || []).includes("top")) - ((a.r.tags || []).includes("top"))) || a.r.title.localeCompare(b.r.title, "fi"))
+      .slice(0, max).map((x) => x.r);
+  }
+
   // Pullot ja juontikerrat (wine_bottles): status "kaapissa" = pullo kaapissa, "juotu" = juontikerta
   const bottleQuery = () => sb.from("wine_bottles").select("*").order("created_at");
   async function loadBottles() { const r = await bottleQuery(); if (!r.error) bottles = r.data; return r; }
@@ -3194,12 +3393,16 @@
   const BOTTLE_ICO = `<img class="bico" src="pullo.svg" alt="" width="10" height="26">`; // Kellarissa-merkki
   const shortRegion = (r) => r.replace(/\s*\([^)]*\)\s*$/, "").trim() || r;
   function wineItem(w) {
-    const n = inCellar(w.id).length;
+    const inC = inCellar(w.id), n = inC.length, ds = n ? drinkState(w) : null, sv = inC.filter((b) => b.saved_for).length;
+    // Kellarin viineillä kolmas rivi: juomaikkunan merkki ja vuodet, säästetyt pullot (30.11.2026)
+    const dw = [ds ? `${dPill(ds)} <span>${drinkRange(w)}</span>` : "", sv ? `<span class="nw">${ico("lahja")} ${sv === n ? "säästetään" : sv + " säästetty"}</span>` : "",
+      wineStatus === "ostos" && w.alko_id ? `Alko ${esc(w.alko_id)}${w.price ? " · " + esc(eur(w.price)) : ""}` : ""].filter(Boolean).join(" · ");
     return `<button class="item card withpic" data-wine="${w.id}">${thumbHtml(w, w.name, true)}
       <div class="body">
         <div class="t">${esc(w.name)}${w.vintage ? ` <span class="muted" style="font-weight:400">${w.vintage}</span>` : ""}</div>
         <div class="m">${[w.producer && esc(w.producer), WTYPES[w.wine_type] && `<span class="nw"><span class="wdot sm" style="--c:${WCOLOR[w.wine_type] || WCOLOR.muu}" aria-hidden="true"></span>${esc(WTYPES[w.wine_type])}</span>`,
           (w.region || w.country) && esc(shortRegion(w.region || w.country))].filter(Boolean).join(" · ")}</div>
+        ${dw ? `<div class="m dw">${dw}</div>` : ""}
       </div>
       <span class="side wside">${n ? `<span class="bcount" title="Kellarissa ${pullot(n)}" aria-label="Kellarissa ${pullot(n)}">${BOTTLE_ICO}${n}</span>` : ""}${w.own_rating ? `<span class="stars" role="img" aria-label="Oma arvio ${w.own_rating}/5">${starsTxt(w.own_rating)}</span>` : ""}</span>
     </button>`;
@@ -3210,9 +3413,12 @@
     const openSet = new Set(bottles.filter((b) => b.status === "juotu").map((b) => b.wine_id));
     // Tila: Kellarissa (pullomerkki) / 🍷 Avatut (avain "juodut"; valitun napautus = kaikki viinit), tyypit värimerkkeinä. Nimi näkyy vain valitussa.
     // Kaapissa-napissa pullomäärä aina, Avatut-napissa avattujen viinien määrä vain valittuna (käyttäjän valinta 13.11.2026).
-    const stat = [["kaapissa", BOTTLE_ICO, "Kellarissa"], ["juodut", ico("viini"), "Avatut"]].map(([k, ic, l]) => {
-      const on = wineStatus === k, n = k === "kaapissa" ? nIn : on ? openSet.size : 0;
-      const al = k === "kaapissa" ? (nIn ? ` (${pullot(nIn)})` : "") : ` (${openSet.size} ${openSet.size === 1 ? "viini" : "viiniä"})`;
+    // Ostoslista (30.11.2026): viinit, joilla to_buy (osta uudelleen / toivelista); määrä näkyy aina kuten Kellarissa-napissa
+    const buySet = new Set(wines.filter((w) => w.to_buy).map((w) => w.id));
+    const stat = [["kaapissa", BOTTLE_ICO, "Kellarissa"], ["juodut", ico("viini"), "Avatut"], ["ostos", ico("ostos"), "Ostoslista"]].map(([k, ic, l]) => {
+      const on = wineStatus === k, n = k === "kaapissa" ? nIn : k === "ostos" ? buySet.size : on ? openSet.size : 0;
+      const al = k === "kaapissa" ? (nIn ? ` (${pullot(nIn)})` : "") : k === "ostos" ? ` (${buySet.size} ${buySet.size === 1 ? "viini" : "viiniä"})`
+        : ` (${openSet.size} ${openSet.size === 1 ? "viini" : "viiniä"})`;
       return `<button class="chip ${on ? "on" : ""}" data-wst="${k}" aria-pressed="${on}" aria-label="${l}${al}"><span aria-hidden="true">${ic}</span>${on ? `<span>${l}</span>` : ""}${n ? `<span class="n" aria-hidden="true">${n}</span>` : ""}</button>`;
     }).join("");
     const groups = WGROUPS.filter(([g]) => wines.some((w) => inGroup(w, g)));
@@ -3225,7 +3431,7 @@
     $("cellarSum").textContent = `${takenPlaces().size}/${SHELVES * SLOTS}`;
     $("cellarBtn").setAttribute("aria-label", `Kellarikartta, ${takenPlaces().size} / ${SHELVES * SLOTS} paikkaa käytössä`);
     const ws = words($("wq").value);
-    const stOk = (w) => wineStatus === "kaikki" || (wineStatus === "kaapissa" ? inSet : openSet).has(w.id);
+    const stOk = (w) => wineStatus === "kaikki" || (wineStatus === "kaapissa" ? inSet : wineStatus === "ostos" ? buySet : openSet).has(w.id);
     const shown = wines.filter((w) => stOk(w) && (!wineType || inGroup(w, wineType)) && matches(wineHay(w), ws));
     // Järjestys: uusin tapahtuma ensin (käyttäjän päätös 13.11.2026: juontipäivän mukaan). Juontikerralla juontipäivä,
     // sen puuttuessa ostopäivä (Vivinon skannauspäivä); kellarin pullolla ostopäivä tai kellariin lisäyspäivä.
@@ -3238,11 +3444,64 @@
     }
     const dOf = (w) => wd.has(w.id) ? wd.get(w.id) : (w.created_at || "").slice(0, 10);
     shown.sort((a, b) => dOf(b).localeCompare(dOf(a)) || (b.created_at || "").localeCompare(a.created_at || "") || a.name.localeCompare(b.name, "fi"));
+    if (wineStatus === "ostos") shown.sort((a, b) => a.name.localeCompare(b.name, "fi") || (b.vintage || 0) - (a.vintage || 0));
     msg($("wineMsg"), wines.length ? "" : "Viinikellari on vielä tyhjä. Lisää ensimmäinen viini + Uusi -napista.");
     $("wineList").innerHTML = shown.map(wineItem).join("") || (!wines.length ? ""
       : wineStatus === "kaapissa" && !nIn && !ws.length ? `<p class="muted center">Kellarissa ei ole pulloja. Lisää pullot viinin sivulta tai kellarikartasta.</p>`
+      : wineStatus === "ostos" && !buySet.size && !ws.length ? `<p class="muted center">Ostoslista on tyhjä.</p>`
       : `<p class="muted center">Ei osumia.</p>`);
+    renderWineBuy(shown);
   }
+  // ----- Viinien ostoslista (30.11.2026): Osta uudelleen + toivelista -----
+  // Lista = viinit, joilla to_buy. Kopioi / Jaa… ottaa mukaan näkyvät rivit. Alla ehdotukset: parhaiksi arvioidut (★4–5),
+  // joita ei ole kellarissa eikä listalla (sama viini vain kerran, uusin vuosikerta).
+  const buyLine = (w) => [wineTitle(w) + (w.producer ? " – " + w.producer : ""), w.alko_id ? "Alko " + w.alko_id : "", w.price ? eur(w.price) : ""].filter(Boolean).join(" · ");
+  let buyText = "";
+  function rebuySuggestions() {
+    const onList = new Set(wines.filter((w) => w.to_buy).map(wineKey)), inC = new Set(inCellar().map((b) => b.wine_id)), seen = new Map();
+    for (const w of wines) {
+      if ((w.own_rating || 0) < 4 || onList.has(wineKey(w)) || inC.has(w.id)) continue;
+      const k = wineKey(w), o = seen.get(k);
+      if (!o || (w.vintage || 0) > (o.vintage || 0)) seen.set(k, w);
+    }
+    return [...seen.values()].filter((w) => !wines.some((x) => wineKey(x) === wineKey(w) && inC.has(x.id)))
+      .sort((a, b) => (b.own_rating - a.own_rating) || a.name.localeCompare(b.name, "fi")).slice(0, 8);
+  }
+  function renderWineBuy(shown) {
+    const on = wineStatus === "ostos";
+    $("wineBuy").classList.toggle("hidden", !on); $("wineSug").classList.toggle("hidden", !on);
+    if (!on) return;
+    buyText = shown.length ? "Viinien ostoslista\n" + shown.map((w) => "- " + buyLine(w)).join("\n") : "";
+    $("wineBuy").innerHTML = `<div class="card wbuy"><b>Viinien ostoslista</b>${shown.length ? ` · ${shown.length} ${shown.length === 1 ? "viini" : "viiniä"}` : ""}
+      ${canEdit ? `<p class="hint">Lisää viini viinin sivulta, alta ehdotuksista tai uutena (+ Uusi). Viini poistuu listalta, kun sen pullo lisätään kellariin.</p>` : ""}
+      ${shown.length ? `<div class="actions"><button type="button" data-wbuy="copy">${ico("kopioi")} Kopioi lista</button>${navigator.share ? `<button type="button" data-wbuy="share">Jaa…</button>` : ""}</div>` : ""}</div>`;
+    const sug = canEdit && !words($("wq").value).length ? rebuySuggestions() : [];
+    $("wineSug").innerHTML = sug.length ? `<h3>Osta uudelleen? Parhaiksi arvioimasi</h3><div class="list">${sug.map((w) => `<div class="wsug">
+        <button type="button" class="item card" data-wine="${w.id}"><div class="body"><div class="t">${esc(w.name)}${w.vintage ? ` <span class="muted" style="font-weight:400">${w.vintage}</span>` : ""}</div>
+        <div class="m">${[w.producer && esc(w.producer), `<span class="stars" aria-label="Oma arvio ${w.own_rating}/5">${starsTxt(w.own_rating)}</span>`].filter(Boolean).join(" · ")}</div></div></button>
+        <button type="button" data-addbuy="${w.id}" aria-label="Lisää ostoslistalle: ${esc(w.name)}">+ Listalle</button></div>`).join("")}</div>` : "";
+  }
+  // Ostoslistan merkintä päälle/pois (yksi viini tai saman viinin kaikki vuosikerrat)
+  async function setToBuy(ids, val) {
+    const { error } = await sb.from("wines").update({ to_buy: val }).in("id", ids);
+    if (error) { toast("Tallennus epäonnistui: " + error.message, true); return false; }
+    for (const w of wines) if (ids.includes(w.id)) w.to_buy = val;
+    return true;
+  }
+  $("wineBuy").onclick = async (e) => {
+    const b = e.target.closest("[data-wbuy]"); if (!b || !buyText) return;
+    if (b.dataset.wbuy === "share") { try { await navigator.share({ title: "Viinien ostoslista", text: buyText }); } catch {} return; }
+    try { await navigator.clipboard.writeText(buyText); } catch {
+      const t = document.createElement("textarea"); t.value = buyText; document.body.appendChild(t); t.select();
+      try { document.execCommand("copy"); } catch {} t.remove();
+    }
+    toast("Lista kopioitu. Liitä se esim. Muistiinpanoihin.");
+  };
+  $("wineSug").onclick = async (e) => {
+    const a = e.target.closest("[data-addbuy]");
+    if (a) { const w = wines.find((x) => x.id === a.dataset.addbuy); if (w && await setToBuy([w.id], true)) { toast(`Lisätty ostoslistalle: ${w.name}`); renderWines(); } return; }
+    const b = e.target.closest("[data-wine]"); if (b) go(`#/viinit/${b.dataset.wine}`);
+  };
   $("wq").oninput = renderWines;
   $("wq").onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); $("wq").blur(); } };
   $("wineFilt").onclick = (e) => {
@@ -3257,10 +3516,16 @@
   // ---------- Yksi viini: tiedot, pullot kaapissa, juontihistoria ----------
   function bottleRow(b) {
     const info = [b.purchased_on ? "ostettu " + fiDate(b.purchased_on) : "", b.purchase_place, eur(b.price)].filter(Boolean).join(" · ");
+    // Säästetty pullo: merkki ja varoitus, jos säästövuosi on juomaikkunan jälkeen
+    const w = wines.find((x) => x.id === b.wine_id), sy = savedYear(b);
+    const late = sy && w && w.drink_to && sy > w.drink_to;
+    const sv = b.saved_for ? `<div class="svline"><span class="svd">${ico("lahja")} Säästetään: ${esc(b.saved_for)}</span>${late
+      ? `<div class="svwarn">Huom. viini on parhaimmillaan vuoteen ${w.drink_to} asti.</div>` : ""}</div>` : "";
     return `<div class="brow">
       <div class="bi"><div class="bp">${esc(placeTxt(b))}</div>${info ? `<div class="m">${esc(info)}</div>` : ""}</div>
       ${canEdit ? `<button class="primary" data-wact="open" data-b="${b.id}">${ico("viini")} Avaa</button>
         <button class="icon" data-wact="editb" data-b="${b.id}" aria-label="Muokkaa pulloa">⋯</button>` : ""}
+      ${sv}
     </div>`;
   }
   // Juontikerta: juontipäivä (vain jos tiedossa) ja ostopäivä erikseen. showV = historiassa on useita vuosikertoja:
@@ -3273,9 +3538,12 @@
     const buy = [t.purchased_on ? "ostettu " + fiDate(t.purchased_on) : "", t.purchase_place, eur(t.price)].filter(Boolean).map(esc).join(" · ");
     const vinOnBuy = !t.opened_on && t.purchased_on;
     const head = [t.opened_on ? fiDate(t.opened_on) + vin : vinOnBuy ? "" : vin.trim(), st].filter(Boolean).join(" ");
+    // Juontikerran ruoka (resepti) linkkinä; napautus avaa reseptin (ei muokkausta)
+    const rec = t.recipe_id && recipes.find((x) => x.id === t.recipe_id);
     return `<${tag} class="trow2" ${canEdit ? `data-wact="editt" data-w="${t.wine_id}" data-b="${t.id}" aria-label="Muokkaa juontikertaa"` : ""}>
       ${head ? `<div class="td">${head}</div>` : ""}
       ${t.occasion ? `<div>${esc(t.occasion)}</div>` : ""}
+      ${rec ? `<div><span class="trec" data-gorecipe="${rec.id}" role="link" tabindex="0">${ico(mainIcon(rec)[0])} ${esc(rec.title)} ›</span></div>` : ""}
       ${t.notes ? `<div class="m tn">${esc(t.notes)}</div>` : ""}
       ${buy ? `<div class="m">${buy}${vinOnBuy ? vin : ""}</div>` : ""}
     </${tag}>`;
@@ -3306,10 +3574,19 @@
     // Muiden vuosikertojen juontikerrat mukana → vuosikerta jokaiselle riville
     const vOf = (t) => { const x = wines.find((y) => y.id === t.wine_id); return x ? x.vintage || null : null; };
     const multiV = hist.some((t) => vOf(t) !== (w.vintage || null));
+    // Juomaikkuna (30.11.2026): "Parhaimmillaan 2024–2032" + merkki; merkki vain, jos pulloja on kellarissa
+    const ds = drinkState(w);
+    const dwHtml = ds ? `<div class="dwrow"><span class="muted">Parhaimmillaan <b>${drinkRange(w)}</b></span>${inC.length ? dPill(ds) : ""}</div>${inC.length && ds === "odota"
+      ? `<p class="dwhint">Anna kehittyä vielä: ikkuna alkaa ${w.drink_from}.</p>` : inC.length && ds === "pian" ? `<p class="dwhint">Ikkunan viimeinen vuosi: juo tämä pian.</p>`
+      : inC.length && ds === "yli" ? `<p class="dwhint">Arvioitu paras aika on ohi. Avaa pian, ettei viini ehdi hiipua.</p>` : ""}` : "";
+    const foods = (w.food_tags || []).filter((t) => WFOOD_NAME[t]);
+    const recs = inC.length && !Object.keys(CATS).every((c) => hidden.has(c)) ? recipesForWine(w) : [];
     $("wineDetail").innerHTML = `
       ${bigPic(w, w.name, "tall rimg-top")}
       <h2>${esc(w.name)}${w.vintage ? ` <span class="muted" style="font-weight:400">${w.vintage}</span>` : ""}</h2>
       ${w.producer ? `<div class="muted">${esc(w.producer)}</div>` : ""}
+      ${dwHtml}
+      ${w.to_buy ? `<div class="onlist">${ico("ostos")} Ostoslistalla</div>` : ""}
       <div class="rating-box card">
         <div class="rrow"><div class="lbl">Oma arvio</div>
           <div>${w.own_rating ? `<span class="stars" role="img" aria-label="${w.own_rating}/5">${starsTxt(w.own_rating)}</span>` : "–"}</div></div>
@@ -3323,6 +3600,7 @@
         ${row("Alue", [w.region, w.country].filter(Boolean).join(", "))}${row("Hinta", eur(w.price))}
         ${alko ? `<dt>Alko</dt><dd><a href="${esc(alko)}" target="_blank" rel="noopener">${esc(w.alko_id)} ↗</a></dd>` : ""}
         ${row("Ruokapari", w.food_pairing)}
+        ${foods.length ? `<dt>Sopii</dt><dd>${foods.map(foodLabel).join(", ")}</dd>` : ""}
       </dl>
       <div class="wsec">
         <div class="wsh"><h3>${BOTTLE_ICO} Kellarissa${inC.length ? " · " + pullot(inC.length) : ""}</h3>
@@ -3330,6 +3608,9 @@
         ${inC.length ? inC.map(bottleRow).join("") : `<p class="muted" style="margin:0 0 8px">Ei pulloja kellarissa.</p>`}
         ${canEdit ? `<div class="actions" style="margin-top:10px"><button data-wact="addb">+ Lisää pulloja kellariin</button></div>` : ""}
       </div>
+      ${recs.length ? `<div class="wsec winebox"><div class="wsh"><h3>${ico("pata")} Ruoaksi keittokirjasta</h3></div>
+        ${recs.map((r) => `<button type="button" class="wpick" data-gorecipe="${r.id}"><span class="wpt"><b>${esc(r.title)}</b>${(r.tags || []).includes("top") ? ` <span class="pstar">${ico("top")}</span>` : ""}
+          <span class="m">${[r.prep_minutes ? esc(fmtTime(r.prep_minutes)) : "", tagIcons(r)].filter(Boolean).join(" · ")}</span></span><span class="chev" aria-hidden="true">›</span></button>`).join("")}</div>` : ""}
       <div class="wsec">
         <div class="wsh"><h3>${ico("viini")} Juontihistoria</h3>${canEdit ? `<button class="link" data-wact="addt">+ Lisää juontikerta</button>` : ""}</div>
         ${hist.length ? hist.map((t) => tastingRow(t, multiV)).join("") : `<p class="muted" style="margin:0">Ei vielä juontikertoja.</p>`}
@@ -3337,10 +3618,18 @@
       ${w.own_notes ? `<h3>Omat muistiinpanot</h3><p class="notes">${esc(w.own_notes)}</p>` : ""}
       ${w.description ? `<h3>Kuvaus</h3><p class="notes">${esc(w.description)}</p>` : ""}
       ${bigPic(w, w.name, "tall rimg-end")}
-      ${canEdit ? `<div class="actions"><button data-wact="edit">Muokkaa</button></div>` : ""}`;
+      ${canEdit ? `<div class="actions"><button data-wact="buy">${ico("ostos")} ${w.to_buy ? "Poista ostoslistalta" : "Lisää ostoslistalle"}</button>
+        <button data-wact="edit">Muokkaa</button></div>` : ""}`;
   }
-  $("wineDetail").onclick = (e) => {
+  $("wineDetail").onclick = async (e) => {
+    const gr = e.target.closest("[data-gorecipe]"); // juontikerran ruoka tai sopiva resepti
+    if (gr) { e.stopPropagation(); return go(`#/resepti/${gr.dataset.gorecipe}`); }
     const t = e.target.closest("[data-wact]"); if (!t || !curWineId) return;
+    if (t.dataset.wact === "buy") {
+      const w = wines.find((x) => x.id === curWineId); if (!w) return;
+      if (await setToBuy([w.id], !w.to_buy)) { toast(w.to_buy ? `Lisätty ostoslistalle: ${w.name}` : `Poistettu ostoslistalta: ${w.name}`); renderWine(w); }
+      return;
+    }
     const base = `#/viinit/${curWineId}`, bid = t.dataset.b;
     const to = { map: `#/viinit/kaappi/${curWineId}`, addb: `${base}/pullot/uusi`, open: `${base}/avaa/${bid}`,
       editb: `${base}/pullo/${bid}`, addt: `${base}/juotu/uusi`, editt: `#/viinit/${t.dataset.w || curWineId}/juotu/${bid}`, edit: `${base}/muokkaa` }[t.dataset.wact];
@@ -3356,9 +3645,12 @@
   // Pitkä sana (esim. Gewürztraminer) ei mahdu kapeaan ruutuun → pienempi fontti
   const longWord = (t) => (t || "").split(/[\s\-–]+/).some((x) => x.length > 11);
   function cellarTile(w, b, cls) {
-    const pic = imgUrl(w, true), s = b.shelf, p = b.slot;
+    const pic = imgUrl(w, true), s = b.shelf, p = b.slot, ds = drinkState(w);
+    // Oikeassa yläkulmassa juomaikkunan piste, vasemmassa lahjapaketti säästetylle pullolle (30.11.2026)
+    const al = [ds ? DSTATE[ds] : "", b.saved_for ? "säästetään: " + b.saved_for : ""].filter(Boolean).join(", ");
     return `<button class="cslot full ${cls}${pic ? " haspic" : ""}" data-wine="${w.id}" data-at="${s}-${p}"${canEdit ? ` data-drag="${b.id}"` : ""}
-      style="--wc:${WCOLOR[w.wine_type] || WCOLOR.muu}" aria-label="Hylly ${s}, paikka ${p}: ${esc(wineTitle(w))}">${pic ? `<img class="sbg" src="${esc(pic)}" alt="" loading="lazy">` : ""}<span class="sn${longWord(w.name) ? " lw" : ""}">${esc(w.name)}</span>${w.vintage ? `<span class="sv">${w.vintage}</span>` : ""}</button>`;
+      style="--wc:${WCOLOR[w.wine_type] || WCOLOR.muu}" aria-label="Hylly ${s}, paikka ${p}: ${esc(wineTitle(w))}${al ? " (" + esc(al) + ")" : ""}">${pic ? `<img class="sbg" src="${esc(pic)}" alt="" loading="lazy">` : ""}${
+      ds ? `<span class="dmark ${dCls(ds)}" aria-hidden="true"></span>` : ""}${b.saved_for ? `<span class="svt" aria-hidden="true">${ico("lahja")}</span>` : ""}<span class="sn${longWord(w.name) ? " lw" : ""}">${esc(w.name)}</span>${w.vintage ? `<span class="sv">${w.vintage}</span>` : ""}</button>`;
   }
   function renderCellar() {
     const taken = takenPlaces(), loose = inCellar().filter((b) => !b.shelf);
@@ -3390,6 +3682,54 @@
     }
     // Raahausohje omana ohjeenaan (näkyy muutaman kerran, ks. applyHints)
     $("cellarDragHint").classList.toggle("hidden", !(canEdit && inCellar().length));
+    // Selite ruutujen pisteille (vain jos jollakin kellarin viinillä on juomaikkuna) ja säästetyille pulloille
+    const sts = new Set(inCellar().map((b) => drinkState(wines.find((w) => w.id === b.wine_id) || {})).filter(Boolean).map((s) => s === "yli" ? "pian" : s));
+    const anySaved = inCellar().some((b) => b.saved_for);
+    $("cellarLegend").innerHTML = ["pian", "nyt", "odota"].filter((s) => sts.has(s)).map((s) => dPill(s)).join("")
+      + (anySaved ? `<span class="nw">${ico("lahja")} Säästetään</span>` : "");
+    $("cellarLegend").classList.toggle("hidden", !sts.size && !anySaved);
+    $("cellarStats").innerHTML = cellarStatsHtml();
+  }
+  // ----- Kellarin tilastot (30.11.2026) -----
+  // Tunnusluvut ruutuina ja jakaumat pylväslistoina (yksi väri, luku tekstinä rivin lopussa; juomaikkunat tilaväreillä + nimi).
+  function barList(rows) {
+    const max = Math.max(1, ...rows.map((r) => r[1]));
+    return `<div class="stlist">${rows.map(([l, n, cls]) => `<span class="sl2">${l}</span><span class="stbar${cls ? " " + cls : ""}" style="width:${Math.round(n / max * 100)}%${cls ? ";background:var(--dc)" : ""}"></span><span class="sn2">${n}</span>`).join("")}</div>`;
+  }
+  const countBy = (items, keyFn) => { const m = new Map(); for (const x of items) for (const k of [].concat(keyFn(x) || [])) if (k) m.set(k, (m.get(k) || 0) + 1); return [...m].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "fi")); };
+  function cellarStatsHtml() {
+    const inC = inCellar(), drunk = bottles.filter((b) => b.status === "juotu");
+    if (!inC.length && !drunk.length) return "";
+    const wOf = (b) => wines.find((x) => x.id === b.wine_id) || {};
+    const prices = inC.map((b) => b.price != null ? Number(b.price) : wOf(b).price != null ? Number(wOf(b).price) : null);
+    const known = prices.filter((p) => p != null), value = known.reduce((a, b) => a + b, 0), noPrice = prices.length - known.length;
+    const taken = takenPlaces().size, cap = SHELVES * SLOTS, pct = Math.round(taken / cap * 100);
+    const yearAgo = addDays(todayIso(), -365), last12 = drunk.filter((t) => (t.opened_on || t.purchased_on || "") >= yearAgo).length;
+    const nWines = new Set(inC.map((b) => b.wine_id)).size;
+    const tile = (v, k, extra = "") => `<div class="card sttile"><div class="v">${v}</div><div class="k">${k}</div>${extra}</div>`;
+    let h = `<h3>${ico("tilasto")} Tilastot</h3><div class="sttiles">
+      ${tile(inC.length, `${inC.length === 1 ? "pullo" : "pulloa"} kellarissa${nWines ? ` · ${nWines} ${nWines === 1 ? "viini" : "viiniä"}` : ""}`)}
+      ${tile(known.length ? Math.round(value).toLocaleString("fi-FI") + " €" : "–", "kellarin arvo" + (noPrice ? ` (${noPrice} ${noPrice === 1 ? "pullo" : "pulloa"} ilman hintaa)` : ""))}
+      ${tile(`${pct} %`, `täyttöaste · ${taken} / ${cap} paikkaa`, `<div class="stfill" aria-hidden="true"><span style="width:${pct}%"></span></div>`)}
+      ${tile(last12, "juotu viimeisen 12 kk aikana")}</div>`;
+    if (inC.length) {
+      const ds = countBy(inC, (b) => { const s = drinkState(wOf(b)); return s ? (s === "yli" ? "pian" : s) : "ei"; });
+      const dm = new Map(ds), dRows = [["pian"], ["nyt"], ["odota"]].filter(([s]) => dm.get(s)).map(([s]) => [dPill(s), dm.get(s), dCls(s)]);
+      if (dm.get("ei")) dRows.push(["<span class=\"muted\">Ei arviota</span>", dm.get("ei")]);
+      h += `<h3>Juomaikkunat</h3>${barList(dRows)}`;
+      h += `<h3>Maat</h3>${barList(countBy(inC, (b) => wOf(b).country || "Ei tiedossa").map(([k, n]) => [esc(k), n]))}`;
+      const grapes = countBy(inC, (b) => (wOf(b).grapes || "").replace(/\([^)]*\)/g, "").split(/[,/&]| ja /).map((g) => g.trim()).filter(Boolean));
+      if (grapes.length) h += `<h3>Rypäleet</h3>${barList(grapes.slice(0, 8).map(([k, n]) => [esc(k), n]))}`;
+      const types = countBy(inC, (b) => wOf(b).wine_type || "muu");
+      if (types.length > 1) h += `<h3>Tyypit</h3>${barList(types.map(([k, n]) => [`<span class="wdot sm" style="--c:${WCOLOR[k] || WCOLOR.muu}" aria-hidden="true"></span>${esc(WTYPES[k] || k)}`, n]))}`;
+      h += `<p class="stnote">Pullon hinta ostotiedoista, sen puuttuessa viinin hinta. Rypäleet lasketaan pulloittain (sekoitteessa jokainen rypäle).</p>`;
+    }
+    if (drunk.length) {
+      const years = countBy(drunk, (t) => (t.opened_on || t.purchased_on || "").slice(0, 4) || "Ei päivää").sort((a, b) => b[0].localeCompare(a[0]));
+      h += `<h3>Juontikerrat vuosittain</h3>${barList(years.slice(0, 6).map(([k, n]) => [esc(k), n]))}
+        <p class="stnote">Vuosi juontipäivän mukaan, sen puuttuessa ostopäivän (Vivinosta tuodut).</p>`;
+    }
+    return h;
   }
   $("cellarView").onclick = (e) => {
     const p = e.target.closest("[data-place]"); if (p) return go(`#/viinit/kaappi/paikka/${p.dataset.place}`);
@@ -3513,6 +3853,7 @@
     $("b_place").value = b ? (b.purchase_place || "") : "Alko";
     const pr = b ? b.price : w.price;
     $("b_price").value = pr != null ? String(pr).replace(".", ",") : "";
+    $("b_saved").value = b ? (b.saved_for || "") : "";
     $("bDelWrap").classList.toggle("hidden", !b);
     $("bNewWrap").classList.toggle("hidden", !(!b && bottleAfterNew === w.id));
     bottleAfterNew = null;
@@ -3528,6 +3869,8 @@
     }
     bState.places.length = bState.count;
     $("bCount").textContent = bState.count;
+    // Säästetään-kenttä vain yhdelle pullolle (usean pullon ostosta säästetään yleensä vain osa; muokkaa pulloa jälkikäteen)
+    $("bSavedWrap").classList.toggle("hidden", bState.count > 1);
     $("bPlacesLbl").textContent = bState.count > 1 ? "Paikat kellarissa" : "Paikka kellarissa";
     const many = bState.count > 1;
     $("bPlaces").innerHTML = bState.places.map((v, i) => {
@@ -3552,7 +3895,8 @@
     e.preventDefault();
     const price = parsePrice($("b_price").value);
     if (Number.isNaN(price)) return msg($("bottleMsg"), "Tarkista hinta, esim. 18,90", true);
-    const base = { purchased_on: $("b_date").value || null, purchase_place: $("b_place").value.trim() || null, price };
+    const base = { purchased_on: $("b_date").value || null, purchase_place: $("b_place").value.trim() || null, price,
+      saved_for: bState.count === 1 ? ($("b_saved").value.trim() || null) : null };
     const rows = bState.places.map((k) => {
       const [s, p] = k ? k.split("-").map(Number) : [null, null];
       return { ...base, shelf: s, slot: p };
@@ -3569,6 +3913,11 @@
         : "Tallennus epäonnistui: " + res.error.message, true);
     }
     await loadBottles();
+    // Uusi pullo kellariin → viini (kaikki vuosikerrat) pois viinien ostoslistalta
+    if (!bState.bottle) {
+      const k = wineKey(bState.wine), ids = wines.filter((x) => x.to_buy && wineKey(x) === k).map((x) => x.id);
+      if (ids.length && await setToBuy(ids, false)) toast(`${bState.wine.name} poistettu viinien ostoslistalta.`);
+    }
     back(`#/viinit/${bState.wine.id}`);
   };
   $("bDelBtn").onclick = async () => {
@@ -3591,6 +3940,38 @@
     const b = e.target.closest("[data-star]"); if (!b) return;
     const n = +b.dataset.star; tStars = tStars === n ? 0 : n; renderTStars();
   };
+  // Juontikerran ruoka (wine_bottles.recipe_id, 30.11.2026): valikossa ensin viikkosuunnitelman ruoat juontipäivän
+  // ympäriltä (±1 pv), sitten kaikki reseptit. Avattaessa valitaan valmiiksi juontipäivän päivällinen (tai lounas), jos
+  // sellainen on suunniteltu; valinta seuraa päivämäärää, kunnes käyttäjä valitsee itse.
+  let tRecTouched = false;
+  function plannedFor(day) {
+    if (hidden.has("viikko") || !day) return [];
+    const near = [day, addDays(day, -1), addDays(day, 1)];
+    const its = planItems.filter((x) => x.recipe_id && near.includes(x.day))
+      .sort((a, b) => near.indexOf(a.day) - near.indexOf(b.day) || (b.meal === "paivallinen") - (a.meal === "paivallinen") || a.sort - b.sort);
+    const out = [];
+    for (const it of its) { const r = recipeOf(it); if (r && !out.some((x) => x.r.id === r.id)) out.push({ r, it }); }
+    return out;
+  }
+  function renderTRecipe(keep) {
+    const sel = $("t_recipe"), cur = keep != null ? keep : sel.value;
+    const day = $("t_date").value, plan = plannedFor(day);
+    const all = recipes.filter((r) => catOf(r) !== "vauvanruoat").sort((a, b) => a.title.localeCompare(b.title, "fi")); // ei vauvan omia ruokia
+    const opt = (r, lbl) => `<option value="${r.id}">${esc(lbl || r.title)}</option>`;
+    sel.innerHTML = `<option value="">– Ei valittu –</option>` +
+      (plan.length ? `<optgroup label="Viikkosuunnitelmasta">${plan.map(({ r, it }) => opt(r, `${r.title} (${dayShort(it.day)} ${MEAL_LC[it.meal]})`)).join("")}</optgroup>` : "") +
+      `<optgroup label="Kaikki reseptit">${all.map((r) => opt(r)).join("")}</optgroup>`;
+    let v = cur;
+    if (!tRecTouched && tState && tState.mode !== "muokkaa") {
+      const exact = plan.filter(({ it }) => it.day === day);
+      v = (exact.find(({ it }) => it.meal === "paivallinen") || exact[0] || {}).r?.id || "";
+    }
+    sel.value = v && [...sel.options].some((o) => o.value === v) ? v : "";
+    // Juontikerralle tallennettu resepti, joka ei ole enää näkyvissä: säilytetään arvo piilotettuna vaihtoehtona
+    if (v && !sel.value) { sel.insertAdjacentHTML("beforeend", `<option value="${esc(v)}">(resepti ei ole näkyvissä)</option>`); sel.value = v; }
+  }
+  $("t_recipe").onchange = () => { tRecTouched = true; };
+  $("t_date").addEventListener("change", () => renderTRecipe());
   function openTasting(w, b, mode) {
     tState = { wine: w, bottle: b, mode };
     const edit = mode === "muokkaa";
@@ -3599,7 +3980,11 @@
     $("t_date").value = edit ? (b.opened_on || "") : todayIso();
     $("t_buy").value = edit ? (b.purchased_on || "") : "";
     $("t_buyWrap").classList.toggle("hidden", !edit);
-    $("t_occasion").value = edit ? (b.occasion || "") : "";
+    // Säästetyn pullon juhla valmiiksi tilaisuudeksi
+    $("t_occasion").value = edit ? (b.occasion || "") : mode === "avaa" && b.saved_for ? b.saved_for : "";
+    tRecTouched = false;
+    $("t_recWrap").classList.toggle("hidden", !recipes.length);
+    renderTRecipe(edit ? (b.recipe_id || "") : "");
     $("t_notes").value = edit ? (b.notes || "") : "";
     tStars = edit ? (b.rating || 0) : 0; renderTStars();
     $("tastingSaveBtn").innerHTML = mode === "avaa" ? ico("viini") + " Avaa pullo" : "Tallenna";
@@ -3621,6 +4006,8 @@
     const { wine: w, bottle: b, mode } = tState;
     const row = { status: "juotu", opened_on: $("t_date").value || null, occasion: $("t_occasion").value.trim() || null,
       rating: tStars || null, notes: $("t_notes").value.trim() || null };
+    if (!$("t_recWrap").classList.contains("hidden")) row.recipe_id = $("t_recipe").value || null;
+    if (mode === "avaa") row.saved_for = null; // avattu pullo ei ole enää säästössä (juhla jää tilaisuudeksi)
     if (mode === "muokkaa") row.purchased_on = $("t_buy").value || null;
     const btn = $("tastingSaveBtn"); btn.disabled = true; msg($("tastingMsg"), "");
     let res;
@@ -3662,7 +4049,17 @@
     w_region: "region", w_country: "country", w_price: "price", w_alko: "alko_id",
     w_src_rating: "source_rating", w_src_name: "source_name", w_src_url: "source_url", w_src_value: "source_value", w_src_ready: "source_readiness", w_own_notes: "own_notes",
     w_desc: "description", w_food: "food_pairing" };
-  const wineFormState = () => JSON.stringify([...Object.keys(WFIELDS).map((id) => $(id).value), $("w_src_char").checked, wineStars, winePic.kind]);
+  // Juomaikkuna, ruoat ja ostoslista (30.11.2026)
+  let wineFoods = new Set();
+  function renderFoodChips() {
+    $("w_foods").innerHTML = WFOODS.map(([k, n]) => `<button type="button" class="chip ${wineFoods.has(k) ? "on" : ""}" data-food="${k}" aria-pressed="${wineFoods.has(k)}">${ico(WFOOD_ICON[k])}${esc(n)}</button>`).join("");
+  }
+  $("w_foods").onclick = (e) => {
+    const b = e.target.closest("[data-food]"); if (!b) return;
+    const k = b.dataset.food; wineFoods.has(k) ? wineFoods.delete(k) : wineFoods.add(k); renderFoodChips();
+  };
+  const wineFormState = () => JSON.stringify([...Object.keys(WFIELDS).map((id) => $(id).value), $("w_src_char").checked, wineStars, winePic.kind,
+    $("w_dfrom").value, $("w_dto").value, [...wineFoods].sort(), $("w_buy").checked]);
 
   function openWineEditor(w, fromRoute) {
     editingWineId = w ? w.id : null;
@@ -3675,6 +4072,9 @@
       $(id).value = v ?? "";
     }
     $("w_src_char").checked = !!w?.source_characterful;
+    $("w_dfrom").value = w?.drink_from || ""; $("w_dto").value = w?.drink_to || "";
+    wineFoods = new Set((w?.food_tags || []).filter((t) => WFOOD_NAME[t])); renderFoodChips();
+    $("w_buy").checked = !!w?.to_buy;
     wineStars = w?.own_rating || 0; renderStarPick();
     winePic.open(w ? imgUrl(w, false) : null);
     $("wDelWrap").classList.toggle("hidden", !w);
@@ -3701,6 +4101,12 @@
     }
     row.own_rating = wineStars || null;
     row.source_characterful = $("w_src_char").checked;
+    const yr = (id) => { const v = $(id).value.trim(); return v ? parseInt(v, 10) : null; };
+    row.drink_from = yr("w_dfrom"); row.drink_to = yr("w_dto");
+    for (const y of [row.drink_from, row.drink_to]) if (y != null && !(y >= 1900 && y <= 2100)) return msg($("wineEditMsg"), "Juomaikkunan vuosi on nelinumeroinen, esim. 2028", true);
+    if (row.drink_from && row.drink_to && row.drink_from > row.drink_to) return msg($("wineEditMsg"), "Juomaikkunan alkuvuosi on myöhemmin kuin loppuvuosi.", true);
+    row.food_tags = WFOODS.map(([k]) => k).filter((k) => wineFoods.has(k));
+    row.to_buy = $("w_buy").checked;
     const old = editingWineId ? wines.find((x) => x.id === editingWineId) : null;
     const btn = $("wineSaveBtn"), saveTxt = btn.textContent;
     btn.disabled = true;
@@ -4119,6 +4525,18 @@
     return `<div class="pi"${canEdit ? ` data-drag="p:${it.id}"` : ""}>${r || canEdit ? `<button type="button" class="pbody" data-open="${it.id}">${body}</button>` : `<div class="pbody">${body}</div>`}${
       canEdit ? `<button type="button" class="more" data-item="${it.id}" aria-label="Muokkaa: ${esc(titleOf(it))}">⋯</button>` : ""}</div>`;
   }
+  // Lauantain pääherkulle viiniehdotus kellarista (30.11.2026): ensimmäinen suunniteltu resepti (ei tähteet), jolle
+  // kellarissa on sopiva juotava pullo (ei säästetty, ei Odota). Napautus avaa viinin.
+  function satWineHtml(day, its) {
+    if (hidden.has("viinit") || dateOf(day).getDay() !== 6) return "";
+    for (const it of its) {
+      const r = !it.leftover && recipeOf(it); if (!r) continue;
+      const p = cellarPicks(r, 1)[0];
+      if (p) return `<button type="button" class="pwine" data-gowine="${p.w.id}" aria-label="Viiniehdotus kellarista: ${esc(wineTitle(p.w))}">${ico("viini")}<span>Kellarista: <b>${esc(wineTitle(p.w))}</b>${
+        soonState(p.s) ? ` · ${dPill(p.s)}` : ""}</span></button>`;
+    }
+    return "";
+  }
   function dayHtml(day, today) {
     const past = day < today, isToday = day === today;
     // Menneet päivät tiivistettynä (vain ruokien nimet), napautus avaa täyteen kokoon.
@@ -4137,7 +4555,7 @@
       const its = slotItems(day, m), key = day + "|" + m, s = sugg.get(key), resv = suggReserved.get(key);
       const plus = canEdit && (its.length || s || resv) ? `<button type="button" class="plus" data-add="${day}|${m}" aria-label="Lisää ruoka: ${esc(dayShort(day))} ${MEAL_LC[m]}">+</button>` : "";
       let body;
-      if (its.length) body = its.map(planItemHtml).join("");
+      if (its.length) body = its.map(planItemHtml).join("") + (m === "paivallinen" && day >= today ? satWineHtml(day, its) : "");
       else if (!canEdit) body = `<div class="pempty">–</div>`;
       else if (s) body = suggHtml(s);
       else if (resv) {
@@ -4176,6 +4594,7 @@
   $("wkThis").onclick = () => go("#/viikko", { replace: true });
   $("days").onclick = (e) => {
     const t = e.target;
+    const gw = t.closest("[data-gowine]"); if (gw) return go(`#/viinit/${gw.dataset.gowine}`); // lauantain viiniehdotus
     const ex = t.closest("[data-expand]"); if (ex) { openPast.add(ex.dataset.expand); return renderPlan(); }
     const co = t.closest("[data-collapse]"); if (co) { openPast.delete(co.dataset.collapse); return renderPlan(); }
     const sok = t.closest("[data-sok]"); if (sok) return acceptSuggestions([sok.dataset.sok], sok);
