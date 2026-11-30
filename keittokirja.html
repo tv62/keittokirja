@@ -790,11 +790,15 @@
         <button class="cat card" data-cat="viikonloppuherkut">
           <span class="e" data-ic="kuohu"></span><span>Viikonloppu&shy;herkut<span class="s" id="cnt_viikonloppuherkut"></span></span>
         </button>
-        <button class="cat card" data-nav="menus">
-          <span class="e" data-ic="menu"></span><span>Menut<span class="s" id="cnt_menus"></span></span>
+        <button class="cat card" data-cat="grilli">
+          <span class="e" data-ic="grilli"></span><span>Grilli<span class="s" id="cnt_grilli"></span></span>
         </button>
         <button class="cat card" data-nav="wines">
           <span class="e" data-ic="viini"></span><span>Viinikellari<span class="s" id="cnt_wines"></span></span>
+        </button>
+        <!-- Menut ovat Viikonloppuherkkujen valintasivulla (30.11.2026); kortti näkyy vain, jos viikonloppuherkut on piilotettu -->
+        <button class="cat card" data-nav="menus">
+          <span class="e" data-ic="menu"></span><span>Menut<span class="s" id="cnt_menus"></span></span>
         </button>
         <button class="cat card wide" data-cat="vauvanruoat">
           <span class="e" data-ic="vauva"></span><span>Vauvan ruoat<span class="s" id="cnt_vauvanruoat"></span></span>
@@ -853,6 +857,7 @@
       <select id="f_category">
         <option value="arkiruoka">Arkiruoka</option>
         <option value="viikonloppuherkut">Viikonloppuherkut</option>
+        <option value="grilli">Grilli</option>
         <option value="vauvanruoat">Vauvan ruoat</option>
         <option value="">Ei kategoriaa</option>
       </select>
@@ -864,6 +869,9 @@
       </label>
       <label style="display:flex;align-items:center;gap:8px;color:var(--ink)">
         <input type="checkbox" id="f_new" style="width:auto;margin:0"> <span class="ici" data-ic="taimi"></span> Uusi <span class="muted">(ei vielä kokeiltu)</span>
+      </label>
+      <label id="f_grillwrap" style="display:flex;align-items:center;gap:8px;color:var(--ink)">
+        <input type="checkbox" id="f_grill" style="width:auto;margin:0"> <span class="ici" data-ic="grilli"></span> Näytä myös grillissä
       </label>
       <label id="f_babywrap" style="display:flex;align-items:center;gap:8px;color:var(--ink)">
         <input type="checkbox" id="f_baby" style="width:auto;margin:0"> <span class="ici" data-ic="vauva"></span> Näytä myös vauvan ruoissa
@@ -932,7 +940,7 @@
 
   <!-- Menut -->
   <section id="menusView" class="hidden">
-    <button class="link" data-home="1">← Etusivu</button>
+    <button class="link" id="menusBack">← Viikonloppuherkut</button>
     <h2 style="margin:6px 0 14px">Menut</h2>
     <div class="list cols" id="menusList"></div>
   </section>
@@ -1260,7 +1268,8 @@
   const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
   const $ = (id) => document.getElementById(id);
 
-  const CATS = { arkiruoka: "Arkiruoka", viikonloppuherkut: "Viikonloppuherkut", vauvanruoat: "Vauvan ruoat" };
+  // Järjestys ratkaisee pääkategorian (catOf): ristiinmerkitty grilli tai vauvanruoat ei voita arki- tai viikonloppukategoriaa.
+  const CATS = { arkiruoka: "Arkiruoka", viikonloppuherkut: "Viikonloppuherkut", grilli: "Grilli", vauvanruoat: "Vauvan ruoat" };
   // ---------- Kuvakkeet (26.11.2026, käyttäjän valinta A: ohut viiva; ennen emojeja) ----------
   // Kaikki kuvakkeet samasta datasta (24 px ruudukko): p = alueet [polku, väri], l = viivat (polku tai [polku, väri]),
   // d = pisteet, c = ympyrät. Tyylin vaihto yhdestä kohdasta (käyttäjä halusi säilyttää mahdollisuuden): "A" ohut viiva
@@ -1269,7 +1278,7 @@
   // 26.11.2026 iltapäivällä käyttäjä vaihtoi tyyliin B; etusivun pata, kalenteri, viinilasi ja tuttipullo saavat punaiset alueet
   // täysvärisinä kuten D:ssä (ICON_RED; sävyt CSS:n --ic-red/--ic-red2/--ic-wine, logon punaisen mukaan).
   const ICON_STYLE = "B";
-  const ICON_RED = new Set(["pata", "viikko", "viini", "vauva"]), IC_REDS = new Set(["red", "red2", "wine"]);
+  const ICON_RED = new Set(["pata", "viikko", "viini", "vauva", "grilli"]), IC_REDS = new Set(["red", "red2", "wine"]);
   const ICONS = {
     "viikko":{"p":[["M3 7.5A2.5 2.5 0 0 1 5.5 5h13A2.5 2.5 0 0 1 21 7.5v11A2.5 2.5 0 0 1 18.5 21h-13A2.5 2.5 0 0 1 3 18.5Z","cream"],["M3 10V7.5A2.5 2.5 0 0 1 5.5 5h13A2.5 2.5 0 0 1 21 7.5V10Z","red"]],"l":["M8 3v4","M16 3v4"],"d":[[8,14],[12,14],[16,14],[8,17.5],[12,17.5]]},
     "pata":{"p":[["M4.5 12h15v4.5a3.5 3.5 0 0 1-3.5 3.5H8a3.5 3.5 0 0 1-3.5-3.5Z","red"],["M3.8 12c.5-3 3.8-4.6 8.2-4.6s7.7 1.6 8.2 4.6Z","red2"],["M10.6 7.4v-.9a1.4 1.4 0 0 1 2.8 0v.9","steel"]],"l":["M4.5 14H2.8","M19.5 14h1.7"]},
@@ -1327,6 +1336,8 @@
     "raha":{"p":[["M3 6.5h18v11H3Z","green"]],"l":["M6 9.5v5","M18 9.5v5"],"c":[[12,12,2.6]]},
     "tiimalasi":{"p":[["M7.5 3c0 4.5 3 6.5 3 9s-3 4.5-3 9h9c0-4.5-3-6.5-3-9s3-4.5 3-9Z","glass"],["M9 19.6c.8-2 2-2.8 3-3 1 .2 2.2 1 3 3Z","gold"]],"l":["M6 3h12","M6 21h12"]},
     "taimi":{"p":[["M12 13.5c0-3.5-2.5-5.5-6.5-5.5 0 3.5 2.5 5.5 6.5 5.5Z","green"],["M12 11c0-4 2.5-6.5 7-6.5 0 4.5-2.5 6.5-7 6.5Z","green"]],"l":["M12 20.5V11","M7 20.5h10"]},
+    // Pallogrilli sivulta (30.11.2026): kansi + kahva, kulho, kolme jalkaa
+    "grilli":{"p":[["M4.5 11C4.5 7.3 7.9 4.8 12 4.8s7.5 2.5 7.5 6.2Z","red2"],["M10.6 4.8V3.6h2.8v1.2","steel"],["M4.5 11h15c0 3.6-3.4 6.3-7.5 6.3S4.5 14.6 4.5 11Z","red"]],"l":["M8.3 16.5 6.4 21","M15.7 16.5l1.9 4.5","M12 17.3V21"]},
   };
   const IC_PAL = { red: "#d8301f", red2: "#b9251b", cream: "#f7ecd3", gold: "#e9b949", wood: "#c9965f", steel: "#b9bec4", glass: "#f6f2ec",
     wine: "#8e1b2c", milk: "#eef3f8", blue: "#6fa3c6", orange: "#e8823a", green: "#5f8f3e", pink: "#efb2a6", dark: "#5a4a3d" };
@@ -1345,12 +1356,15 @@
     return `<svg class="ic${cls ? " " + cls : ""}" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="${st === "D" ? 1.35 : 1.6}" stroke-linecap="round" stroke-linejoin="round">${s}</svg>`;
   }
   for (const el of document.querySelectorAll("[data-ic]")) el.innerHTML = ico(el.dataset.ic); // sivun kiinteät kuvakkeet
-  const CAT_ICON = { arkiruoka: "pata", viikonloppuherkut: "kuohu", vauvanruoat: "vauva" };
+  const CAT_ICON = { arkiruoka: "pata", viikonloppuherkut: "kuohu", grilli: "grilli", vauvanruoat: "vauva" };
   // Etusivun osiot, jotka admin voi piilottaa käyttäjältä (private.family_members.hidden_sections, RLS estää datan).
-  const SECTIONS = [["arkiruoka", "pata", "Arki"], ["viikonloppuherkut", "kuohu", "Viikonloppu"], ["vauvanruoat", "vauva", "Vauva"],
-    ["menut", "menu", "Menut"], ["viinit", "viini", "Viinikellari"], ["viikko", "viikko", "Viikkosuunnitelma"]];
-  // Päärajaukset kategorioittain: [tagi, otsikko]. "@menu" = reseptit, joilla on menu. Kuvake tulee TAG_ICON/PRIM_ICON-vakiosta.
+  const SECTIONS = [["arkiruoka", "pata", "Arki"], ["viikonloppuherkut", "kuohu", "Viikonloppu"], ["grilli", "grilli", "Grilli"],
+    ["vauvanruoat", "vauva", "Vauva"], ["menut", "menu", "Menut"], ["viinit", "viini", "Viinikellari"], ["viikko", "viikko", "Viikkosuunnitelma"]];
+  // Päärajaukset kategorioittain: [avain, otsikko, tagit?] (tagit puuttuu = [avain]; mikä tahansa tageista riittää).
+  // "@menu" = reseptit, joilla on menu. Kuvake tulee PRIM_ICON/TAG_ICON-vakiosta. Tyhjät rajaukset piilotetaan listalla.
   const PRIMARY = {
+    grilli: [["top", "Top-lista"], ["uusi", "Uusi"], ["liha", "Liha", ["nauta", "lammas", "poro"]], ["kana", "Kana"],
+      ["kala", "Kala", ["kala", "katkarapu"]], ["kasvis", "Kasvis"], ["lisuke", "Lisukkeet"], ["marinadi", "Marinadit ja kastikkeet", ["marinadi", "kastike"]]],
     vauvanruoat: [["top", "Top-lista"], ["uusi", "Uusi"], ["sose", "Soseet"], ["sormiruoka", "Sormiruoat"]],
   };
   // Tagien kuvakkeet. Listarivillä tagit näkyvät pelkkinä kuvakkeina tässä järjestyksessä (pääaines → ruokalaji → tapa),
@@ -1362,7 +1376,9 @@
     sormiruoka: "sormiruoka", alkuruoka: "alkuruoka", illallinen: "illallinen", makeat: "makeat",
     uuniruoka: "uuniruoka", pata: "pata", helppo: "helppo",
   };
-  const PRIM_ICON = { top: "top", uusi: "taimi", "@menu": "menu" };
+  const PRIM_ICON = { top: "top", uusi: "taimi", "@menu": "menu", liha: "liha" };
+  // Päärajaukset muodossa [avain, kuvake, otsikko, tagit] (sama muoto kuin GRID-ryhmissä).
+  const primOf = (cat) => (PRIMARY[cat] || []).map(([k, label, tags]) => [k, PRIM_ICON[k] || TAG_ICON[k] || "tagi", label, tags || [k]]);
   const TAG_ORDER = Object.keys(TAG_ICON);
   const tagRank = (t) => { const i = TAG_ORDER.indexOf(t); return i < 0 ? 1e9 : i; };
   const tagLabel = (t) => (TAG_ICON[t] ? ico(TAG_ICON[t]) + " " : "") + esc(t); // HTML: kuvake + nimi
@@ -1375,9 +1391,10 @@
       ["keitto", "keitto", "Keitot", ["keitto"]], ["pasta", "pasta", "Pastat", ["pasta"]], ["lisuke", "peruna", "Lisukkeet", ["lisuke"]],
       ["kastike", "kastike", "Kastikkeet", ["kastike"]],
     ] },
-    // "@menu" = reseptit, joilla on menu (näytetään menuittain ryhmiteltynä).
+    // Menut-ruutu on linkki menulistaan (5. alkio = osoite; 30.11.2026, ennen etusivun oma kortti). Ruoan lisäyksessä se on
+    // rajaus "@menu" = reseptit, joilla on menu.
     viikonloppuherkut: { all: "Kaikki viikonloppuherkut", groups: [
-      ["top", "top", "Top-lista", ["top"]], ["uusi", "taimi", "Uusi", ["uusi"]], ["menut", "menu", "Menut", ["@menu"]], ["alkuruoka", "alkuruoka", "Alkuruoka", ["alkuruoka"]],
+      ["top", "top", "Top-lista", ["top"]], ["uusi", "taimi", "Uusi", ["uusi"]], ["menut", "menu", "Menut", ["@menu"], "#/menut"], ["alkuruoka", "alkuruoka", "Alkuruoka", ["alkuruoka"]],
       ["illallinen", "illallinen", "Illallinen", ["illallinen"]], ["makeat", "makeat", "Makeat", ["makeat"]], ["poro", "poro", "Poro", ["poro"]],
       ["liha", "liha", "Liha", ["nauta", "lammas"]], ["kala", "kala", "Kala", ["kala", "katkarapu"]], ["kasvis", "kasvis", "Kasvis", ["kasvis"]],
       ["pasta", "pasta", "Pastat", ["pasta"]], ["lisuke", "peruna", "Lisukkeet", ["lisuke"]],
@@ -1385,7 +1402,7 @@
   };
   const hasTag = (r, t) => t === "@menu" ? !hidden.has("menut") && !!menuOf(r) : (r.tags || []).includes(t);
   const groupOff = (g) => g[3].includes("@menu") && hidden.has("menut");   // Menut-ryhmä pois, jos menut piilossa
-  const gridGroup = (cat, k) => GRID[cat]?.groups.find((g) => g[0] === k && !groupOff(g));
+  const gridGroup = (cat, k) => GRID[cat]?.groups.find((g) => g[0] === k && !groupOff(g) && !g[4]); // linkkiruudulla ei listaa
   const COURSE_ORDER = ["alkuruoka", "illallinen", "makeat"];
   // "uusi" = reseptiä ei ole vielä kokeiltu (käyttäjän päätös 29.11.2026); merkintä poistetaan "Merkitse kokeilluksi" -napista.
   const isMeta = (t) => !!CATS[t] || t === "top" || t === "uusi" || t.startsWith("menu:");
@@ -1444,7 +1461,7 @@
     const hay = fields.filter((x) => x != null).join(" ").toLowerCase();
     return ws.every((w) => hay.includes(w));
   };
-  const recipeHay = (r) => [r.title, r.description, CATS[catOf(r)], menuOf(r),...(r.ingredients || []).map(asText), ...plainTags(r)];
+  const recipeHay = (r) => [r.title, r.description, ...(r.tags || []).filter((t) => CATS[t]).map((t) => CATS[t]), menuOf(r),...(r.ingredients || []).map(asText), ...plainTags(r)];
   const wineHay = (w) => [w.name, w.producer, w.vintage, w.grapes, w.region, w.country, w.alko_id, w.own_notes, w.description,
     w.source_value, w.source_readiness, w.source_characterful && "luonteikas"];
   const menuHay = (m) => [m.name, m.subtitle, m.description];
@@ -1993,6 +2010,8 @@
       const sec = b.dataset.nav ? navSec[b.dataset.nav] : b.dataset.cat;
       if (sec) b.classList.toggle("hidden", hidden.has(sec));
     }
+    // Menut ovat Viikonloppuherkkujen valintasivulla; oma kortti vain, jos viikonloppuherkut on piilotettu.
+    if (!hidden.has("viikonloppuherkut")) document.querySelector('#homeMain [data-nav="menus"]').classList.add("hidden");
     $("wkCard").classList.toggle("hidden", hidden.has("viikko"));
     for (const el of [$("f_menu"), document.querySelector('label[for="f_menu"]')]) el.classList.toggle("hidden", hidden.has("menut"));
     // Ei yhtään reseptikategoriaa → "Kaikki reseptit" ja "+ Uusi resepti" piiloon
@@ -2199,6 +2218,7 @@
     $("listTitle").textContent = currentCat ? CATS[currentCat] : "Kaikki reseptit";
     renderList();
     show("listView");
+    centerChip();
   }
 
   function renderList() {
@@ -2219,9 +2239,12 @@
     }
     if (gridMode) {
       const n = (tags) => base.filter((r) => tags.some((t) => hasTag(r, t))).length;
-      const card = (k, e, label, c, cls = "") =>
-        `<button class="subcard ${cls}" data-group="${esc(k)}"><span class="e">${ico(e)}</span><span>${esc(label)}<span class="s">${c} ${c === 1 ? "resepti" : "reseptiä"}</span></span></button>`;
-      $("subGrid").innerHTML = grid.groups.filter((g) => n(g[3])).map(([k, e, label, tags]) => card(k, e, label, n(tags))).join("") +
+      const card = (k, e, label, c, cls = "", link = "") =>
+        `<button class="subcard ${cls}" ${link ? `data-link="${esc(link)}"` : `data-group="${esc(k)}"`}><span class="e">${ico(e)}</span><span>${esc(label)}<span class="s">${c} ${
+          link ? (c === 1 ? "menu" : "menua") : c === 1 ? "resepti" : "reseptiä"}</span></span></button>`;
+      // Linkkiruutu (Menut → menulista): määränä menujen määrä
+      $("subGrid").innerHTML = grid.groups.map((g) => [g, g[4] ? (groupOff(g) ? 0 : allMenus().length) : n(g[3])]).filter(([, c]) => c)
+        .map(([[k, e, label, , link], c]) => card(k, e, label, c, "", link)).join("") +
         card("kaikki", "kirja", grid.all, base.length, "wide");
       $("tagChips").classList.add("hidden");
       $("sortBar").classList.add("hidden"); $("orderHint").classList.add("hidden");
@@ -2231,10 +2254,12 @@
 
     // Päärajaukset + Tagit-nappi
     // Päärajaukset pelkkinä emojeina (nimi aria-label/title), "Kaikki" tekstinä.
-    const prim = grid ? grid.groups.filter((g) => !groupOff(g)).map(([k, e, label]) => [k, e, label])
-      : (PRIMARY[currentCat] || []).filter(([k]) => !(k === "@menu" && hidden.has("menut")))
-        .map(([k, label]) => [k, PRIM_ICON[k] || TAG_ICON[k] || "", label]);
-    $("primaryChips").classList.toggle("scroll", !!grid);
+    // Muut kuin GRID-kategoriat: rajaukset PRIMARY-vakiosta, tyhjät piiloon (paitsi valittu).
+    const pgs = grid ? [] : primOf(currentCat).filter((g) => !groupOff(g) && (g[0] === activePrimary || base.some((r) => g[3].some((t) => hasTag(r, t)))));
+    const pg = pgs.find((g) => g[0] === activePrimary);
+    const prim = grid ? grid.groups.filter((g) => !groupOff(g) && !g[4]).map(([k, e, label]) => [k, e, label])
+      : pgs.map(([k, e, label]) => [k, e, label]);
+    $("primaryChips").classList.toggle("scroll", !!grid || prim.length > 4); // pitkä rivi (esim. Grilli) pyyhkäistävänä
     $("primaryChips").innerHTML =
       (prim.length ? [[grid ? "kaikki" : "", "", "Kaikki"], ...prim] : []).map(([k, e, label]) =>
         `<button class="chip ${e ? "ico" : ""} ${(activePrimary || "") === k ? "on" : ""}" data-prim="${esc(k)}"${e ? ` aria-label="${esc(label)}" title="${esc(label)}"` : ""}>${e ? ico(e) : esc(label)}</button>`).join("") +
@@ -2251,7 +2276,7 @@
       const tg = r.tags || [];
       if (activePrimary === "@menu" && !menuOf(r)) return false;
       if (grp && !grp[3].some((t) => hasTag(r, t))) return false;
-      if (!grid && activePrimary && activePrimary !== "@menu" && !tg.includes(activePrimary)) return false;
+      if (pg && !pg[3].some((t) => hasTag(r, t))) return false;
       if (activeTag && !tg.includes(activeTag)) return false;
       return matches(recipeHay(r), ws);
     });
@@ -2282,9 +2307,13 @@
     } else {
       $("list").innerHTML = shown.map((r) => recipeItem(r, false, ordering)).join("") || empty;
     }
-    // Pyyhkäistävällä rivillä valittu rajaus näkyviin
-    const on = grid && $("primaryChips").querySelector(".chip.on");
-    if (on) { const c = $("primaryChips"); c.scrollLeft = on.offsetLeft - c.offsetLeft - (c.clientWidth - on.offsetWidth) / 2; }
+    centerChip();
+  }
+  // Pyyhkäistävällä rivillä valittu rajaus näkyviin (myös show():n jälkeen: piilossa olevaa riviä ei voi vierittää,
+  // jolloin edellisen listan vierityskohta jäisi voimaan)
+  function centerChip() {
+    const c = $("primaryChips"), on = c.classList.contains("scroll") && c.querySelector(".chip.on");
+    if (on) c.scrollLeft = on.offsetLeft - c.offsetLeft - (c.clientWidth - on.offsetWidth) / 2;
   }
 
   const courseRank = (r) => { const i = COURSE_ORDER.findIndex((c) => (r.tags || []).includes(c)); return i < 0 ? 99 : i; };
@@ -2327,6 +2356,7 @@
     renderList();
   };
   $("subGrid").onclick = (e) => {
+    const l = e.target.closest("[data-link]"); if (l) return go(l.dataset.link);
     const b = e.target.closest("[data-group]"); if (b) go(`#/reseptit/${currentCat}/${b.dataset.group}`);
   };
   $("toGrid").onclick = () => back(`#/reseptit/${currentCat}`);
@@ -3025,11 +3055,15 @@
     </button>`;
   }
 
+  // Menut avataan Viikonloppuherkkujen valintasivulta (30.11.2026); jos viikonloppuherkut on piilotettu, etusivun kortista.
+  const menusHome = () => hidden.has("viikonloppuherkut") ? "#/" : "#/reseptit/viikonloppuherkut";
   function openMenus() {
     $("menusList").innerHTML = allMenus().map(menuItem).join("") ||
       `<p class="muted">Ei vielä menuja. Menun voi antaa reseptille reseptilomakkeessa.</p>`;
+    $("menusBack").textContent = hidden.has("viikonloppuherkut") ? "← Etusivu" : "← " + CATS.viikonloppuherkut;
     show("menusView");
   }
+  $("menusBack").onclick = () => back(menusHome());
   $("menusList").onclick = (e) => { const b = e.target.closest("[data-menu]"); if (b) go(`#/menut/${enc(b.dataset.menu)}`); };
   $("menuBackBtn").onclick = () => back("#/menut");
 
@@ -3713,7 +3747,7 @@
   let editTags = new Set();
   const FORM_IDS = ["f_title", "f_category", "f_menu", "f_description", "f_servings", "f_prep", "f_added",
                     "f_ingredients", "f_instructions", "f_source", "f_notes", "f_babynotes", "f_newtag"];
-  const recipeFormState = () => JSON.stringify([...FORM_IDS.map((id) => $(id).value.trim()), $("f_top").checked, $("f_new").checked, $("f_baby").checked, [...editTags].sort(), recipePic.kind,
+  const recipeFormState = () => JSON.stringify([...FORM_IDS.map((id) => $(id).value.trim()), $("f_top").checked, $("f_new").checked, $("f_baby").checked, $("f_grill").checked, [...editTags].sort(), recipePic.kind,
     collectBabyMarks()]);
 
   function openEditor(r, cat) {
@@ -3734,6 +3768,7 @@
     $("f_top").checked = !!r && (r.tags || []).includes("top");
     $("f_new").checked = r ? isNew(r) : true; // uusi resepti on oletuksena kokeilematon
     $("f_baby").checked = !!r && catOf(r) !== "vauvanruoat" && (r.tags || []).includes("vauvanruoat");
+    $("f_grill").checked = !!r && catOf(r) !== "grilli" && (r.tags || []).includes("grilli");
     $("f_babynotes").value = r?.baby_notes || "";
     loadBabyMarks(r);
     syncBabyBox();
@@ -3753,7 +3788,7 @@
   }
 
   // Tagivalitsin: valmiit tagit napautettavina. Valitun kategorian päärajaukset ensin.
-  const primaryTagsOf = (cat) => (GRID[cat] ? GRID[cat].groups.flatMap((g) => g[3]) : (PRIMARY[cat] || []).map(([k]) => k))
+  const primaryTagsOf = (cat) => (GRID[cat] ? GRID[cat].groups : primOf(cat)).flatMap((g) => g[3])
     .filter((k) => !isMeta(k) && !k.startsWith("@"));
   function renderTagPick() {
     const first = primaryTagsOf($("f_category").value);
@@ -3780,7 +3815,11 @@
   // "Näytä myös vauvan ruoissa": vauvanruoat-tagi toisena kategoriana (ei näytetä, jos kategoria on jo vauvan ruoat).
   // Vauvaohje (baby_notes) kuuluu vain tällaisille resepteille ja näkyy vain vauvan ruoista avattuna.
   const babyCross = () => $("f_baby").checked && !["vauvanruoat", ""].includes($("f_category").value);
+  // "Näytä myös grillissä" (30.11.2026): grilli-tagi toisena kategoriana samalla mallilla. Ei vauvan ruoille (catOf antaisi grillin).
+  const GRILL_OFF = ["grilli", "vauvanruoat", ""];
+  const grillCross = () => $("f_grill").checked && !GRILL_OFF.includes($("f_category").value);
   function syncBabyBox() {
+    $("f_grillwrap").classList.toggle("hidden", hidden.has("grilli") || GRILL_OFF.includes($("f_category").value));
     // Vauva piilotettu tältä käyttäjältä → ruksi ja kenttä piiloon, mutta arvot säilyvät tallennuksessa.
     $("f_babywrap").classList.toggle("hidden", hidden.has("vauvanruoat") || ["vauvanruoat", ""].includes($("f_category").value));
     $("f_babynoteswrap").classList.toggle("hidden", hidden.has("vauvanruoat") || !babyCross());
@@ -3875,6 +3914,7 @@
         ...($("f_category").value ? [$("f_category").value] : []),
         ...($("f_top").checked ? ["top"] : []),
         ...($("f_new").checked ? ["uusi"] : []),
+        ...(grillCross() ? ["grilli"] : []),
         ...(babyCross() ? ["vauvanruoat"] : []),
         ...($("f_menu").value.trim() ? ["menu:" + $("f_menu").value.trim().replace(/\s+/g, " ")] : []),
         ...editTags,
@@ -4170,8 +4210,7 @@
     renderPlanAdd();
     show("planAddView");
   }
-  const paGroupsOf = (cat) => GRID[cat] ? GRID[cat].groups.filter((g) => !groupOff(g))
-    : (PRIMARY[cat] || []).map(([t, label]) => [t, PRIM_ICON[t] || TAG_ICON[t] || "tagi", label, [t]]);
+  const paGroupsOf = (cat) => GRID[cat] ? GRID[cat].groups.filter((g) => !groupOff(g)) : primOf(cat);
   function renderPlanAdd() {
     const cats = visibleCats(), ws = words($("paQ").value);
     $("paCats").classList.toggle("hidden", cats.length < 2 || ws.length > 0);
@@ -4840,12 +4879,16 @@
   const isSundayDinner = (day, meal) => meal === "paivallinen" && dateOf(day).getDay() === 0;
   // Sunnuntaina tehdään ruokaa myös alkuviikolle: päivällinen 3 aterialle (tähteet ma ja ti päivällisiksi).
   const suggMealsFor = (r, day, meal) => isSundayDinner(day, meal) ? 3 : suggestMeals(r);
-  // Ehdotettavat: arkiruoan pääruoat; la–su päivälliselle myös viikonloppuherkkujen illalliset ja pastat.
+  // Grilliruokia (grilli-tagi: omat ja ristiinmerkityt) ehdotetaan vain touko–syyskuussa (käyttäjän päätös 30.11.2026).
+  const GRILL_MONTHS = [5, 6, 7, 8, 9];
+  const grillSeason = (day) => GRILL_MONTHS.includes(dateOf(day).getMonth() + 1);
+  // Ehdotettavat: arkiruoan pääruoat (kaudella myös Grillin omat); la–su päivälliselle myös viikonloppuherkkujen illalliset ja pastat.
   function suggPool(day, meal) {
-    const weekend = isWeekendDinner(day, meal);
+    const weekend = isWeekendDinner(day, meal), grill = grillSeason(day);
     return recipes.filter((r) => { const t = r.tags || [];
-      return !NOT_MAIN.some((x) => t.includes(x)) &&
-        (t.includes("arkiruoka") || (weekend && t.includes("viikonloppuherkut") && (t.includes("illallinen") || t.includes("pasta")))); });
+      if (t.includes("grilli") && !grill) return false;
+      return !NOT_MAIN.some((x) => t.includes(x)) && (t.includes("arkiruoka") || (grill && catOf(r) === "grilli") ||
+        (weekend && t.includes("viikonloppuherkut") && (t.includes("illallinen") || t.includes("pasta")))); });
   }
   // Pääainekset lähipäivinä (suunnitellut + valitut ehdotukset + ehdotusten tähteet) ja määrät viikolla.
   // dinnerPrep = saman päivän päivällisen valmistusaika (ei työlästä lounasta ja päivällistä samana päivänä).
