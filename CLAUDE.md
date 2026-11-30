@@ -37,14 +37,18 @@ sovellusta, tietokantaa tai sääntöjä.** Vastaa käyttäjälle suomeksi.
 - **Yksityisyys:** reseptit, menut ja viinit vain perheelle (RLS). Julkinen repo on hyväksytty, koska vain koodi on julkista.
 - **Oikeudet:** uusi jäsen saa oletuksena vain lukea. Admin antaa muokkausoikeuden Hallinta-sivulla. Admin saa aina muokata.
 - **Osioiden näkyvyys (admin päättää, 11/2026):** admin voi piilottaa jäseneltä etusivun osioita (Arkiruoka, Viikonloppuherkut,
-  Vauvan ruoat, Menut, Viinikellari, Viikkosuunnitelma) Hallinta-sivulla. Piilotus on täysi: kortti, osoitteet ja haku pois, ja RLS estää datan
+  Grilli, Vauvan ruoat, Menut, Viinikellari, Viikkosuunnitelma) Hallinta-sivulla. Piilotus on täysi: kortti, osoitteet ja haku pois, ja RLS estää datan
   latautumisen. Admin näkee aina kaiken. **Uusi jäsen ei näe oletuksena mitään** (käyttäjän päätös 11/2026): admin avaa osiot
-  Hallinta-sivulla. Ennen muutosta lisätyt jäsenet näkevät kaiken.
+  Hallinta-sivulla. Ennen muutosta lisätyt jäsenet näkevät kaiken. Grilli (30.11.2026) tuli näkyviin kaikille nykyisille jäsenille,
+  joille oli avattu jokin osio.
 - **Käyttäjä haluaa, että Claude tekee muutokset suoraan** (Supabase + push GitHubiin), ei tiedostojen siirtelyä.
 - **Käyttöliittymäpäätökset, joita ei muuteta kysymättä:**
   - Etusivulla ylimpänä **🗓️ Viikkosuunnitelma** (käyttäjän päätös 11/2026, leveä kortti, jossa tämän päivän lounas ja päivällinen),
-    sitten viisi korttia: 🥘 Arkiruoka, 🥂 Viikonloppuherkut, 📜 Menut, 🍷 Viinikellari (käyttäjän nimeämä 11/2026) ja niiden alla oma osio
-    🍼 Vauvan ruoat (luokka `wide`: iPadilla molempien sarakkeiden levyinen). **Puhelimessakin kahdessa sarakkeessa**
+    sitten viisi korttia: Arkiruoka, Viikonloppuherkut, **Grilli** (30.11.2026, Menut-kortin paikalla), Viinikellari (käyttäjän nimeämä
+    11/2026) ja niiden alla oma osio Vauvan ruoat (luokka `wide`: iPadilla molempien sarakkeiden levyinen).
+    **Menut ovat Viikonloppuherkkujen alla** (käyttäjän päätös 30.11.2026, ennen oma etusivun kortti): valintasivun Menut-ruutu
+    ("1 menu") avaa menulistan, takaisin → Viikonloppuherkut. Menut voi yhä piilottaa Hallinnassa. Jos jäseneltä on piilotettu
+    viikonloppuherkut mutta ei menuja, Menut-kortti näkyy etusivulla Viinikellarin jälkeen (muuten menuihin ei pääsisi). **Puhelimessakin kahdessa sarakkeessa**
     (käyttäjän hyväksymä 22.11.2026: emoji kortin yläosassa, nimi ja määrä alla; Vauvan ruoat leveänä rivinä), jotta kaikki osiot
     näkyvät ilman vieritystä. "Viikonloppu&shy;herkut" saa tavuviivan kapealla näytöllä.
     Viikkosuunnitelman kortissa **klo 18 jälkeen myös huominen** (22.11.2026, `CARD_TOMORROW_HOUR`).
@@ -113,9 +117,15 @@ sovellusta, tietokantaa tai sääntöjä.** Vastaa käyttäjälle suomeksi.
   - **Arkiruoka avautuu valintasivuna** (hyväksytty 11/2026): 2 saraketta ruutuja (iPadilla 3), emoji + nimi + määrä:
     Top-lista, Uusi, Kana, Liha, Poro, Kala, Kasvis, Keitot, Pastat, Lisukkeet, Kastikkeet + leveä "Kaikki arkiruoat".
     Tyhjät ryhmät piilotetaan. Ryhmän listassa ylhäällä "← Arkiruoka" ja päärajaukset yhdellä pyyhkäistävällä rivillä.
-  - **Viikonloppuherkut avautuu samanlaisena valintasivuna** (käyttäjän pyyntö 11/2026): Top-lista, Uusi, Menut, Alkuruoka,
+  - **Grilli** (käyttäjän päätös 30.11.2026, Clauden ehdotuksen mukaan): oma etusivun osio ja reseptikategoria `grilli`, kuvake
+    punainen pallogrilli (piirretty samaan tyyliin kuin pata). **Kuten vauvan ruoat:** osiossa voi olla pelkkiä grillireseptejä
+    (kategoria Grilli), ja muun reseptin voi lomakkeen ruudulla "Näytä myös grillissä" näyttää lisäksi Grillissä (esim. entrecôte
+    Viikonloppuherkuissa ja Grillissä). Aluksi tavallinen lista ilman valintasivua; päärajaukset pyyhkäistävällä rivillä: Top, Uusi,
+    Liha (nauta/lammas/poro), Kana, Kala, Kasvis, Lisukkeet, Marinadit ja kastikkeet (tyhjät piilossa). Ruutuvalintasivu (`GRID`) vasta,
+    kun reseptejä on enemmän. **Grilliruokia ehdotetaan viikkosuunnitelmaan vain touko–syyskuussa** (omat ja ristiinmerkityt).
+  - **Viikonloppuherkut avautuu samanlaisena valintasivuna** (käyttäjän pyyntö 11/2026): Top-lista, Uusi, Menut (linkki menulistaan), Alkuruoka,
     Illallinen, Makeat, Poro, Liha, Kala, Kasvis, Pastat, Lisukkeet + leveä "Kaikki viikonloppuherkut".
-  - Vauvan ruoissa (ei valintasivua) päärajaukset aina näkyvissä. Pikatagit aina piilossa "🏷 Tagit" -napin takana.
+  - Vauvan ruoissa ja Grillissä (ei valintasivua) päärajaukset aina näkyvissä (tyhjät rajaukset piilossa 30.11.2026 alkaen). Pikatagit aina piilossa "🏷 Tagit" -napin takana.
   - **Reseptien järjestys** (11/2026, käyttäjä valitsi "molemmat"): jokaisen oma lajitteluvalinta listan yläpuolella
     (Uusimmat ensin / Oma järjestys / Aakkosjärjestys / Vanhimmat ensin / Nopeimmat ensin) + oma yhteinen järjestys, jota
     muokkaajat raahaavat (↕ Järjestä näkyy vain Oma järjestys -valinnassa). **Oletus kaikissa listoissa Uusimmat ensin**
@@ -314,6 +324,7 @@ sovellusta, tietokantaa tai sääntöjä.** Vastaa käyttäjälle suomeksi.
   (arvio 2015: 4★, Luonteikas, Kallis; juotavuutta ei merkitty, koska 2015:n juotavuus ei koske nuorta 2021:tä). Ei Viinilehden
   arviota: L'Oratoire des Papes 2023 (punainen; vain Blanc arvioitu), Scacciadiavoli Sagrantino 2018 (ei myöskään Alkossa).
 - Top-listalla 11 reseptiä (tilanne 22.11.2026). Uusi-merkintä käyttöön 29.11.2026 (ensimmäisenä Peperonata-pasta).
+- Grilli-osio 30.11.2026: aluksi vain kaksi arkiruoan marinadia ristiinmerkitty (Marinadi broilerille, Kanan maustaminen salaattiin).
 - "Tonnikalapasta liedellä": alkuperäisessä luki "noin 50 kapriksia". Mahdollisesti 50 g, käyttäjä ei ole vahvistanut.
 
 ## Työnkulku uudessa keskustelussa
@@ -386,12 +397,13 @@ Jokaisella näkymällä on oma `#/`-osoite, joten iPhonen pyyhkäisy taaksepäin
 | `#/` | etusivu |
 | `#/reseptit`, `#/reseptit/vauvanruoat` | reseptilista |
 | `#/reseptit/arkiruoka`, `#/reseptit/arkiruoka/<ryhmä>`, `#/reseptit/arkiruoka/kaikki` | arkiruoan valintasivu, ryhmän lista |
-| `#/reseptit/viikonloppuherkut`, `…/viikonloppuherkut/<ryhmä>` (esim. `menut`), `…/kaikki` | viikonloppuherkkujen valintasivu, ryhmän lista |
+| `#/reseptit/viikonloppuherkut`, `…/viikonloppuherkut/<ryhmä>` (esim. `illallinen`), `…/kaikki` | viikonloppuherkkujen valintasivu, ryhmän lista (Menut-ruutu → `#/menut`) |
+| `#/reseptit/grilli` | grilli (lista ilman valintasivua) |
 | `#/resepti/<id>`, `#/resepti/<id>/muokkaa` | resepti, muokkaus |
 | `#/resepti/<id>/vauva` | resepti vauvan ruoista avattuna (näyttää `baby_notes`) |
 | `#/resepti/<id>/ehdotus/<päivä>/<ateria>` | resepti viikkosuunnitelman ehdotuksesta (ehdotuspalkki; vain muokkaajalle ja vain jos ehdotus on vielä muistissa) |
 | `#/uusi-resepti`, `#/uusi-resepti/<kategoria>` | uusi resepti |
-| `#/menut`, `#/menut/<nimi, encodeURIComponent>` | menut, yksi menu |
+| `#/menut`, `#/menut/<nimi, encodeURIComponent>` | menut (takaisin `menusHome()` = viikonloppuherkut tai etusivu), yksi menu |
 | `#/viinit`, `#/viinit/<id>`, `#/viinit/<id>/muokkaa`, `#/uusi-viini` | viinikellari, viini, viinilomake |
 | `#/viinit/kaappi`, `#/viinit/kaappi/<viini>` | kaappikartta (viinin pullot korostettuina) |
 | `#/viinit/kaappi/paikka/<hylly>-<paikka>` | tyhjä paikka → valitse viini (vain muokkaaja) |
@@ -426,15 +438,21 @@ Jokaisella näkymällä on oma `#/`-osoite, joten iPhonen pyyhkäisy taaksepäin
 
 ### Näkymät
 
-- **Etusivu:** hakukenttä (`#hq`) ja kortit Arkiruoka, Viikonloppuherkut, Vauvan ruoat (`data-cat`), Menut ja Viinikellari (`data-nav`;
-  laskuri "N pulloa kellarissa", ilman pulloja "N viiniä").
-  Haku etsii resepteistä (nimi, kuvaus, kategorian nimi, ainekset, tagit, menu), menuista ja viineistä. Haun aikana kortit
+- **Etusivu:** hakukenttä (`#hq`) ja kortit Arkiruoka, Viikonloppuherkut, Grilli, Vauvan ruoat (`data-cat`), Viinikellari ja Menut
+  (`data-nav`; Viinikellarin laskuri "N pulloa kellarissa", ilman pulloja "N viiniä"; Menut-kortti vain, jos viikonloppuherkut on
+  piilotettu, `applyHidden()`). Kategoriakortin laskuri sisältää ristiinmerkityt.
+  Haku etsii resepteistä (nimi, kuvaus, kaikkien kategoriatagien nimet, ainekset, tagit, menu), menuista ja viineistä. Haun aikana kortit
   piilotetaan ja tulokset näytetään ryhmiteltynä. Haku säilyy, kun tuloksesta palataan. Otsikko (pata-logo + "Keittokirja")
   vie etusivulle ja tyhjentää haun. `data-home`-elementti = takaisin etusivulle.
 - **Haku kaikkialla:** `words()` + `matches()`: jokaisen hakusanan pitää löytyä (esim. "kana pasta").
-- **Kategoriat** `CATS`-vakiossa. Uusi kategoria: `CATS` + `PRIMARY` (tai `GRID`) + etusivun kortti (`data-cat`, laskuri `cnt_<kategoria>`)
-  + `<option>` lomakkeen `#f_category`-valintaan. Reititys, lista, haku ja lomake toimivat sen jälkeen automaattisesti.
-- **Valintasivu (`GRID`):** `GRID[kategoria] = { all, groups: [[avain, emoji, otsikko, tagit]] }` (arkiruoka ja viikonloppuherkut).
+- **Kategoriat** `CATS`-vakiossa: arkiruoka, viikonloppuherkut, grilli, vauvanruoat. **Järjestys ratkaisee pääkategorian** (`catOf`):
+  ristiinmerkitty grilli tai vauvanruoat ei voita arki- tai viikonloppukategoriaa. Uusi kategoria: `CATS` + `CAT_ICON` + `PRIMARY` (tai
+  `GRID`) + etusivun kortti (`data-cat`, laskuri `cnt_<kategoria>`) + `<option>` lomakkeen `#f_category`-valintaan + osio (`SECTIONS`,
+  tietokannan check-rajoite, `my_visible_cats()` ja reseptien RLS-säännön kategorialista). Reititys, lista, haku ja lomake toimivat
+  sen jälkeen automaattisesti.
+- **Valintasivu (`GRID`):** `GRID[kategoria] = { all, groups: [[avain, kuvake, otsikko, tagit, linkki?]] }` (arkiruoka ja viikonloppuherkut).
+  **Linkkiruutu** (5. alkio = osoite, nyt vain Menut → `#/menut`): ruudussa menujen määrä ("1 menu", `data-link`), ei näy ryhmälistan
+  chip-rivillä eikä `gridGroup`issa (vanha osoite `…/viikonloppuherkut/menut` → etusivu); ruoan lisäyksessä se on rajaus `@menu`.
   Ryhmään kuuluu resepti, jolla on mikä tahansa ryhmän tageista (`hasTag(r, t)`; erikoistagi `"@menu"` = reseptillä on menu,
   ryhmä näytetään menuittain ryhmiteltynä `menuMode`, ja `groupOff(g)` piilottaa sen, jos menut on piilotettu).
   `gridGroup(cat, k)` ei palauta piilotettua ryhmää, joten sen osoite ohjautuu etusivulle. Ryhmä tulee osoitteesta:
@@ -443,8 +461,11 @@ Jokaisella näkymällä on oma `#/`-osoite, joten iPhonen pyyhkäisy taaksepäin
   Ruutu → `go(.../<ryhmä>)` (uusi historiarivi), chip → `go(..., {replace:true})`, joten takaisin-ele vie aina valintasivulle.
   `#toGrid` ("← Arkiruoka") = `back(#/reseptit/<kategoria>)`; `#listHome` piilossa ryhmälistassa. Ryhmästä valintasivulle
   palatessa haku ja tagi nollataan; reseptistä palatessa ne säilyvät. Chip-rivi `.chips.scroll`, valittu keskitetään.
-- **Reseptilista:** päärajaukset `PRIMARY`-vakiossa kategorioittain (nyt vain vauvan ruoat; GRID-kategorioissa ryhmät), pikatagit
-  piilossa "🏷 Tagit" -napin takana. "Menut"-ryhmä (`@menu`) ryhmittelee menuittain, järjestys `COURSE_ORDER` = alkuruoka → illallinen → makeat.
+- **Reseptilista:** päärajaukset `PRIMARY`-vakiossa kategorioittain (grilli ja vauvan ruoat; GRID-kategorioissa ryhmät): rivi
+  `[avain, otsikko, tagit?]` (ilman tageja = `[avain]`, mikä tahansa riittää), `primOf(cat)` → `[avain, kuvake, otsikko, tagit]` (sama muoto
+  kuin GRID-ryhmissä; käytössä listassa, ruoan lisäyksessä ja lomakkeen tagijärjestyksessä). Listalla tyhjät rajaukset piilotetaan
+  (paitsi valittu), ja yli 4 rajauksen rivi on pyyhkäistävä (`.scroll`, valittu keskitetään `centerChip()`, myös `show()`:n jälkeen,
+  koska piilossa olevaa riviä ei voi vierittää). Pikatagit piilossa "🏷 Tagit" -napin takana. "Menut"-ryhmä (`@menu`) ryhmittelee menuittain, järjestys `COURSE_ORDER` = alkuruoka → illallinen → makeat.
 - **Järjestys** (`#sortBar`, piilossa valintasivulla ja Menut-ryhmittelyssä): `sortMode` (`SORTS`: oma = `sort_order`, az,
   uusin/vanhin = `added_on` (null loppuun, sitten `created_at`), nopein = `prep_minutes`, tasatilanteessa nimi), oletus `uusin`,
   muistetaan laitteella `localStorage`-avaimella `kk_jarjestys` (vanha `kk_sort` poistetaan, ettei aiempi "oma" peitä oletusta). Apurit `fiDate(iso)` ja `todayIso()`.
@@ -465,12 +486,12 @@ Jokaisella näkymällä on oma `#/`-osoite, joten iPhonen pyyhkäisy taaksepäin
   Z:llä). `ico(avain, luokka?)` → inline-`<svg class="ic">` (`stroke: currentColor`, viiva 1,6; tyhjä merkkijono tuntemattomalle).
   `ICON_STYLE`: "A" ohut viiva, "B" alueet `--accent` 22 % (`IC_TINT`-värit; **käytössä**), "D" kuvitus (`IC_PAL`, tummassa tilassa CSS:n
   `--ic-cream/glass/milk/steel`), "C" = A + `emoPh` värilaatat (`MAIN_BG`, `.tint`). Kiinteä HTML: `<span class="ici" data-ic="…">`
-  (tai `.e`-span etusivulla) täytetään käynnistyksessä. **Punaiset kuvakkeet** `ICON_RED` (pata, viikko, viini, vauva): roolien
+  (tai `.e`-span etusivulla) täytetään käynnistyksessä. **Punaiset kuvakkeet** `ICON_RED` (pata, viikko, viini, vauva, grilli): roolien
   `IC_REDS` (red, red2, wine) alueet täysvärisinä `class="icr"` + `fill: var(--ic-red|--ic-red2|--ic-wine)` (CSS `:root`: #c8321f, #a9241a,
   #9b1f2c; tummassa tilassa kirkkaammat); `.primary`-napissa `.icr` = tekstin väri 30 % (punainen ei erottuisi aksenttinapista). Koko `.ic` = 1,2em (fontin mukaan); paikkakohtaiset koot CSS:ssä (`.cat .e`,
   `.subcard .e`, `.chip.ico`, `.ticons`, `.pth.emo` 26 px, `.shaisle`, `.vbadge`, `header .gear`), tekstin ja kuvakkeen väli chipissä
   `.chip:not(.ico) > .ic`. Vakiot sisältävät kuvakeavaimia: `CAT_ICON`, `SECTIONS`, `TAG_ICON`, `PRIM_ICON`, `GRID`-ryhmät, `AISLES`
-  ([avain, nimi, kuvake]), `VALUE_ICON`, `READY_ICON`. Kuvakkeet: viikko (kalenteri), pata, kuohu, menu, viini, vauva, kana, nauta,
+  ([avain, nimi, kuvake]), `VALUE_ICON`, `READY_ICON`. Kuvakkeet: viikko (kalenteri), pata, grilli (pallogrilli), kuohu, menu, viini, vauva, kana, nauta,
   lammas, poro, kala, katkarapu, kasvis, linssi, papu, peruna, sienet, feta, marjat, keitto, pasta, pizza, kastike (kastikekulho),
   marinadi (purkki), sose (lusikka), sormiruoka (käsi), alkuruoka, illallinen (lautanen), makeat, uuniruoka (liekki), helppo,
   liha (luullinen liha), top, ajastin, kokkaus (kokin hattu), ostos, ehdota (lamppu), tahteet, kuva, kopioi, kirja, koti, muistio,
@@ -612,7 +633,7 @@ Jokaisella näkymällä on oma `#/`-osoite, joten iPhonen pyyhkäisy taaksepäin
   Perheen pääsylista RPC-funktioiden kautta. Jokaisella rivillä oikeusmerkki
   (admin / saa muokata / vain luku / ei pääsyä) ja napit Salli muokkaus / Poista muokkausoikeus, Tee adminiksi /
   Poista admin, Poista pääsy. Lisäyslomakkeessa "Saa lisätä ja muokata" on oletuksena pois (admin-ruutu valitsee
-  ja lukitsee sen). "Anna lukuoikeus" listalta puuttuvalle = vain luku. Ei-admin-jäsenillä rivi "Näkyy etusivulla": 6 chippiä (`SECTIONS`)
+  ja lukitsee sen). "Anna lukuoikeus" listalta puuttuvalle = vain luku. Ei-admin-jäsenillä rivi "Näkyy etusivulla": 7 chippiä (`SECTIONS`)
   (`data-act="vis"`, päällä = näkyy, yliviivattu `.chip.off` = piilossa) → `admin_set_hidden`; tilarivillä "piilotettu: …".
 - **Vain lukuoikeus** (`canEdit` = RPC `can_i_edit`): `body.readonly` piilottaa `.edit-only`-napit (+ Uusi).
   Reseptin Top- ja Muokkaa-napit sekä viinin Muokkaa jätetään renderöimättä. Lomakkeiden osoitteet
@@ -635,7 +656,7 @@ Jokaisella näkymällä on oma `#/`-osoite, joten iPhonen pyyhkäisy taaksepäin
     `.mlbtns` = 💡 (`.sone`, `data-sone`, vain tänään ja tulevat) ja + (`data-add`); `data-slot` säilyy, joten se on raahauskohde.
     Lukijalle ei nappeja, tyhjä ateria "–".
   - **Lisäys** (`openPlanAdd`, `renderPlanAdd`): ✏️ Oma merkintä (vapaa teksti) tai resepti: haku (kaikista näkyvistä
-    resepteistä), kategoriachipit (näkyvät kategoriat), ryhmächipit (`GRID`-ryhmät / vauvalla `PRIMARY`), järjestys (sama `sortMode`).
+    resepteistä), kategoriachipit (näkyvät kategoriat), ryhmächipit (`GRID`-ryhmät / grillillä ja vauvalla `primOf`), järjestys (sama `sortMode`).
   - **Riittää** (`openPick`, `renderPick`, `savePick`, tila `pick`): 1 / 2 / 3 ateriaan, ehdotus `suggestMeals` = floor(servings ÷ ppm),
     annokset `servingsFor` = max(reseptin annokset, ateriat × ppm). Tähteet `leftoverSlots(päivä, ateria, n, keep, busy, maxDay)`:
     seuraavat vapaat paikat aikajärjestyksessä (`slotsAfter`) seuraavasta päivästä alkaen (ei koskaan samalle päivälle), joille `leftoverOk` = kotiateria
@@ -662,7 +683,8 @@ Jokaisella näkymällä on oma `#/`-osoite, joten iPhonen pyyhkäisy taaksepäin
     tyypin (`slotKind`: arkipäivällinen ma–pe / viikonlopun lounas) vapaaseen paikkaan (avain vaihtuu, `suggAsked` siirtyy mukana);
     viikon lopussa siirtymättä jääneet pudotetaan. Ateriat `suggMealsFor` = sunnuntain päivällinen 3, muuten `suggestMeals`.
     Valinta `chooseSuggestion`: joukko `suggPool` (pääruoat: ei `NOT_MAIN` = kastike/marinadi/lisuke/alkuruoka/makeat;
-    arkiruoka + la–su päivälliselle viikonloppuherkkujen illallinen/pasta), pois hylätyt, muiden paikkojen valinnat ja ±14 päivän
+    arkiruoka + la–su päivälliselle viikonloppuherkkujen illallinen/pasta; `grilli`-tagilliset vain touko–syyskuussa `grillSeason(day)`
+    (`GRILL_MONTHS`), ja kaudella myös Grillin omat (`catOf` = grilli)), pois hylätyt, muiden paikkojen valinnat ja ±14 päivän
     sisällä suunnitellut (jos ei löydy, sallitaan muut kuin saman viikon). Painotettu arvonta `suggScore`: lounas kevyt ja nopea
     (≤ 20 min ×1,5, ≤ 30 ×1, keitto/kasvis/helppo/pasta ×1,3, uuni/pata ×0,5; jos saman päivän päivällinen ≥ 60 min, lounas ≤ 20 min),
     arkipäivällinen (myös pe) ≤ 45 min, la pääherkku ja työläs (≥ 90 min ×2,5, ≥ 60 ×1,6, viikonloppuherkut ×4), su iso satsi
@@ -758,7 +780,8 @@ Jokaisella näkymällä on oma `#/`-osoite, joten iPhonen pyyhkäisy taaksepäin
   - **Kopioi / Jaa** `shopState.text` (vain rastittamattomat; resepteittäin otsikkorivi "Nimi (su 15.11. päivällinen · 6 annosta)"):
     `navigator.clipboard.writeText` (varalla `execCommand("copy")`), `navigator.share` (nappi vain jos tuettu). "Poista rastit"
     (näkyy, kun jokin on rastitettu) kysyy vahvistuksen ja poistaa näkyvien rivien rastit koko perheeltä.
-- **Menut:** menukortti- ja viinilistasivut välilehtinä, alla menun reseptit.
+- **Menut:** lista avataan Viikonloppuherkkujen Menut-ruudusta (`menusHome()`: takaisin-nappi `#menusBack` "← Viikonloppuherkut",
+  tai "← Etusivu", jos viikonloppuherkut on piilotettu). Menussa menukortti- ja viinilistasivut välilehtinä, alla menun reseptit.
 - **Viinikellari** (osio `viinit`): vakiot `SHELVES` = 5, `SLOTS` = 3, `PLACE_RE` (paikka "h-p"); sama rajaus tietokannan check-ehdoissa.
   Tila `bottles` (wine_bottles), apurit `inCellar(viini?)` (status kaapissa, järjestys hylly/paikka), `tastings(viini)` (status juotu,
   uusin päivä ensin, päivätön loppuun), `takenPlaces()`, `freePlaces(paitsiPullo)`, `placeTxt`, `pullot(n)`, `eur`, `parsePrice`,
@@ -834,7 +857,8 @@ Kaikissa julkisissa tauluissa on RLS. Säännöt `to authenticated`:
   **Poikkeus:** `shop_checks` (ostoslistan rastit) kirjoitus myös ehdolla `can_see('viikko')`, eli lukijakin saa rastittaa (käyttäjän päätös 17.11.2026).
 
 **Uudelle taululle samat neljä policya (lukeminen is_family, kirjoitus can_edit) + `revoke all ... from anon`.**
-Jos taulu kuuluu johonkin osioon, lukusäännöksi `can_see('<osio>')`. Uusi osio: lisää se check-rajoitteeseen ja `SECTIONS`-listaan.
+Jos taulu kuuluu johonkin osioon, lukusäännöksi `can_see('<osio>')`. Uusi osio: lisää se check-rajoitteeseen, sarakkeen oletukseen ja `SECTIONS`-listaan; reseptikategoria myös `my_visible_cats()`-funktioon
+ja `recipes`-lukusäännön kategorialistaan (kuten grilli 30.11.2026, migraatio `grilli_section`).
 
 **Storage:** yksityinen bucket `recipe-images` (vain `image/jpeg`, max 5 Mt). `storage.objects`-säännöt samalla
 mallilla: select `is_family()`, insert/update/delete `can_edit()` (ehtona `bucket_id = 'recipe-images'`).
@@ -857,11 +881,11 @@ Ilmaistasossa 1 Gt tilaa ja 5 Gt siirtoa kuukaudessa riittävät tuhansille kuvi
 
 Yksityinen skeema `private` (ei API:ssa):
 - `family_members(email, is_admin, can_edit, hidden_sections text[], added_at)` – pääsylista. Vain listalla olevat sähköpostit näkevät datan.
-  `hidden_sections` ⊆ {arkiruoka, viikonloppuherkut, vauvanruoat, menut, viinit, viikko} (check-rajoite), oletus = kaikki kuusi
+  `hidden_sections` ⊆ {arkiruoka, viikonloppuherkut, grilli, vauvanruoat, menut, viinit, viikko} (check-rajoite), oletus = kaikki seitsemän
   (uusi jäsen `admin_add_member`-funktiolla ei näe mitään; `on conflict` ei muuta näkyvyyttä).
   `can_edit` oletus `false` (vain luku). Admin saa muokata `can_edit`-arvosta riippumatta.
 - `is_family()`, `is_admin()`, `can_edit()` (= is_admin or can_edit) – security definer -apufunktiot RLS:ää varten.
-- `my_hidden()` (adminilla `{}`), `can_see(osio)` (= is_family ja osio ei piilossa), `my_visible_cats()` – näkyvyys-RLS:ää varten.
+- `my_hidden()` (adminilla `{}`), `can_see(osio)` (= is_family ja osio ei piilossa), `my_visible_cats()` (arkiruoka, viikonloppuherkut, grilli, vauvanruoat miinus piilotetut) – näkyvyys-RLS:ää varten.
 - `touch_updated_at()` – trigger. `recipes_default_sort()` – trigger (security definer): uuden reseptin `sort_order` = max + 1.
 
 RPC-funktiot (public, security definer):
@@ -886,7 +910,11 @@ Redirect URL = sivun osoite.
 
 ## Tagisäännöt (recipes.tags)
 
-- **Kategoria (yksi):** `arkiruoka`, `viikonloppuherkut` tai `vauvanruoat`
+- **Kategoria (yksi):** `arkiruoka`, `viikonloppuherkut`, `grilli` tai `vauvanruoat`
+- **Myös grilliin:** `grilli` voi olla toisena kategoriana arki- tai viikonloppukategorian lisäksi (lomakkeen ruutu "Näytä myös grillissä"
+  `f_grill`, `grillCross()`; piilossa, jos kategoria on grilli, vauvan ruoat tai ei kategoriaa, ja jos grilli on käyttäjältä piilotettu,
+  arvo säilyy). Omalla grillireseptillä voi olla lisäksi `vauvanruoat`. Grillin päärajaukset: `top`, `uusi`, Liha = `nauta`|`lammas`|`poro`,
+  `kana`, Kala = `kala`|`katkarapu`, `kasvis`, `lisuke`, Marinadit ja kastikkeet = `marinadi`|`kastike`.
 - **Myös vauvalle:** `vauvanruoat` voi olla toisena kategoriana pääkategorian lisäksi. Resepti näkyy molemmissa listoissa;
   `catOf()` palauttaa ensimmäisen `CATS`-järjestyksessä, joten pääkategoria voittaa (takaisin-nappi, lomake). Lomakkeessa ruutu
   "🍼 Näytä myös vauvan ruoissa" (`f_baby`, piilossa jos kategoria on jo vauvan ruoat).
@@ -917,7 +945,7 @@ Redirect URL = sivun osoite.
 - **Päärajaukset:** arki = valintasivun ryhmät (`GRID`): `top`, `uusi`, `kana`, Liha = `nauta`|`lammas`, `poro`, Kala = `kala`|`katkarapu`,
   `kasvis`, Keitot = `keitto`, Pastat = `pasta`, `lisuke`, `kastike`; viikonloppu = valintasivun ryhmät: `top`, Menut = `menu:`-tagi,
   `alkuruoka`, `illallinen`, `makeat`, `poro`, Liha = `nauta`|`lammas`, Kala = `kala`|`katkarapu`, `kasvis`, Pastat = `pasta`, `lisuke`;
-  vauvan ruoat = `top`, `uusi`, `sose`, `sormiruoka`; viikonloppuherkuissa myös `uusi` Top-listan jälkeen
+  vauvan ruoat = `top`, `uusi`, `sose`, `sormiruoka`; viikonloppuherkuissa myös `uusi` Top-listan jälkeen; grilli ks. edellä
 - **Muut tagit** pienillä kirjaimilla: esim. `kala`, `keitto`, `uuniruoka`, `pasta`, `poro`, `feta`, `linssi`, `marjat`, `peruna`,
   `kastike`, `marinadi`, `katkarapu`, `pizza`, `lammas`, `papu`, `helppo`, `sienet`; vauvan ruoissa `sose`, `sormiruoka`
 - Lisukkeet (perunat, salaatit ym.) saavat `lisuke`-tagin. Kasvisruoka-lisuke voi saada myös `kasvis`-tagin.
