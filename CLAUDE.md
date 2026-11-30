@@ -118,7 +118,8 @@ sovellusta, tietokantaa tai sääntöjä.** Vastaa käyttäjälle suomeksi.
     Top-lista, Uusi, Kana, Liha, Poro, Kala, Kasvis, Keitot, Pastat, Lisukkeet, Kastikkeet + leveä "Kaikki arkiruoat".
     Tyhjät ryhmät piilotetaan. Ryhmän listassa ylhäällä "← Arkiruoka" ja päärajaukset yhdellä pyyhkäistävällä rivillä.
   - **Grilli** (käyttäjän päätös 30.11.2026, Clauden ehdotuksen mukaan): oma etusivun osio ja reseptikategoria `grilli`, kuvake
-    punainen pallogrilli (piirretty samaan tyyliin kuin pata). **Kuten vauvan ruoat:** osiossa voi olla pelkkiä grillireseptejä
+    pallogrilli (piirretty samaan tyyliin kuin pata) tavallisella sävyllä, ei punaisena (käyttäjän toive 30.11.2026: neutraalimpi;
+    musta kaasugrilli -luonnokset A/B/C hylättiin, vanha muoto jäi). **Kuten vauvan ruoat:** osiossa voi olla pelkkiä grillireseptejä
     (kategoria Grilli), ja muun reseptin voi lomakkeen ruudulla "Näytä myös grillissä" näyttää lisäksi Grillissä (esim. entrecôte
     Viikonloppuherkuissa ja Grillissä). Aluksi tavallinen lista ilman valintasivua; päärajaukset pyyhkäistävällä rivillä: Top, Uusi,
     Liha (nauta/lammas/poro), Kana, Kala, Kasvis, Lisukkeet, Marinadit ja kastikkeet (tyhjät piilossa). Ruutuvalintasivu (`GRID`) vasta,
@@ -486,7 +487,7 @@ Jokaisella näkymällä on oma `#/`-osoite, joten iPhonen pyyhkäisy taaksepäin
   Z:llä). `ico(avain, luokka?)` → inline-`<svg class="ic">` (`stroke: currentColor`, viiva 1,6; tyhjä merkkijono tuntemattomalle).
   `ICON_STYLE`: "A" ohut viiva, "B" alueet `--accent` 22 % (`IC_TINT`-värit; **käytössä**), "D" kuvitus (`IC_PAL`, tummassa tilassa CSS:n
   `--ic-cream/glass/milk/steel`), "C" = A + `emoPh` värilaatat (`MAIN_BG`, `.tint`). Kiinteä HTML: `<span class="ici" data-ic="…">`
-  (tai `.e`-span etusivulla) täytetään käynnistyksessä. **Punaiset kuvakkeet** `ICON_RED` (pata, viikko, viini, vauva, grilli): roolien
+  (tai `.e`-span etusivulla) täytetään käynnistyksessä. **Punaiset kuvakkeet** `ICON_RED` (pata, viikko, viini, vauva): roolien
   `IC_REDS` (red, red2, wine) alueet täysvärisinä `class="icr"` + `fill: var(--ic-red|--ic-red2|--ic-wine)` (CSS `:root`: #c8321f, #a9241a,
   #9b1f2c; tummassa tilassa kirkkaammat); `.primary`-napissa `.icr` = tekstin väri 30 % (punainen ei erottuisi aksenttinapista). Koko `.ic` = 1,2em (fontin mukaan); paikkakohtaiset koot CSS:ssä (`.cat .e`,
   `.subcard .e`, `.chip.ico`, `.ticons`, `.pth.emo` 26 px, `.shaisle`, `.vbadge`, `header .gear`), tekstin ja kuvakkeen väli chipissä
