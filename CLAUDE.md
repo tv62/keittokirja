@@ -318,6 +318,13 @@ sovellusta, tietokantaa tai sääntöjä.** Vastaa käyttäjälle suomeksi.
     ainesrivin alla sininen merkki "Ei vauvalle" (rivi yliviivattuna) / "Vauvan annoksen jälkeen" / "Vauvalle: …" ja vaiheen alussa
     sininen laatikko "Vauvalle: …" siinä vaiheessa, jossa tehdään jotain toisin (esim. annos otetaan sivuun). Vauvalaatikko ylhäällä
     on lyhyt yhteenveto. Muualta avattuna resepti on ennallaan.
+  - **Vaiheiden ainekset kokkaustilassa** (käyttäjän toive 1.12.2026, Clauden suositukset hyväksytty): kokkaustilassa jokaisen ohjeen
+    vaiheen alla pillereinä siinä tarvittavat ainekset valitulla annosmäärällä (skaalatut luvut korostettuina) ja tarvittaessa osuus suluissa
+    ("(puolet)", "(loput)", "(4 rkl)"). **Vain kokkaustilassa** (tavallinen näkymä ennallaan). **Rasti on yhteinen aineslistan kanssa:**
+    pillerin napautus rastittaa aineksen myös aineslistassa ja päinvastoin (pilleri katkoviivalla, yliviivattuna ja ✓). Vauvan ruoista
+    avattuna pillerissä vauvamerkintä ("ei vauvalle" yliviivattuna / "vauvan annoksen jälkeen"). Vaiheet, joissa ei tarvita aineksia,
+    ilman pillereitä. Claude merkitsi jaon kaikille 87 ohjeelliselle reseptille 1.12.2026; vaihe ilman merkintää (uusi resepti tai muutettu
+    vaihe) käyttää automaattista tunnistusta vaiheen sanoista. Muokattavissa reseptilomakkeessa "Ainekset vaiheittain".
 - **Reseptilähteet:**
   - Apple Muistiinpanot: vienti Pikakomennoilla (Etsi muistiinpanot → Yhdistä teksti, erotin `=====` → Tallenna tiedosto)
     ja tiedosto chattiin. iCloud-jakolinkkejä ei voi lukea.
@@ -373,6 +380,11 @@ kysymykset) on claude.ai-projektin "Keittokirja" dokumentissa `claude/tyon-tila.
 - iPadin vaakataso: näkymä 1180×820 (pystyssä 820×1180). Vaakatasoasettelu vaatii `orientation: landscape` ja ≥ 960 px.
   Stubin `auth.signOut` kannattaa kutsua tallennettua `onAuthStateChange`-callbackia (`"SIGNED_OUT", null`), jotta uloskirjautumisen voi testata.
 - Headless-Chromium ei anna Wake Lockia, joten kokkaustila näyttää siinä "ei pysty pitämään näyttöä päällä".
+- Vaiheiden ainekset: fixtuuriin resepti, jolla `step_ings` (myös `q` ja vauvamerkintä) ja toinen ilman (automaattinen); kokkaustila
+  `[data-act="cook"]`, pilleri `.sing[data-sing="<aineksen indeksi>"]` ↔ `li[data-ing]` (molempiin `.done`). Vaiheen rastia testatessa
+  klikkaa vaiheen tekstiä (`click(position={"x": 90, "y": 16})`), ei keskeltä, koska keskellä voi olla pilleri. Automaattinen tunnistus
+  suoraan `page.evaluate("autoStepIngs(r, vaihe)")`. Lomake: rivit `#f_silist [data-sii]`, `[data-siedit]` ja `[data-sij]`; tallennettu
+  `step_ings` stubin `__DB`:stä; avattu lomake ei saa olla "muutettu" (`recipeFormState`).
 - Syöntihistoria: stubin `rpc("recipe_meal_stats")` laskee `__DB.meal_plan`ista (day < p_today; last_day myös tähteistä, times ilman). Lisää
   fixtuuriin ikkunaa (`planFrom()`) vanhempi rivi ja tarkista, ettei se lataudu alussa mutta latautuu, kun viikko avataan (`#/viikko/<maanantai>`),
   eikä katoa `refreshPlan(true)`:ssa. Jaa: headlessissä ei `navigator.share`a → "Kopioi resepti" (`clipboard-read` + `readText()`); jakovalikon
@@ -567,6 +579,14 @@ Jokaisella näkymällä on oma `#/`-osoite, joten iPhonen pyyhkäisy taaksepäin
     palaa näkyviin) ja aineksen tai vaiheen voi napauttaa tehdyksi (yliviivaus). Ensimmäinen tekemätön vaihe korostetaan.
     Kokkaustilassa stepper `.stepper.locked` (napit `disabled`, `less`/`more`/`reset` eivät tee mitään), Palauta piilossa, `detailPlan`
     suljetaan ja `.cookbtns`-ryhmässä `data-act="tsheet"` (⏱ Ajastin) Viikkoon-napin tilalla.
+  - **Vaiheiden ainekset** (1.12.2026, oma osio ennen `let triedAsk`): `stepIngMap(r)` = `step_ings` → Map vaiheen teksti → [{ l, q }];
+    `autoStepIngs(r, vaihe)` = varalla automaattinen tunnistus: `ingTerms(rivi)` (`shopParse(…).clean` jaettuna ja/tai/+/pilkku → `shopTerm`in
+    viimeinen sana → `siStem` (yli 5 merkkiä −2, 5 merkkiä −1), `SI_STOP`-sanat pois) ja osuma sanan alusta (`[^a-zåäö0-9]` + termi);
+    `ingIndex(r)` (teksti → indeksit, ei väliotsikoita); `stepIngsFor(r, vaihe, map, idx)` → { list: [{ idx, q }], auto }; `stepIngsHtml(...)`
+    → `<div class="sings">` > `button.sing[data-sing=idx]` (läpinäkyvä 44 px nappi) > `.sx` (näkyvä pilleri) > `.sxt` (`scaleLine`) + `.sq`
+    (osuus) + `.sbm` (`BM_PILL`, luokka `bm-pois`/`bm-jalkeen`). `renderDetail` rakentaa `siMap`/`siIdx` vain kokkaustilassa. `#detail`-klikkaus
+    käsittelee `[data-sing]`:n ennen vaiheen rastia: vaihtaa `st.ing`-joukon ja päivittää `.done`-luokan kaikkiin saman indeksin pillereihin ja
+    `li[data-ing]`-riviin (ilman uudelleenpiirtoa); aineslistan rivin napautus päivittää pillerit samoin.
   - **Kokkausajastin** (25.11.2026, oma osio ennen "Resepti"-osiota): tila `timers` (localStorage `kk_ajastimet`, rivit
     { id, label, rid, ms, end (päättymishetki ms, null = tauolla), left (jäljellä tauolla), extra (väliajan loppu ms) }), `timerSheet`
     (paneeli auki; nollautuu kun resepti tai kokkaustila vaihtuu). Ohjeen ajat: `timeChips(esc-teksti, k)` korvaa `T_RE`-osumat
@@ -649,6 +669,13 @@ Jokaisella näkymällä on oma `#/`-osoite, joten iPhonen pyyhkäisy taaksepäin
   `change`-tapahtumasta. `carryMarks`: samassa kohdassa muuttunut rivi perii merkinnän, jos vanhaa tekstiä ei enää ole (kirjoitusvirheen
   korjaus). `collectBabyMarks()` → `baby_marks` (null, jos ei ristiinmerkitty tai merkintöjä ei ole; "muu" ilman tekstiä ohitetaan);
   mukana `recipeFormState`issa.
+  **Ainekset vaiheittain** (`#f_siwrap.sied` > `#f_silist`, Ohje-kentän alla ennen vauvan merkintöjä; näkyy, kun on sekä aineksia että
+  vaiheita): rivi `.sirow[data-sii]` = vaiheen numero ja teksti (lyhennetty 110 merkkiin), valitut ainekset `.sisel` (merkinnättömällä
+  `.siauto` "automaattinen") ja `data-siedit` Muokkaa/Valmis; auki olevassa rivissä aineschipit `data-sij` (valittu `.on`). Tila `siMap`
+  (vaihe → [{ l, q }]), `siLastIng`/`siLastStep`, `siOpen`; `loadStepIngs(r)` (`openEditor`issa), `siCarry()` (muutettu aines- tai vaiherivi
+  perii merkinnät, `carryMarks`), `siCurrent(vaihe, ainekset)`, `renderStepIngs()` (Ainekset/Ohje-kentän `change`). Valmis tai ensimmäinen
+  chipin napautus vahvistaa vaiheen (automaattinen lista kopioidaan `siMap`iin). `collectStepIngs()` → `step_ings` (vain vahvistetut vaiheet,
+  null jos ei yhtään); mukana `recipeFormState`issa. Osuutta `q` ei muokata lomakkeessa (säilyy; Claude asettaa SQL:llä).
 - **Lomakkeiden Tallenna-palkki** `.actions.savebar` (sticky bottom, Tallenna + Peruuta `data-cancel="<näkymän peruutusnappi>"`
   → yleinen click-käsittelijä kutsuu sen `click()`) resepti- ja viinilomakkeessa; virheviesti (`editMsg`, `wineEditMsg`) palkin
   yläpuolella, ja `msg()` näyttää lomakkeen virheet myös `toast`-ilmoituksena. **Kasvavat tekstikentät:** `textarea.grow`
@@ -960,7 +987,7 @@ Ilmaistasossa 1 Gt tilaa ja 5 Gt siirtoa kuukaudessa riittävät tuhansille kuvi
 
 | Taulu | Sarakkeet |
 |---|---|
-| `recipes` | id, title, description, servings, prep_minutes, ingredients (jsonb, lista tekstirivejä), instructions (jsonb, lista vaiheita), tags (text[]), source, image_path (Storage-polku, esim. `<uuid>.jpg`), image_url (vanha ulkoinen osoite, ei enää lomakkeessa), notes, baby_notes (vauvaohjeen yhteenveto, näkyy vain `…/vauva`-näkymässä), baby_marks (jsonb, vauvan rivikohtaiset merkinnät `{"ing":[{"l":ainesrivin teksti,"k":"pois"\|"jalkeen"\|"muu","t":lisäteksti}],"step":[{"l":vaiheen teksti,"t":ohje}]}`, check: objekti, enintään 20 000 merkkiä), added_on (date, lisäyspäivä, oletus current_date), sort_order (oma järjestys, uusi = max+1 triggerillä `recipes_default_sort`), created_by, created_at, updated_at |
+| `recipes` | id, title, description, servings, prep_minutes, ingredients (jsonb, lista tekstirivejä), instructions (jsonb, lista vaiheita), tags (text[]), source, image_path (Storage-polku, esim. `<uuid>.jpg`), image_url (vanha ulkoinen osoite, ei enää lomakkeessa), notes, baby_notes (vauvaohjeen yhteenveto, näkyy vain `…/vauva`-näkymässä), baby_marks (jsonb, vauvan rivikohtaiset merkinnät `{"ing":[{"l":ainesrivin teksti,"k":"pois"\|"jalkeen"\|"muu","t":lisäteksti}],"step":[{"l":vaiheen teksti,"t":ohje}]}`, check: objekti, enintään 20 000 merkkiä), step_ings (jsonb, vaiheiden ainekset kokkaustilaan `[{"s":vaiheen teksti,"i":[{"l":ainesrivin teksti,"q":osuus?}]}]`, tyhjä `i` = vaiheessa ei aineksia, vaihe puuttuu = automaattinen tunnistus; check: taulukko, enintään 40 000 merkkiä; 1.12.2026), added_on (date, lisäyspäivä, oletus current_date), sort_order (oma järjestys, uusi = max+1 triggerillä `recipes_default_sort`), created_by, created_at, updated_at |
 | `menus` | id, name (uniikki, = reseptien `menu:`-tagin nimi), subtitle, description, sort |
 | `menu_pages` | id, menu_id, kind (`menu`/`viinilista`/`muu`), title, html, width, height, sort |
 | `meal_plan` | id, day (date), meal (`lounas`/`paivallinen`), sort (järjestys aterian sisällä), title (reseptin nimi tallennushetkellä tai vapaa teksti), recipe_id (null = vapaa teksti; FK recipes, on delete set null), servings (vain alkuperäisellä reseptirivillä), leftover (bool, tähteet), leftover_of (alkuperäinen rivi; FK, on delete set null), created_by, created_at, updated_at (trigger `touch_updated_at`) |
@@ -1061,6 +1088,11 @@ Redirect URL = sivun osoite.
   vauvan sose n. 1 dl per ateria (lihasose 1–1½ rkl), vauvan pikkupihvit 2–3 per ateria.
 - Jos kategoriaa ei kerrota, päättele se ja kerro valinta. Lisää sopivat päärajaustagit (kana/nauta/kasvis jne.).
 - Lisää uudelle reseptille `uusi`-tagi (ei vielä kokeiltu), ellei käyttäjä kerro jo tehneensä sitä; mainitse se raportissa.
+- Täytä `step_ings` (vaiheiden ainekset): jokaiselle vaiheelle ne ainesrivit, joita siinä käytetään (myös "lisää loput aineet" -tyyppiset),
+  osuus `q` jos aines jaetaan vaiheisiin ("puolet", "loput", "4 rkl", "paistamiseen"), tyhjä lista, jos vaiheessa ei aineksia. Tekstien pitää
+  vastata rivejä täsmälleen, joten rakenna SQL:ssä indekseistä: kartta `[[0,1,[3,"puolet"]],[],…]` (yksi alkio per vaihe) →
+  `jsonb_build_object('s', instructions->>i, 'i', … ingredients->>j …)` ja tarkista lopuksi, että vaiheita on yhtä monta ja ettei mukana
+  ole null- eikä väliotsikkorivejä. Ainekset- tai Ohje-tekstiä myöhemmin muuttaessa päivitä myös `step_ings` (vanha teksti ei enää osu).
 - Pelkkä linkki → tallenna `source` ja pyydä käyttäjää liittämään ohjeen teksti (iCloud ja monet sivut estävät lukemisen).
 - Käytä SQL:ssä dollar-quotingia (`$t$...$t$`, `$j$[...]$j$::jsonb`).
 - Raportoi lopuksi lyhyesti, mitä lisättiin ja mitä tulkintoja tehtiin.
