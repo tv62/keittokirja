@@ -123,6 +123,18 @@
   .bstep { display: block; margin: 0 0 6px; padding: 6px 10px; border-radius: 8px; border-left: 3px solid var(--baby);
     background: var(--babybg); color: var(--ink); font-size: .95rem; }
   .bstep b, .bmk b { color: var(--baby); }
+  /* Ainekset vaiheittain -muokkaus (1.12.2026) */
+  .sied { margin-top: 10px; padding: 10px 12px; border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 12px; }
+  .sied > p { margin: 0 0 6px; font-size: .88rem; }
+  .sirow { padding: 8px 0; border-top: 1px solid var(--line); }
+  .sirow:first-child { border-top: none; }
+  .sirow .sihead { display: flex; align-items: flex-start; gap: 8px; }
+  .sirow .siline { flex: 1; min-width: 0; font-size: .92rem; }
+  .sirow .sisel { font-size: .85rem; color: var(--muted); margin-top: 3px; }
+  .sirow .siauto { display: inline-block; font-size: .75rem; border: 1px dashed var(--line); border-radius: 999px; padding: 0 7px; margin-left: 4px; }
+  .sirow .sihead button { flex: none; min-height: 40px; color: var(--accent); }
+  .sirow .sichips { margin: 8px 0 2px; }
+  .sirow .sichips .chip { font-size: .85rem; text-align: left; }
   .bmed { margin-top: 10px; padding: 10px 12px; border: 1px solid var(--line); border-left: 4px solid #6aa5d8; border-radius: 12px; }
   .bmed > p { margin: 0 0 8px; font-size: .88rem; }
   .bmed h4 { margin: 12px 0 4px; font-size: .95rem; }
@@ -384,6 +396,21 @@
   .cooking ol.steps li.cur { background: var(--chip); }
   li.done { text-decoration: line-through; color: var(--muted); }
   li.done b.sc { color: inherit; }
+  /* Vaiheiden ainekset kokkaustilassa (1.12.2026): pillerit vaiheen tekstin alla, rasti yhteinen aineslistan kanssa.
+     Napautusalue 44 px (läpinäkyvä nappi), näkyvä pilleri .sx pienempi, jotta vaihe ei veny. */
+  .sings { display: flex; flex-wrap: wrap; gap: 0 6px; margin-top: 4px; }
+  .sings .sing { min-height: 44px; padding: 4px 0; background: none; border: 0; border-radius: 0; font-size: .86rem; line-height: 1.25;
+    text-align: left; display: inline-flex; align-items: center; color: var(--ink); -webkit-tap-highlight-color: transparent; max-width: 100%; }
+  .sings .sing .sx { display: inline-block; padding: 5px 11px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); }
+  .sings .sing .sq { color: var(--muted); }
+  .sings .sing .sbm { color: var(--baby); font-size: .78rem; font-weight: 600; }
+  .sings .sing.bm-pois .sxt { text-decoration: line-through; }
+  .sings .sing.done { color: var(--muted); }
+  .sings .sing.done .sx { background: transparent; border-style: dashed; text-decoration: line-through; }
+  .sings .sing.done .sx::before { content: "✓ "; font-weight: 700; }
+  .sings .sing.done b.sc { color: inherit; }
+  li.done .sings { opacity: .55; }
+  .cooking ol.steps li.cur .sing .sx { background: var(--bg); }
   /* Lomakkeet */
   .tagpick { margin: 0 0 8px; }
   .danger-zone { margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--line); }
@@ -976,6 +1003,12 @@
       <textarea class="grow" id="f_ingredients" placeholder="2 dl kermaa&#10;1 sipuli"></textarea>
       <label for="f_instructions">Ohje (yksi vaihe per rivi)</label>
       <textarea class="grow" id="f_instructions" placeholder="Kuullota sipuli voissa.&#10;Lisää kerma ja keitä hiljalleen."></textarea>
+      <div id="f_siwrap" class="sied hidden">
+        <label style="margin-top:0"><span class="ici" data-ic="kokkaus"></span> Ainekset vaiheittain</label>
+        <p class="muted">Näkyvät kokkaustilassa kunkin vaiheen alla. "Automaattinen" = tunnistettu vaiheen sanoista; tarkista
+          Muokkaa-napista ja korjaa napauttamalla aineksia.</p>
+        <div id="f_silist"></div>
+      </div>
       <div id="f_bmwrap" class="bmed hidden">
         <label style="margin-top:0"><span class="ici" data-ic="vauva"></span> Vauvan merkinnät aineksiin ja vaiheisiin</label>
         <p class="muted">Ainekset: <b>Ei vauvalle</b> = jätetään vauvalta pois, <b>Annoksen jälkeen</b> = lisätään vasta, kun vauvan annos
@@ -3059,6 +3092,58 @@
     if (navigator.share) { try { await navigator.share({ title: r.title, text }); } catch {} return; }
     toast(await shopCopyText(text) ? "Resepti kopioitu. Liitä se esim. viestiin." : "Kopiointi ei onnistunut.", false);
   }
+  // ---------- Vaiheiden ainekset (1.12.2026, käyttäjän toive) ----------
+  // Kokkaustilassa jokaisen vaiheen alla siinä tarvittavat ainekset pillereinä (määrät valitulla annosmäärällä). Lähde recipes.step_ings
+  // = [{ s: vaiheen teksti, i: [{ l: ainesrivin teksti, q: osuus esim. "puolet" (valinnainen) }] }] (Claude merkitsee, lomakkeella muokattavissa);
+  // tyhjä i = vaiheessa ei aineksia. Vaihe ilman merkintää (uusi tai muuttunut teksti) → automaattinen tunnistus autoStepIngs.
+  function stepIngMap(r) { // vaiheen teksti → [{ l, q }]
+    const m = new Map();
+    for (const e of Array.isArray(r.step_ings) ? r.step_ings : [])
+      if (e && typeof e.s === "string" && Array.isArray(e.i)) m.set(e.s, e.i.filter((x) => x && typeof x.l === "string").map((x) => ({ l: x.l, q: typeof x.q === "string" && x.q.trim() ? x.q.trim() : "" })));
+    return m;
+  }
+  const SI_STOP = /^(ja|tai|tms|esim|noin|n|halutessa|pinnalle|tarjoiluun|koristeeksi|paistamiseen)$/;
+  const siStem = (w) => w.length <= 4 ? w : w.length === 5 ? w.slice(0, -1) : w.slice(0, -2);
+  function ingTerms(t) { // ainesrivin hakusanojen alut: "2 valkosipulinkynttä" → ["valkosipu"], "suolaa ja pippuria" → ["suol", "pippur"]
+    const p = shopParse(t), out = [];
+    for (const part of p.clean.toLowerCase().split(/\s+(?:ja|tai)\s+|\s*\+\s*|,\s*/)) {
+      const term = shopTerm(part).toLowerCase().split(/\s+/).filter((w) => w && !SI_STOP.test(w)).pop();
+      if (term && term.length >= 3 && !/^\d/.test(term)) out.push(siStem(term.replace(/-$/, "")));
+    }
+    return [...new Set(out)];
+  }
+  // Automaattinen tunnistus: aines kuuluu vaiheeseen, jos jokin sen hakusanan alku esiintyy vaiheessa sanan alussa
+  // ("sipul" osuu "sipulit", ei "valkosipulit"). Väliotsikoita ei tunnisteta. Varalla vain, kun merkintä puuttuu.
+  function autoStepIngs(r, stepText) {
+    const low = " " + stepText.toLowerCase(), out = [];
+    (r.ingredients || []).forEach((i, k) => {
+      const t = asText(i); if (!t || isSub(t)) return;
+      if (ingTerms(t).some((w) => new RegExp("[^a-zåäö0-9]" + w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).test(low))) out.push({ idx: k, q: "" });
+    });
+    return out;
+  }
+  function ingIndex(r) { // ainesrivin teksti → indeksit (väliotsikot pois)
+    const m = new Map();
+    (r.ingredients || []).forEach((i, k) => { const t = asText(i); if (t && !isSub(t)) m.set(t, [...(m.get(t) || []), k]); });
+    return m;
+  }
+  function stepIngsFor(r, stepText, map = stepIngMap(r), idx = ingIndex(r)) { // → { list: [{ idx, q }], auto }
+    const e = map.get(stepText);
+    if (!e) return { list: autoStepIngs(r, stepText), auto: true };
+    const list = [];
+    for (const x of e) { const ks = idx.get(x.l); if (ks) list.push({ idx: ks[0], q: x.q }); }
+    return { list, auto: false };
+  }
+  const BM_PILL = { pois: "ei vauvalle", jalkeen: "vauvan annoksen jälkeen" };
+  function stepIngsHtml(r, stepText, st, f, bmk, map, idx) {
+    const { list } = stepIngsFor(r, stepText, map, idx);
+    if (!list.length) return "";
+    return `<div class="sings" aria-label="Ainekset tässä vaiheessa">${list.map(({ idx: k, q }) => {
+      const t = asText(r.ingredients[k]), m = bmk && bmk.ing.get(t);
+      const bm = m ? ` <span class="sbm">${esc(m.k === "muu" ? "vauvalle: " + m.t : BM_PILL[m.k])}</span>` : "";
+      return `<button type="button" class="sing${st.ing.has(k) ? " done" : ""}${m ? " bm-" + m.k : ""}" data-sing="${k}"><span class="sx"><span class="sxt">${scaleLine(t, f)}</span>${q ? ` <span class="sq">(${esc(q)})</span>` : ""}${bm}</span></button>`;
+    }).join("")}</div>`;
+  }
   let triedAsk = null; // resepti, jonka kokkaus juuri lopetettiin: kysytään "Merkitse kokeilluksi"
   function openRecipe(r, baby) {
     if (detailId !== r.id) { detailPlan = null; timerSheet = false; triedAsk = null; }
@@ -3085,11 +3170,12 @@
       return m ? `<li data-ing="${k}" class="bm bm-${m.k} ${st.ing.has(k) ? "done" : ""}"><span class="bmtxt">${scaleLine(t, f)}</span>${bmBadge(m)}</li>`
         : `<li data-ing="${k}" class="${st.ing.has(k) ? "done" : ""}">${scaleLine(t, f)}</li>`;
     }).join("");
+    const siMap = st.on ? stepIngMap(r) : null, siIdx = st.on ? ingIndex(r) : null; // vaiheiden ainekset vain kokkaustilassa
     const steps = (r.instructions || []).map((s, k) => {
       const t = asText(s), m = bmk && bmk.step.get(t);
       if (m) bmk.used.add(m);
       return `<li data-step="${k}" class="${m ? "bm " : ""}${st.st.has(k) ? "done" : ""}">${m ? `<span class="bstep">${ico("vauva")} <b>Vauvalle:</b> ${esc(m.t)}</span>` : ""}${
-        st.on ? timeChips(esc(t), k) : esc(t)}</li>`;
+        st.on ? timeChips(esc(t), k) + stepIngsHtml(r, t, st, f, bmk, siMap, siIdx) : esc(t)}</li>`;
     }).join("");
     const bmLost = bmk ? bmk.all.filter((m) => !bmk.used.has(m)) : [];
     const lockNote = st.lockOk ? "Näyttö pysyy päällä." : "Tämä selain ei pysty pitämään näyttöä päällä.";
@@ -3131,7 +3217,7 @@
           st.on ? ` <button type="button" class="cook ${timerSheet ? "on" : ""}" data-act="tsheet" aria-expanded="${timerSheet}">${ico("ajastin")} Ajastin</button>`
           : canPlanHere() ? ` <button type="button" class="cook ${detailPlan ? "on" : ""}" data-act="plan" aria-expanded="${!!detailPlan}" aria-label="Lisää viikkosuunnitelmaan">${ico("viikko")} Viikkoon</button>` : ""}</span>
       </div>
-      ${st.on ? `<p class="cookhint">${lockNote} Napauta ainesta tai vaihetta, kun se on tehty.${
+      ${st.on ? `<p class="cookhint">${lockNote} Napauta ainesta tai vaihetta, kun se on tehty. Vaiheen alla ovat siinä tarvittavat ainekset.${
         (r.instructions || []).length ? ` Ohjeen ajasta (${ico("ajastin")}) käynnistyy ajastin.` : ""}</p>` : ""}
       ${st.on && timerSheet ? timerSheetHtml() : ""}
       ${detailPlan ? detailPlanHtml() : ""}
@@ -3202,6 +3288,14 @@
     if (tq) return startSheetTimer(r, +tq.dataset.tmin);
     const ts = e.target.closest("[data-tstep]");
     if (ts) { tsMin = Math.min(240, Math.max(1, tsMin + +ts.dataset.tstep)); $("tMin").value = tsMin; return syncSheet(); }
+    const sg = e.target.closest("[data-sing]"); // vaiheen aines: sama rasti kuin aineslistassa (ei merkitse vaihetta)
+    if (sg && st.on) {
+      const k = +sg.dataset.sing;
+      st.ing.has(k) ? st.ing.delete(k) : st.ing.add(k);
+      for (const el of $("detail").querySelectorAll(`[data-sing="${k}"], li[data-ing="${k}"]`)) el.classList.toggle("done", st.ing.has(k));
+      if (!wakeLock) lockScreen();
+      return;
+    }
     const li = e.target.closest("li[data-ing], li[data-step]");
     if (li) {
       if (!st.on) return;
@@ -3209,6 +3303,7 @@
       const k = +(li.dataset.ing ?? li.dataset.step);
       set.has(k) ? set.delete(k) : set.add(k);
       li.classList.toggle("done", set.has(k));
+      if (li.dataset.ing != null) for (const el of $("detail").querySelectorAll(`[data-sing="${k}"]`)) el.classList.toggle("done", set.has(k));
       markCurrentStep(st);
       if (!wakeLock) lockScreen(); // esim. jos lukitus vapautui sovellusta vaihdettaessa
       return;
@@ -4302,7 +4397,7 @@
   const FORM_IDS = ["f_title", "f_category", "f_menu", "f_description", "f_servings", "f_prep", "f_added",
                     "f_ingredients", "f_instructions", "f_source", "f_notes", "f_babynotes", "f_newtag"];
   const recipeFormState = () => JSON.stringify([...FORM_IDS.map((id) => $(id).value.trim()), $("f_top").checked, $("f_new").checked, $("f_baby").checked, $("f_grill").checked, [...editTags].sort(), recipePic.kind,
-    collectBabyMarks()]);
+    collectBabyMarks(), collectStepIngs()]);
 
   function openEditor(r, cat) {
     editingId = r ? r.id : null;
@@ -4326,6 +4421,7 @@
     $("f_babynotes").value = r?.baby_notes || "";
     loadBabyMarks(r);
     syncBabyBox();
+    loadStepIngs(r);
     $("menuList").innerHTML = [...new Set(recipes.map(menuOf).filter(Boolean))]
       .map((m) => `<option value="${esc(m)}"></option>`).join("");
     $("f_source").value = r?.source || "";
@@ -4447,6 +4543,69 @@
   $("f_ingredients").addEventListener("change", renderBabyMarks);
   $("f_instructions").addEventListener("change", renderBabyMarks);
 
+  // Ainekset vaiheittain lomakkeessa (1.12.2026): siMap = vaiheen teksti → [{ l: ainesrivi, q }] (vain vahvistetut; muut vaiheet
+  // tunnistetaan automaattisesti eikä niitä tallenneta). Muokkaa → ainesnapit; ensimmäinen napautus tai "Valmis" vahvistaa vaiheen.
+  let siMap = new Map(), siLastIng = [], siLastStep = [], siOpen = -1;
+  const siIngLines = () => lines($("f_ingredients").value).filter((t) => !isSub(t));
+  function loadStepIngs(r) {
+    siMap = r ? stepIngMap(r) : new Map();
+    siLastIng = siIngLines(); siLastStep = bmStepLines(); siOpen = -1;
+    renderStepIngs();
+  }
+  function siCarry() { // muokattu rivi (sama kohta, uusi teksti) perii merkinnät, kuten vauvan merkinnöissä
+    const ing = siIngLines(), stp = bmStepLines();
+    ing.forEach((l, i) => {
+      const o = siLastIng[i];
+      if (o !== undefined && o !== l && !ing.includes(o)) for (const v of siMap.values()) for (const x of v) if (x.l === o) x.l = l;
+    });
+    carryMarks(siMap, siLastStep, stp);
+    if (siOpen >= 0 && stp[siOpen] !== siLastStep[siOpen]) siOpen = -1;
+    siLastIng = ing; siLastStep = stp;
+    return { ing, stp };
+  }
+  function siCurrent(stepText, ing) { // → { list: [{ l, q }], auto }
+    const e = siMap.get(stepText);
+    if (e) return { list: e.filter((x) => ing.includes(x.l)), auto: false };
+    const all = lines($("f_ingredients").value);
+    return { list: autoStepIngs({ ingredients: all }, stepText).map(({ idx }) => ({ l: all[idx], q: "" })), auto: true };
+  }
+  function renderStepIngs() {
+    const { ing, stp } = siCarry();
+    const on = ing.length > 0 && stp.length > 0;
+    $("f_siwrap").classList.toggle("hidden", !on);
+    if (!on) { $("f_silist").innerHTML = ""; return; }
+    $("f_silist").innerHTML = stp.map((l, i) => {
+      const { list, auto } = siCurrent(l, ing), open = i === siOpen;
+      const sel = list.length ? list.map((x) => esc(x.l) + (x.q ? ` (${esc(x.q)})` : "")).join(" · ") : "Ei aineksia";
+      return `<div class="sirow" data-sii="${i}"><div class="sihead"><div class="siline"><b>${i + 1}.</b> ${esc(l.length > 110 ? l.slice(0, 107) + "…" : l)}
+        <div class="sisel">${sel}${auto ? ` <span class="siauto">automaattinen</span>` : ""}</div></div>
+        <button type="button" class="link" data-siedit aria-expanded="${open}">${open ? "Valmis" : "Muokkaa"}</button></div>
+        ${open ? `<div class="chips sichips" role="group" aria-label="Ainekset vaiheessa ${i + 1}">${ing.map((t, j) => {
+          const x = list.find((y) => y.l === t);
+          return `<button type="button" class="chip${x ? " on" : ""}" data-sij="${j}" aria-pressed="${!!x}">${esc(t)}${x && x.q ? ` (${esc(x.q)})` : ""}</button>`; }).join("")}</div>` : ""}</div>`;
+    }).join("");
+  }
+  function collectStepIngs() {
+    const { ing, stp } = siCarry(), out = [];
+    for (const l of new Set(stp)) { const e = siMap.get(l); if (e) out.push({ s: l, i: e.filter((x) => ing.includes(x.l)).map((x) => x.q ? { l: x.l, q: x.q } : { l: x.l }) }); }
+    return out.length ? out : null;
+  }
+  $("f_siwrap").addEventListener("click", (e) => {
+    const row = e.target.closest("[data-sii]"); if (!row) return;
+    const i = +row.dataset.sii, stepText = siLastStep[i];
+    const confirmStep = () => { if (!siMap.has(stepText)) siMap.set(stepText, siCurrent(stepText, siLastIng).list.map((x) => ({ ...x }))); };
+    if (e.target.closest("[data-siedit]")) { if (siOpen === i) { confirmStep(); siOpen = -1; } else siOpen = i; return renderStepIngs(); }
+    const c = e.target.closest("[data-sij]");
+    if (c) {
+      confirmStep();
+      const t = siLastIng[+c.dataset.sij], v = siMap.get(stepText), at = v.findIndex((x) => x.l === t);
+      if (at >= 0) v.splice(at, 1); else { v.push({ l: t, q: "" }); v.sort((a, b) => siLastIng.indexOf(a.l) - siLastIng.indexOf(b.l)); }
+      renderStepIngs();
+    }
+  });
+  $("f_ingredients").addEventListener("change", renderStepIngs);
+  $("f_instructions").addEventListener("change", renderStepIngs);
+
   $("cancelBtn").onclick = () => {
     const c = $("f_category").value;
     back(editingId ? `#/resepti/${editingId}` : c ? `#/reseptit/${c}` : "#/");
@@ -4477,6 +4636,7 @@
       notes: $("f_notes").value.trim() || null,
       baby_notes: babyCross() ? ($("f_babynotes").value.trim() || null) : null,
       baby_marks: collectBabyMarks(),
+      step_ings: collectStepIngs(),
     };
     const old = editingId ? recipes.find((x) => x.id === editingId) : null;
     const saveTxt = $("saveBtn").textContent;
