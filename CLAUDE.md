@@ -70,6 +70,11 @@ sovellusta, tietokantaa tai sääntöjä.** Vastaa käyttäjälle suomeksi.
     vaikka siinä olisi jo ruokaa** (käyttäjän valinta; korjataan raahaamalla). Ilmoitus kertoo, minne tähteet siirtyivät (raahatessa
     jo ennen pudotusta, muokkaussivulla ennen tallennusta). Vain itse raahattu tähde estetään (punainen kortti + ilmoitus), jos se
     joutuisi ennen ruoan valmistusta tai yli 2 päivän päähän.
+    **Tähteiden määrää voi muuttaa jälkikäteen** (käyttäjän toive 1.12.2026): suunnitellun ruoan muokkaussivulla (⋯) sama
+    "Riittää 1 / 2 / 3 ateriaan" ja Ateriat-lista kuin lisätessä. Vähennys poistaa myöhäisimmät tähteet (sivu kertoo, mitkä poistuvat
+    tallennettaessa), lisäys laittaa uudet tähteet samoilla säännöillä kuin lisätessä (seuraavat vapaat kotiateriat); jokaisen tähteen
+    aterian voi vaihtaa valinnasta. Lisäys nostaa annosmäärän vähintään lisäyksen ehdotukseen (ateriat × annosta per ateria), vähennys ei
+    muuta annoksia. Tähteen omalla muokkaussivulla linkki "Muokkaa: <alkuperäinen ateria> ›".
     **Arkipäivän (ma–pe) tyhjä lounas yhtenä rivinä** (käyttäjän hyväksymä 22.11.2026): otsikkorivillä 💡 ja +, ei katkoviivalaatikkoa.
     Viikonlopun tyhjät ateriat ja arkipäivälliset kuten ennen. **iPadilla viikko sarakkeisiin** (22.11.2026): ≥ 760 px kaksi saraketta,
     vaakatasossa ≥ 1100 px kolme (sivun leveys 1160 px).
@@ -380,6 +385,9 @@ kysymykset) on claude.ai-projektin "Keittokirja" dokumentissa `claude/tyon-tila.
 - iPadin vaakataso: näkymä 1180×820 (pystyssä 820×1180). Vaakatasoasettelu vaatii `orientation: landscape` ja ≥ 960 px.
   Stubin `auth.signOut` kannattaa kutsua tallennettua `onAuthStateChange`-callbackia (`"SIGNED_OUT", null`), jotta uloskirjautumisen voi testata.
 - Headless-Chromium ei anna Wake Lockia, joten kokkaustila näyttää siinä "ei pysty pitämään näyttöä päällä".
+- Tähteiden määrä: fixtuuriin alkuperäinen rivi + tähde ja varattu ateria väliin; `#/viikko/ruoka/<id>`, `click("[data-pimeals='3']")`,
+  `input_value("[data-pislot='1']")`, `select_option("#piDay", …)`; tallennettu tila `__DB.meal_plan.filter(x => x.leftover_of === id)` ja
+  rivin säilyminen `__LOG`ista (vain `update`). Kiinteä päivä (`when="2026-11-30T19:00:00"`).
 - Vaiheiden ainekset: fixtuuriin resepti, jolla `step_ings` (myös `q` ja vauvamerkintä) ja toinen ilman (automaattinen); kokkaustila
   `[data-act="cook"]`, pilleri `.sing[data-sing="<aineksen indeksi>"]` ↔ `li[data-ing]` (molempiin `.done`). Vaiheen rastia testatessa
   klikkaa vaiheen tekstiä (`click(position={"x": 90, "y": 16})`), ei keskeltä, koska keskellä voi olla pilleri. Automaattinen tunnistus
@@ -739,6 +747,15 @@ Jokaisella näkymällä on oma `#/`-osoite, joten iPhonen pyyhkäisy taaksepäin
     tähteen omaa siirtoa ei rajoiteta),
     annokset (vain alkuperäinen reseptirivi), vapaan tekstin nimi, 📖 Avaa resepti, Poista. Poisto kysyy erikseen, poistetaanko
     myös tähteet; jos ei, tähteet jäävät (FK `leftover_of` → null).
+    **Tähteiden määrä** (1.12.2026, vain alkuperäinen reseptirivi: `piState.lo` = ei tähde ja `recipe_id`): `piState.slots` = [{ id | null, day,
+    meal }] (`bySlot`-järjestys), `meals`, `touched`; `#piLo` = `renderPiLo()` → `piLoHtml(it)` (chipit `data-pimeals`, valmistusrivi + `.slot`-rivit,
+    valinta `data-pislot` = `slotOptions(sel, päivä, ateria, ignore)`, uusi = "· uusi", poistuvat `piLefts` tekstinä). Lisäys `piPlace(it, n, keep)` =
+    `leftoverSlots(…, ignore = piIgnore(it))` (ruoka itse ja sen nykyiset tähteet eivät ole varauksia; sama `slotTaken` merkitsee "(varattu)").
+    Päivän/aterian vaihto `piSyncSlots`: koskematta `piFollowSlots` (followLeftovers kuten ennen, `#piFollow`-viesti), muutettuna valmistusta
+    myöhemmät säilyvät ja muut sijoitetaan uudelleen (`#piFollow` piilossa). Tallennus: ero nykyisiin tähteisiin → `saveMoves` (siirrot; poistuvan
+    rivin id käytetään uuden paikan riviksi), insert (`leftover: true, leftover_of`), `delete().in`; muutettuna validointi (tähde ei ennen
+    valmistusta) ja ilmoitus "Tähteet: …" / "Tähteet poistettu", koskematta `followMsg`. Tähteen sivun `data-act="orig"` →
+    `go(#/viikko/ruoka/<alkuperäinen>, { replace: true })`.
   - Näytettävä nimi on reseptin nykyinen nimi (`titleOf`), `meal_plan.title` on varalla (vapaa teksti, poistettu tai piilotettu resepti).
   - **Ehdotukset** (vain muistissa, ei tietokannassa ennen hyväksyntää; nollautuvat viikkoa vaihdettaessa `resetSuggestions()`).
     Tila: `suggOn` (koko viikko), `suggAsked` (yksittäin pyydetyt / hylätyt paikat), `suggPick` (paikka → valittu resepti,

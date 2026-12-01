@@ -5004,7 +5004,8 @@
   // seuraavaksi päivälliseksi (myös perjantain päivälliseksi); viikonloppuna myös lounaaksi. La ja su päivällinen ovat omia
   // ruokiaan (lauantain pääherkku ja työläs illallinen, sunnuntaina iso satsi seuraavalle viikolle), joten tähteitä ei laiteta
   // niille automaattisesti.
-  // keep = jo valitut paikat säilyvät, busy(paikka) = lisäksi varattu, maxDay = viimeinen sallittu päivä (ehdotuksilla 2 pv).
+  // keep = jo valitut paikat säilyvät, busy(paikka) = lisäksi varattu, maxDay = viimeinen sallittu päivä (ehdotuksilla 2 pv),
+  // ignore = rivit (id:t), joita ei lasketa varaukseksi (muokkaussivulla ruoka itse ja sen nykyiset tähteet).
   const isWeekendDay = (day) => [6, 0].includes(dateOf(day).getDay());
   const isHomeMeal = (day, meal) => meal === "paivallinen" || isWeekendDay(day);
   const isOwnDinner = (day, meal) => meal === "paivallinen" && [6, 0].includes(dateOf(day).getDay()); // la, su
@@ -5013,13 +5014,14 @@
     let d = day, m = meal;
     for (let i = 0; i < 70; i++) { if (m === "lounas") m = "paivallinen"; else { d = addDays(d, 1); m = "lounas"; } yield [d, m]; }
   }
-  function leftoverSlots(day, meal, n, keep, busy, maxDay) {
+  const slotTaken = (d, m, ignore) => slotItems(d, m).some((x) => !(ignore && ignore.has(x.id)));
+  function leftoverSlots(day, meal, n, keep, busy, maxDay, ignore) {
     const res = (keep || []).slice(0, n), used = new Set(res.map((s) => s.day + "|" + s.meal));
     for (const [d, m] of slotsAfter(day, meal)) {
       if (res.length >= n || (maxDay && d > maxDay)) break;
       const k = d + "|" + m;
       if (d === day) continue; // ei samalle päivälle (lounaan tähteet aikaisintaan seuraavana päivänä)
-      if (leftoverOk(d, m) && !used.has(k) && !slotItems(d, m).length && !(busy && busy(k))) { res.push({ day: d, meal: m }); used.add(k); }
+      if (leftoverOk(d, m) && !used.has(k) && !slotTaken(d, m, ignore) && !(busy && busy(k))) { res.push({ day: d, meal: m }); used.add(k); }
     }
     if (!maxDay) for (const [d, m] of slotsAfter(day, meal)) { // varalla: seuraavat päivälliset
       if (res.length >= n) break;
@@ -5037,13 +5039,13 @@
     renderPick();
     show("planPickView");
   }
-  function slotOptions(sel) {
+  function slotOptions(sel, day = pick.day, meal = pick.meal, ignore = null) {
     let html = "", found = false;
     for (let i = 0; i <= 35; i++) {
-      const d = addDays(pick.day, i);
+      const d = addDays(day, i);
       for (const m of Object.keys(MEALS)) {
-        if (i === 0 && (m === "lounas" || pick.meal === "paivallinen")) continue; // ei samaan tai aiempaan ateriaan
-        const v = d + "|" + m, taken = slotItems(d, m).length > 0;
+        if (i === 0 && (m === "lounas" || meal === "paivallinen")) continue; // ei samaan tai aiempaan ateriaan
+        const v = d + "|" + m, taken = slotTaken(d, m, ignore);
         if (v === sel) found = true;
         html += `<option value="${v}" ${v === sel ? "selected" : ""}>${esc(dayLabel(d))} ${MEAL_LC[m]}${taken ? " (varattu)" : ""}</option>`;
       }
@@ -6192,11 +6194,52 @@
   document.addEventListener("click", (e) => { if (dragJustEnded) { e.stopPropagation(); e.preventDefault(); dragJustEnded = false; } }, true);
 
   // ----- Suunnitellun ruoan muokkaus: siirto, annokset, poisto -----
-  let piState = null; // { id, day, meal, servings, title }
+  // Tähteiden määrä (käyttäjän toive 1.12.2026): alkuperäisen reseptirivin kohdalla "Riittää 1 / 2 / 3 ateriaan" kuten lisätessä.
+  // slots = tähteiden ateriat [{ id (olemassa oleva tähde) | null (uusi), day, meal }] aikajärjestyksessä; touched = käyttäjä muutti
+  // määrää tai aterioita. Koskematta päivän/aterian siirto käyttää followLeftovers-sääntöä (18.11.2026) kuten ennen.
+  let piState = null; // { id, day, meal, servings, title, lo, slots, meals, touched }
+  const bySlot = (a, b) => slotRank(a.day, a.meal).localeCompare(slotRank(b.day, b.meal));
+  const piLefts = (it) => planItems.filter((x) => x.leftover_of === it.id);
+  const piIgnore = (it) => new Set([it.id, ...piLefts(it).map((x) => x.id)]);
   function openPlanItem(it) {
-    piState = { id: it.id, day: it.day, meal: it.meal, servings: it.servings || recipeOf(it)?.servings || null, title: it.title };
+    const lo = !it.leftover && !!it.recipe_id;
+    const slots = lo ? piLefts(it).map((x) => ({ id: x.id, day: x.day, meal: x.meal })).sort(bySlot) : [];
+    piState = { id: it.id, day: it.day, meal: it.meal, servings: it.servings || recipeOf(it)?.servings || null, title: it.title,
+      lo, slots, meals: 1 + slots.length, touched: false };
     renderPlanItem();
     show("planItemView");
+  }
+  function piFollowSlots(it) { // nykyiset tähteet siirron jälkeisillä paikoilla (followLeftovers)
+    const { moves } = piFollow(it);
+    return piLefts(it).map((x) => { const p = moves.get(x.id) || x; return { id: x.id, day: p.day, meal: p.meal }; }).sort(bySlot);
+  }
+  function piPlace(it, n, keep) {
+    return leftoverSlots(piState.day, piState.meal, n, keep, null, null, piIgnore(it)).sort(bySlot);
+  }
+  function piSyncSlots(it) { // päivä tai ateria vaihtui
+    if (!piState.lo) return;
+    if (!piState.touched) { piState.slots = piFollowSlots(it); return; }
+    const cr = slotRank(piState.day, piState.meal);
+    piState.slots = piPlace(it, piState.meals - 1, piState.slots.filter((s) => slotRank(s.day, s.meal) > cr));
+  }
+  function piLoHtml(it) {
+    const ign = piIgnore(it), counts = [...new Set([1, 2, 3, piState.meals])].sort((a, b) => a - b);
+    const rows = [`<div class="slot"><span class="n">1</span><span class="sb"><span class="st">${esc(dayLabel(piState.day))} ${MEAL_LC[piState.meal]}</span><span class="ss">Valmistetaan</span></span></div>`,
+      ...piState.slots.map((s, i) => `<div class="slot"><span class="n">${i + 2}</span><span class="sb">
+        <select data-pislot="${i}" aria-label="Tähteiden ateria ${i + 1}">${slotOptions(s.day + "|" + s.meal, piState.day, piState.meal, ign)}</select>
+        <span class="ss"><span class="left">${ico("tahteet")} tähteet</span>${s.id ? "" : " · uusi"}</span></span></div>`)].join("");
+    const now = new Set(piState.slots.map((s) => s.day + "|" + s.meal));
+    const gone = piState.touched ? piLefts(it).filter((x) => !now.has(x.day + "|" + x.meal)).sort(bySlot) : [];
+    return `<div class="lbl" style="margin-top:18px">Riittää</div>
+      <div class="chips seg">${counts.map((n) => `<button type="button" class="chip ${n === piState.meals ? "on" : ""}" data-pimeals="${n}" aria-pressed="${n === piState.meals}">${n} ateriaan</button>`).join("")}</div>
+      <div class="lbl" style="margin-top:14px">Ateriat</div>
+      ${rows}
+      ${gone.length ? `<p class="hint">Tallennettaessa tähteet poistuvat: ${esc(gone.map(slotLabel).join(", "))}.</p>` : ""}`;
+  }
+  function renderPiLo() {
+    const it = piState && planItems.find((x) => x.id === piState.id), el = $("piLo"); if (!it || !el) return;
+    el.innerHTML = piState.lo ? piLoHtml(it) : "";
+    showPiFollow();
   }
   function renderPlanItem() {
     const it = planItems.find((x) => x.id === piState.id); if (!it) return;
@@ -6209,23 +6252,27 @@
     $("pi").innerHTML = `
       ${it.recipe_id ? `<h2 style="margin:0">${esc(titleOf(it))}</h2>`
         : `<label for="piTitle" style="margin-top:0">Merkintä</label><input id="piTitle" maxlength="200" value="${esc(piState.title)}">`}
-      ${it.leftover ? `<p class="hint"><span class="left">${ico("tahteet")} tähteet</span>${o ? " " + esc(`${dayShort(o.day)} ${MEAL_FROM[o.meal]}`) : ""}</p>` : ""}
-      ${lefts.length ? `<p class="hint">${ico("tahteet")} Tähteet: ${esc(lefts.map(slotLabel).join(", "))}</p>` : ""}
+      ${it.leftover ? `<p class="hint"><span class="left">${ico("tahteet")} tähteet</span>${o ? " " + esc(`${dayShort(o.day)} ${MEAL_FROM[o.meal]}`) : ""}</p>
+        ${o && canEdit ? `<p class="hint">Tähteiden määrää muutetaan alkuperäisen ruoan kohdalta.
+          <button type="button" class="link" data-act="orig">Muokkaa: ${esc(slotLabel(o))} ›</button></p>` : ""}` : ""}
+      ${lefts.length && !piState.lo ? `<p class="hint">${ico("tahteet")} Tähteet: ${esc(lefts.map(slotLabel).join(", "))}</p>` : ""}
       ${r ? `<div class="actions" style="margin-top:12px"><button type="button" data-act="open">${ico("kirja")} Avaa resepti</button></div>` : ""}
       <div class="row">
         <div><label for="piDay">Päivä</label><select id="piDay">${days}</select></div>
         <div><label for="piMeal">Ateria</label><select id="piMeal">${Object.keys(MEALS).map((m) => `<option value="${m}" ${m === piState.meal ? "selected" : ""}>${MEALS[m]}</option>`).join("")}</select></div>
       </div>
+      <div id="piLo"></div>
+      <p class="hint hidden" id="piFollow"></p>
       ${!it.leftover && r && r.servings ? `<label>Annoksia</label>
         <div class="stepper" role="group" aria-label="Annosmäärä">
           <button type="button" data-act="less" aria-label="Vähemmän annoksia">−</button>
           <span class="val" id="piServ" aria-live="polite">${servingsTxt(piState.servings)}</span>
           <button type="button" data-act="more" aria-label="Enemmän annoksia">+</button>
         </div>` : ""}
-      <p class="hint hidden" id="piFollow"></p>
       <div class="actions"><button type="button" class="primary" data-act="save">Tallenna</button><button type="button" data-act="cancel">Peruuta</button></div>
       <div id="piMsg" class="msg err hidden"></div>
       <div class="danger-zone"><button type="button" class="danger" data-act="del">Poista suunnitelmasta</button></div>`;
+    renderPiLo();
   }
   // Muokkaussivun siirto: alkuperäisen ruoan tähteet seuraavat samoin kuin raahatessa (tähteen omaa siirtoa ei rajoiteta).
   function piFollow(it) {
@@ -6235,20 +6282,40 @@
   }
   function showPiFollow() {
     const it = piState && planItems.find((x) => x.id === piState.id), el = $("piFollow"); if (!it || !el) return;
-    const f = piFollow(it).follow;
+    const f = piState.touched ? [] : piFollow(it).follow; // itse valitut tähteet näkyvät Ateriat-listassa
     el.textContent = f.length ? followMsg(f) : ""; el.classList.toggle("hidden", !f.length);
   }
   $("pi").onchange = (e) => {
+    const it = piState && planItems.find((x) => x.id === piState.id); if (!it) return;
+    const s = e.target.closest("[data-pislot]");
+    if (s) {
+      const [day, meal] = s.value.split("|");
+      piState.slots[+s.dataset.pislot] = { ...piState.slots[+s.dataset.pislot], day, meal };
+      piState.slots.sort(bySlot); piState.touched = true;
+      return renderPiLo();
+    }
     if (e.target.id === "piDay") piState.day = e.target.value;
     if (e.target.id === "piMeal") piState.meal = e.target.value;
-    showPiFollow();
+    if (e.target.id === "piDay" || e.target.id === "piMeal") { piSyncSlots(it); renderPiLo(); }
   };
   $("pi").oninput = (e) => { if (e.target.id === "piTitle") piState.title = e.target.value; };
   $("pi").onclick = async (e) => {
-    const b = e.target.closest("[data-act]"); if (!b) return;
     const it = piState && planItems.find((x) => x.id === piState.id); if (!it) return;
+    const mc = e.target.closest("[data-pimeals]");
+    if (mc) { // riittää n ateriaan: vähennys poistaa myöhäisimmät tähteet, lisäys seuraaviin vapaisiin kotiaterioihin
+      const n = +mc.dataset.pimeals, r = recipeOf(it); if (n === piState.meals) return;
+      piState.slots = n - 1 < piState.slots.length ? piState.slots.slice(0, n - 1) : piPlace(it, n - 1, piState.slots);
+      if (n > piState.meals && r && r.servings && piState.servings) { // annoksia vähintään sen verran kuin lisätessä ehdotettaisiin
+        piState.servings = Math.max(piState.servings, servingsFor(r, n));
+        if ($("piServ")) $("piServ").textContent = servingsTxt(piState.servings);
+      }
+      piState.meals = n; piState.touched = true;
+      return renderPiLo();
+    }
+    const b = e.target.closest("[data-act]"); if (!b) return;
     const fallback = weekHash(mondayOf(it.day));
     switch (b.dataset.act) {
+      case "orig": { const o = origOf(it); if (o) go(`#/viikko/ruoka/${o.id}`, { replace: true }); return; }
       case "less": case "more":
         piState.servings = Math.min(99, Math.max(1, (piState.servings || 1) + (b.dataset.act === "more" ? 1 : -1)));
         $("piServ").textContent = servingsTxt(piState.servings);
@@ -6260,12 +6327,40 @@
         if (!it.recipe_id) { const t = piState.title.trim(); if (!t) return msg($("piMsg"), "Kirjoita merkintä.", true); upd.title = t; }
         if (!it.leftover && recipeOf(it)?.servings) upd.servings = piState.servings;
         const { moves, follow } = piFollow(it);
+        if (piState.lo && !piState.touched) piState.slots = piFollowSlots(it);
+        const cr = slotRank(upd.day, upd.meal);
+        if (piState.lo && piState.touched && piState.slots.some((s) => slotRank(s.day, s.meal) <= cr))
+          return msg($("piMsg"), "Tähteet eivät voi olla ennen ruoan valmistusta. Valitse niille myöhempi ateria.", true);
         if (upd.day !== it.day || upd.meal !== it.meal) upd.sort = moves.get(it.id)?.sort ?? nextSort(upd.day, upd.meal);
         b.disabled = true;
         const { data, error } = await sb.from("meal_plan").update(upd).eq("id", it.id).select().single();
         if (error) { b.disabled = false; return msg($("piMsg"), "Tallennus epäonnistui: " + error.message, true); }
         planItems[planItems.findIndex((x) => x.id === it.id)] = data;
-        if (follow.length) {
+        if (piState.lo) { // tähteet: siirrot, lisäykset ja poistot (poistuvan rivin voi käyttää uuden paikan riviksi)
+          const lefts = piLefts(it), keepIds = new Set(piState.slots.filter((s) => s.id).map((s) => s.id));
+          const spare = lefts.filter((l) => !keepIds.has(l.id)).map((l) => l.id), sorts = {}, ups = [], ins = [];
+          const sortAt = (d, m) => { const k = d + "|" + m; sorts[k] = sorts[k] ?? nextSort(d, m); return sorts[k]++; };
+          for (const s of piState.slots) {
+            const id = s.id || spare.shift() || null, cur = id && lefts.find((l) => l.id === id);
+            if (cur && cur.day === s.day && cur.meal === s.meal) continue;
+            if (id) ups.push({ id, day: s.day, meal: s.meal, sort: sortAt(s.day, s.meal) });
+            else ins.push({ day: s.day, meal: s.meal, title: recipeOf(it)?.title || it.title, recipe_id: it.recipe_id, leftover: true,
+              leftover_of: it.id, sort: sortAt(s.day, s.meal) });
+          }
+          let err = ups.length ? await saveMoves(ups) : null;
+          if (!err && ins.length) {
+            const { data: rows, error: e2 } = await sb.from("meal_plan").insert(ins).select();
+            if (e2) err = e2; else planItems.push(...rows);
+          }
+          if (!err && spare.length) {
+            const { error: e3 } = await sb.from("meal_plan").delete().in("id", spare);
+            if (e3) err = e3; else planItems = planItems.filter((x) => !spare.includes(x.id));
+          }
+          if (err) { b.disabled = false; await loadPlan(); return msg($("piMsg"), "Ruoka tallennettiin, mutta tähteiden tallennus epäonnistui: " + err.message, true); }
+          if (piState.touched && (ups.length || ins.length || spare.length))
+            toast(piState.slots.length ? `Tähteet: ${piState.slots.map(slotLabel).join(", ")}` : "Tähteet poistettu", false, 5000);
+          else if (follow.length) toast(followMsg(follow, true), false, 6000);
+        } else if (follow.length) {
           const err = await saveMoves(follow.map((x) => ({ id: x.id, ...moves.get(x.id) })));
           if (err) { b.disabled = false; await loadPlan(); return msg($("piMsg"), "Ruoka siirrettiin, mutta tähteiden siirto epäonnistui: " + err.message, true); }
           toast(followMsg(follow, true), false, 6000);
