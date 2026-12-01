@@ -337,6 +337,17 @@
   .stlist .stbar { height: 10px; border-radius: 0 4px 4px 0; background: color-mix(in srgb, var(--accent) 75%, transparent); min-width: 3px; }
   .stlist .sn2 { color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
   .stnote { font-size: .82rem; color: var(--muted); margin: 8px 0 0; }
+  /* Syöntitilastot (1.12.2026) */
+  .plstats { margin: 22px 0 4px; }
+  #stRange { margin-bottom: 14px; }
+  .stlist .stlink { background: none; border: 0; box-shadow: none; padding: 0; min-height: 0; font: inherit; color: inherit; text-align: left;
+    text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
+  .stlist.sttimes { grid-template-columns: minmax(0, auto) 1fr auto; }
+  .sttabw { overflow-x: auto; }
+  .sttab { border-collapse: collapse; font-size: .9rem; font-variant-numeric: tabular-nums; }
+  .sttab th, .sttab td { padding: 6px 10px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  .sttab th { font-weight: 600; color: var(--muted); font-size: .8rem; }
+  .sttab th:first-child, .sttab td:first-child { text-align: left; padding-left: 0; }
   .lbl { color: var(--muted); font-size: .75rem; text-transform: uppercase; letter-spacing: .08em; }
   .urow { padding: 14px 16px; }
   .urow .em { font-weight: 600; word-break: break-all; }
@@ -387,6 +398,14 @@
   .sortsel select { width: auto; min-height: 40px; padding: 6px 10px; font-size: .92rem; }
   #orderBtn { padding: 8px 14px; font-size: .92rem; white-space: nowrap; }
   .orderhint { font-size: .88rem; color: var(--muted); margin: 0 0 10px; }
+  /* Top-listaehdokkaat (1.12.2026) */
+  .topcand { margin-top: 8px; }
+  .topcand h3 .ic { vertical-align: -3px; }
+  .topcand p { font-size: .9rem; margin: 0 2px; }
+  .item.tcrow { padding: 4px 10px 4px 0; gap: 8px; }
+  .tcrow .tcopen { flex: 1; min-width: 0; display: block; text-align: left; background: none; border: 0; box-shadow: none; padding: 10px 6px 10px 16px; color: inherit; font: inherit; min-height: 44px; }
+  .tcrow .tcopen .t, .tcrow .tcopen .m { display: block; }
+  .tcrow .tcadd { flex: none; white-space: nowrap; }
   .item.sorting { cursor: default; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
   .item .grip { flex: none; display: flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px;
     margin: -6px -8px -6px 0; font-size: 1.5rem; color: var(--muted); touch-action: none; cursor: grab; }
@@ -896,6 +915,7 @@
           <option value="az">Aakkosjärjestys</option>
           <option value="vanhin">Vanhimmat ensin</option>
           <option value="nopein">Nopeimmat ensin</option>
+          <option value="usein" data-needplan>Useimmin tehdyt ensin</option>
         </select>
       </label>
       <button type="button" class="edit-only" id="orderBtn">↕ Järjestä</button>
@@ -903,6 +923,7 @@
     <p class="orderhint hidden" id="orderHint">Raahaa reseptiä oikean reunan ≡-kahvasta uuteen kohtaan. Järjestys tallentuu heti ja näkyy kaikille.</p>
     <div id="listMsg" class="msg hidden"></div>
     <div class="list" id="list"></div>
+    <div id="topCand" class="topcand hidden"></div>
   </section>
 
   <!-- Resepti -->
@@ -1251,6 +1272,19 @@
     <p class="hint center edit-only" id="dragHint" data-hint="viikko-raahaus" style="margin:-6px 0 10px">Siirrä ruokaa tai ehdotusta: pidä sormea sen päällä hetki ja raahaa toiselle aterialle.</p>
     <div id="planMsg" class="msg hidden"></div>
     <div class="days" id="days"></div>
+    <div class="center plstats"><button type="button" id="statsBtn"><span class="ici" data-ic="tilasto"></span> Syöntitilastot</button></div>
+  </section>
+
+  <!-- Viikkosuunnitelma: syöntitilastot (koko historia) -->
+  <section id="statsView" class="hidden">
+    <button class="link" id="stBack">← Viikkosuunnitelma</button>
+    <h2 style="margin:6px 0 10px"><span class="ici" data-ic="tilasto"></span> Syöntitilastot</h2>
+    <div class="chips seg" id="stRange" role="group" aria-label="Tilastojen aikaväli">
+      <button type="button" class="chip" data-strange="12">12 kk</button>
+      <button type="button" class="chip" data-strange="all">Koko historia</button>
+    </div>
+    <div id="stMsg" class="msg hidden"></div>
+    <div id="stBody" class="wstats"></div>
   </section>
 
   <!-- Viikkosuunnitelma: ruoan lisäys (oma merkintä tai resepti) -->
@@ -1274,6 +1308,7 @@
           <option value="az">Aakkosjärjestys</option>
           <option value="vanhin">Vanhimmat ensin</option>
           <option value="nopein">Nopeimmat ensin</option>
+          <option value="usein" data-needplan>Useimmin tehdyt ensin</option>
         </select>
       </label>
     </div>
@@ -1540,6 +1575,9 @@
     uusin: (a, b) => !a.added_on - !b.added_on || (b.added_on || "").localeCompare(a.added_on || "") || (b.created_at || "").localeCompare(a.created_at || "") || byTitle(a, b),
     vanhin: (a, b) => !a.added_on - !b.added_on || (a.added_on || "").localeCompare(b.added_on || "") || (a.created_at || "").localeCompare(b.created_at || "") || byTitle(a, b),
     nopein: (a, b) => (a.prep_minutes ?? 1e9) - (b.prep_minutes ?? 1e9) || byTitle(a, b),
+    // Useimmin tehdyt (1.12.2026): valmistuskerrat koko syöntihistoriasta (mealStats), tasatilanteessa viimeksi syöty ensin
+    usein: (a, b) => (mealStats.get(b.id)?.times || 0) - (mealStats.get(a.id)?.times || 0) ||
+      (mealStats.get(b.id)?.last || "").localeCompare(mealStats.get(a.id)?.last || "") || byTitle(a, b),
   };
   let editingId = null;
   let signupMode = false;
@@ -1829,7 +1867,7 @@
   const VIEWS = ["loadView", "authView", "homeView", "listView", "detailView", "editView", "adminView",
                  "menusView", "menuView", "winesView", "wineView", "wineEditView",
                  "cellarView", "winePickView", "bottleView", "tastingView",
-                 "planView", "planAddView", "planPickView", "planItemView", "shopView"];
+                 "planView", "planAddView", "planPickView", "planItemView", "shopView", "statsView"];
   function show(view) {
     for (const v of VIEWS) $(v).classList.toggle("hidden", v !== view);
     currentView = view;
@@ -2016,10 +2054,11 @@
       case "uusi-viini": if (hidden.has("viinit")) return false; openWineEditor(null, true); return true;
       case "hallinta": if (!isAdmin) return false; msg($("adminMsg"), ""); loadUsers(); return true;
       // #/viikko, #/viikko/<maanantai>, #/viikko/lisaa/<päivä>/<ateria>[/<resepti>], #/viikko/ruoka/<id>,
-      // #/viikko/ostoslista[/<alkupäivä>]
+      // #/viikko/ostoslista[/<alkupäivä>], #/viikko/tilastot
       case "viikko": {
         if (hidden.has("viikko")) return false;
         if (!b) { openPlan(mondayOf(todayIso())); return true; }
+        if (b === "tilastot") { if (c) return false; openStats(); return true; }
         if (b === "ostoslista") {
           if (c && !isIsoDay(c)) return false;
           openShop(c && c > todayIso() ? c : todayIso()); return true;
@@ -2119,6 +2158,9 @@
     for (const el of [$("f_menu"), document.querySelector('label[for="f_menu"]')]) el.classList.toggle("hidden", hidden.has("menut"));
     // Ei yhtään reseptikategoriaa → "Kaikki reseptit" ja "+ Uusi resepti" piiloon
     $("newHomeBtn").parentElement.classList.toggle("hidden", Object.keys(CATS).every((c) => hidden.has(c)));
+    // "Useimmin tehdyt" tarvitsee syöntihistorian (viikkosuunnitelma)
+    for (const o of document.querySelectorAll("option[data-needplan]")) { o.hidden = hidden.has("viikko"); o.disabled = hidden.has("viikko"); }
+    if (hidden.has("viikko") && sortMode === "usein") sortMode = "uusin";
   }
   const allHidden = () => SECTIONS.every(([k]) => hidden.has(k));
   async function loadAll() {
@@ -2415,8 +2457,44 @@
     } else {
       $("list").innerHTML = shown.map((r) => recipeItem(r, false, ordering)).join("") || empty;
     }
+    renderTopCand(base, gk === "top" && !ordering);
     centerChip();
   }
+  // Top-listaehdokkaat (1.12.2026, käyttäjän valinta): Top-listan ryhmässä muokkaajalle kooste reseptejä, jotka on tehty usein
+  // (vähintään TOP_CAND_MIN kertaa, viimeksi vuoden sisällä) mutta jotka eivät ole Top-listalla. "Lisää Top-listalle" rivillä.
+  const TOP_CAND_MIN = 3;
+  function topCandidates(base) {
+    const yearAgo = addDays(todayIso(), -365);
+    return base.filter((r) => { const s = mealStats.get(r.id); return !(r.tags || []).includes("top") && s && s.times >= TOP_CAND_MIN && s.last >= yearAgo; })
+      .sort(SORTS.usein).slice(0, 10);
+  }
+  function renderTopCand(base, on) {
+    const box = $("topCand");
+    on = on && canEdit && !hidden.has("viikko");
+    box.classList.toggle("hidden", !on);
+    if (!on) return;
+    const c = topCandidates(base);
+    box.innerHTML = `<h3>${ico("top")} Usein tehdyt, ei Top-listalla</h3>` + (c.length
+      ? `<div class="list cols">${c.map((r) => { const s = mealStats.get(r.id);
+          return `<div class="item card tcrow"><button class="tcopen" data-id="${r.id}"><span class="t">${esc(r.title)}</span>
+            <span class="m">Tehty ${s.times} kertaa · viimeksi ${esc(shortDate(s.last))}</span></button>
+            <button class="tcadd" data-topadd="${r.id}" aria-label="Lisää ${esc(r.title)} Top-listalle">+ Top-listalle</button></div>`; }).join("")}</div>`
+      : `<p class="muted">Tänne tulevat reseptit, jotka on tehty viikkosuunnitelman mukaan vähintään ${TOP_CAND_MIN} kertaa mutta jotka eivät ole vielä Top-listalla.</p>`);
+  }
+  $("topCand").onclick = async (e) => {
+    const add = e.target.closest("[data-topadd]");
+    if (add) {
+      const r = recipes.find((x) => x.id === add.dataset.topadd); if (!r) return;
+      add.disabled = true;
+      const { data, error } = await sb.from("recipes").update({ tags: [...(r.tags || []), "top"] }).eq("id", r.id).select().single();
+      if (error) { add.disabled = false; return toast("Tallennus epäonnistui: " + error.message, true); }
+      recipes[recipes.findIndex((x) => x.id === r.id)] = data;
+      toast(`${r.title} lisätty Top-listalle.`);
+      return renderList();
+    }
+    const b = e.target.closest("[data-id]");
+    if (b) go(`#/resepti/${b.dataset.id}${currentCat === "vauvanruoat" ? "/vauva" : ""}`);
+  };
   // Pyyhkäistävällä rivillä valittu rajaus näkyviin (myös show():n jälkeen: piilossa olevaa riviä ei voi vierittää,
   // jolloin edellisen listan vierityskohta jäisi voimaan)
   function centerChip() {
@@ -5364,6 +5442,88 @@
   };
   $("shPantry").onsubmit = (e) => { e.preventDefault(); const inp = $("shPanIn"); if (inp) addPantry(inp.value); };
   $("shBack").onclick = () => back(weekHash(mondayOf(shop.start || todayIso())));
+
+  // ---------- Syöntitilastot (1.12.2026, käyttäjän valinta: avautuu viikkosuunnitelman alaosan napista) ----------
+  // Koko syöntihistoria (meal_plan, päivät ennen tätä päivää) haetaan sivuittain, koska PostgREST palauttaa enintään 1000 riviä
+  // kerralla; välimuisti histRows (näytetään heti, päivitetään taustalla). Aikaväli statsRange "12" (kk) / "all", muistetaan laitteella.
+  let histRows = null, statsRange = "12";
+  try { statsRange = localStorage.getItem("kk_tilastot") === "all" ? "all" : "12"; } catch {}
+  async function loadMealHistory() {
+    const out = [], step = 1000;
+    for (let i = 0; ; i += step) {
+      const { data, error } = await sb.from("meal_plan").select("id,day,meal,recipe_id,leftover,title")
+        .lt("day", todayIso()).order("day").order("id").range(i, i + step - 1);
+      if (error) throw error;
+      out.push(...(data || []));
+      if (!data || data.length < step) return out;
+    }
+  }
+  async function openStats() {
+    msg($("stMsg"), "");
+    renderStats();
+    show("statsView");
+    try { histRows = await loadMealHistory(); }
+    catch (err) { if (!histRows) msg($("stMsg"), "Tilastojen lataus epäonnistui: " + err.message, true); return; }
+    if (currentView === "statsView") renderStats();
+  }
+  const MONTHS_FI = ["tammi", "helmi", "maalis", "huhti", "touko", "kesä", "heinä", "elo", "syys", "loka", "marras", "joulu"];
+  const P_NAME = { kala: "Kala", kana: "Kana", liha: "Liha", poro: "Poro", kasvis: "Kasvis", muu: "Muu" };
+  const P_ICON = { kala: "kala", kana: "kana", liha: "nauta", poro: "poro", kasvis: "kasvis", muu: "illallinen" };
+  function renderStats() {
+    for (const b of document.querySelectorAll("[data-strange]")) b.classList.toggle("on", b.dataset.strange === statsRange);
+    if (!histRows) { $("stBody").innerHTML = `<p class="muted center">Ladataan…</p>`; return; }
+    const from = statsRange === "all" ? "" : addDays(todayIso(), -365);
+    const rows = histRows.filter((x) => x.day >= from);
+    if (!rows.length) { $("stBody").innerHTML = `<p class="muted center">Tällä aikavälillä ei ole vielä syötyjä aterioita.</p>`; return; }
+    const rOf = (x) => x.recipe_id && recipes.find((r) => r.id === x.recipe_id);
+    const cooked = rows.filter((x) => !x.leftover), withR = cooked.map((x) => [x, rOf(x)]).filter(([, r]) => r);
+    const slots = new Set(rows.map((x) => x.day + "|" + x.meal)).size;
+    const distinct = new Set(cooked.filter((x) => x.recipe_id).map((x) => x.recipe_id)).size;
+    const leftPct = Math.round(rows.filter((x) => x.leftover).length / rows.length * 100);
+    // Uudet = keittokirjaan historian aikana lisätyt reseptit, jotka on tehty lisäyspäivänä tai sen jälkeen
+    const newFrom = from > HISTORY_START ? from : HISTORY_START;
+    const tried = recipes.filter((r) => r.added_on && r.added_on >= newFrom && cooked.some((x) => x.recipe_id === r.id && x.day >= r.added_on)).length;
+    const tile = (v, k) => `<div class="card sttile"><div class="v">${v}</div><div class="k">${k}</div></div>`;
+    let h = `<div class="sttiles">
+      ${tile(slots, slots === 1 ? "ateria viikkosuunnitelmassa" : "ateriaa viikkosuunnitelmassa")}
+      ${tile(distinct, distinct === 1 ? "resepti" : "eri reseptiä")}
+      ${tile(tried, tried === 1 ? "uusi resepti kokeiltu" : "uutta reseptiä kokeiltu")}
+      ${tile(`${leftPct} %`, "aterioista tähteitä")}</div>`;
+    // Eniten tehdyt (valmistuskerrat; omat merkinnät nimen mukaan harmaina)
+    const most = countBy(cooked, (x) => x.recipe_id ? "r:" + x.recipe_id : "t:" + (x.title || "").trim().toLowerCase()).slice(0, 10).map(([k, n]) => {
+      const x = cooked.find((y) => (y.recipe_id ? "r:" + y.recipe_id : "t:" + (y.title || "").trim().toLowerCase()) === k), r = rOf(x);
+      return [r ? `<button type="button" class="stlink" data-gorecipe="${r.id}">${esc(r.title)}</button>` : `<span class="muted">${esc(x.title || "–")}</span>`, n];
+    });
+    h += `<h3>Eniten tehdyt</h3>${barList(most)}`;
+    // Pääraaka-aineet (reseptin tagien mukaan, kuten ruokaehdotuksissa)
+    const prot = countBy(withR, ([, r]) => proteinOf(r));
+    if (prot.length) h += `<h3>Pääraaka-aineet</h3>${barList(prot.map(([k, n]) => [`${ico(P_ICON[k])} ${P_NAME[k]}`, n]))}`;
+    // Kuukausittain: ateriat (valmistuskerrat) ja pääraaka-aineet
+    const months = [...new Set(cooked.map((x) => x.day.slice(0, 7)))].sort().reverse();
+    const cols = ["kala", "kana", "liha", "poro", "kasvis"].filter((k) => withR.some(([, r]) => proteinOf(r) === k));
+    h += `<h3>Kuukausittain</h3><div class="sttabw"><table class="sttab"><thead><tr><th>Kuukausi</th><th>Ateriat</th>${cols.map((k) =>
+      `<th><span class="nw">${ico(P_ICON[k])} ${P_NAME[k]}</span></th>`).join("")}</tr></thead><tbody>${months.map((m) => {
+        const inM = withR.filter(([x]) => x.day.startsWith(m));
+        return `<tr><td>${MONTHS_FI[+m.slice(5) - 1]} ${m.slice(0, 4)}</td><td>${cooked.filter((x) => x.day.startsWith(m)).length}</td>${cols.map((k) =>
+          `<td>${inM.filter(([, r]) => proteinOf(r) === k).length || "–"}</td>`).join("")}</tr>`; }).join("")}</tbody></table></div>`;
+    // Valmistusajat: päivällisten keskiarvo arkena ja viikonloppuna
+    const avg = (pred) => { const ms = withR.filter(([x, r]) => x.meal === "paivallinen" && r.prep_minutes && pred(dateOf(x.day).getDay())).map(([, r]) => r.prep_minutes);
+      return ms.length ? [fmtTime(Math.round(ms.reduce((a, b) => a + b, 0) / ms.length)), ms.length] : null; };
+    const wd = avg((d) => d >= 1 && d <= 5), we = avg((d) => d === 0 || d === 6);
+    if (wd || we) h += `<h3>Päivällisten valmistusaika</h3><div class="stlist sttimes">${[["Arkena (ma–pe)", wd], ["Viikonloppuna", we]].filter(([, v]) => v).map(([l, [t, n]]) =>
+      `<span class="sl2">${l}</span><span><b>${esc(t)}</b> keskimäärin</span><span class="sn2">${n} ${n === 1 ? "ateria" : "ateriaa"}</span>`).join("")}</div>`;
+    const first = histRows[0]?.day;
+    h += `<p class="stnote">Lasketaan viikkosuunnitelmasta ennen tätä päivää. Eniten tehdyissä ja kuukausittain valmistuskerrat (tähteet eivät),
+      tähteiden osuus kaikista aterioista. Pääraaka-aine reseptin tagien mukaan.${first ? ` Historia alkaa ${fiDate(first)}.` : ""}</p>`;
+    $("stBody").innerHTML = h;
+  }
+  $("statsBtn").onclick = () => go("#/viikko/tilastot");
+  $("stBack").onclick = () => back(planWeek ? weekHash(planWeek) : "#/viikko");
+  $("statsView").onclick = (e) => {
+    const r = e.target.closest("[data-strange]");
+    if (r) { statsRange = r.dataset.strange; try { localStorage.setItem("kk_tilastot", statsRange); } catch {} return renderStats(); }
+    const g = e.target.closest("[data-gorecipe]"); if (g) go(`#/resepti/${g.dataset.gorecipe}`);
+  };
   $("shopBtn").onclick = () => go(planWeek > mondayOf(todayIso()) ? `#/viikko/ostoslista/${planWeek}` : "#/viikko/ostoslista");
 
   // ----- Ruokaehdotukset -----
@@ -5492,7 +5652,18 @@
       if (n >= 2) w *= 0.4;
       if ((g === "kala" || g === "kasvis") && !n) w *= 1.8;           // viikkoon kalaa ja kasvisruokaa
     }
-    return w * seasonOf(r, day).w;                                    // kevyt sesonkipainotus
+    return w * seasonOf(r, day).w * (forgotten(r, day) ? 1.3 : 1);   // kevyt sesonkipainotus, unohtuneet suosikit
+  }
+  // Unohtuneet suosikit (1.12.2026, käyttäjän valinta): Top-listan reseptit ja usein tehdyt (≥ TOP_CAND_MIN kertaa), joita ei ole
+  // syöty FORGOT_DAYS päivään ennen ehdotettua päivää: ×1,3 ja kortissa "Unohtunut suosikki: viimeksi 7 viikkoa sitten".
+  // Top-resepti, jota ei ole syöty koko historian aikana, vasta kun historiaa on kertynyt yli FORGOT_DAYS päivää (HISTORY_START).
+  const FORGOT_DAYS = 42, HISTORY_START = "2026-11-11";
+  function forgotten(r, day) {
+    const s = mealStats.get(r.id), top = (r.tags || []).includes("top");
+    if (!top && !(s && s.times >= TOP_CAND_MIN)) return null;
+    const since = addDays(day, -FORGOT_DAYS);
+    if (s?.last) return s.last <= since ? { last: s.last } : null;
+    return top && HISTORY_START <= since ? { last: null } : null;
   }
   function chooseSuggestion(day, meal) {
     const exclude = new Set(suggRejected);
@@ -5567,9 +5738,10 @@
   function suggHtml(s) {
     const r = recipes.find((x) => x.id === s.rid); if (!r) return "";
     const thumb = emoPh(r, "pth");
-    const se = seasonOf(r, s.day).label;
+    const se = seasonOf(r, s.day).label, fg = forgotten(r, s.day);
     const meta = [r.prep_minutes ? esc(fmtTime(r.prep_minutes)) : "", tagIcons(r), s.meals > 1 ? `riittää ${s.meals} ateriaan` : ""].filter(Boolean).join(" · ");
     const left = (se ? `<span class="pm sseason">Sesongissa: ${esc(se)}</span>` : "") +
+      (fg ? `<span class="pm sforgot">${ico("top")} Unohtunut suosikki: ${fg.last ? "viimeksi " + esc(relDays(fg.last)) : "ei syöty yli 6 viikkoon"}</span>` : "") +
       (s.slots.length ? `<span class="pm">${ico("tahteet")} tähteet: ${esc(s.slots.map(slotLabel).join(", "))}</span>` : "");
     const star = (r.tags || []).includes("top") ? ` <span class="pstar" title="Top-listalla">${ico("top")}</span>` : "", dis = suggBusy ? "disabled" : "";
     return `<div class="sugg" data-drag="s:${s.key}"><div class="sgh"><span>${ico("ehdota")} Ehdotus</span><button type="button" class="sgskip" data-sskip="${s.key}" ${dis}>Jätä tyhjäksi ✕</button></div>
