@@ -273,9 +273,10 @@ sovellusta, tietokantaa tai sääntöjä.** Vastaa käyttäjälle suomeksi.
     1/3/5/10/15/20/30/45/60 min isoina ruutuina (käynnistyvät heti; puhelimessa 5 + 4, iPadilla yhdellä rivillä), **oma aika
     −5 / −1 / +1 / +5 -säätimellä** (1–240 min, muistetaan laitteella, oletus 10) ja "▶ Käynnistä 10 min". Aikaa voi myös kirjoittaa:
     kenttä avaa numeronäppäimistön (iPadilla aiemmin aukesi kirjainnäppäimistö; nyt vain kokonaiset minuutit). Useita ajastimia yhtä aikaa.
-    **Sijainti:** iPadilla (≥ 760 px) reseptisivulla **osa sivua reseptin yläosan oikeassa reunassa** (käyttäjän päätös 25.11.2026:
-    liikkuu sivun mukana vieritettäessä; ennen kiinteä yläkulma; otsikko ja tekstit väistävät), muilla sivuilla kiinteänä oikeassa
-    alakulmassa; puhelimessa alareunassa koko leveydeltä. Ajastimet näkyvät kaikilla sivuilla
+    **Sijainti:** iPadilla (≥ 760 px) reseptisivulla **kelluvana (kiinteänä) oikeassa yläkulmassa** yläpalkin alla, pysyy näkyvissä
+    vieritettäessä (käyttäjän päätös 2.12.2026, palautettu; 25.11.–2.12. se oli osa sivua ja liikkui sivun mukana); reseptin yläosa (otsikko,
+    kuvaus, napit) väistää, alempana kortti voi peittää tekstin oikean reunan; monta ajastinta vierii omassa laatikossaan. Muilla sivuilla
+    kiinteänä oikeassa alakulmassa; puhelimessa alareunassa koko leveydeltä. Ajastimet näkyvät kaikilla sivuilla
     ja säilyvät sivun päivityksessä (laitekohtaisia). Kortissa jäljellä oleva aika, nimi, ±, tauko/jatka ja ✕; nimen napautus avaa reseptin.
     **Tauko- ja jatka-merkit piirrettyinä** (käyttäjän toive 26.11.2026: samaa tyyliä kuin ± ja ✕; ⏸ ja ▶ näkyivät iOS:ssä emojeina),
     myös tauolla olevan ajan perässä ja Käynnistä-napissa.
@@ -330,6 +331,9 @@ sovellusta, tietokantaa tai sääntöjä.** Vastaa käyttäjälle suomeksi.
     avattuna pillerissä vauvamerkintä ("ei vauvalle" yliviivattuna / "vauvan annoksen jälkeen"). Vaiheet, joissa ei tarvita aineksia,
     ilman pillereitä. Claude merkitsi jaon kaikille 87 ohjeelliselle reseptille 1.12.2026; vaihe ilman merkintää (uusi resepti tai muutettu
     vaihe) käyttää automaattista tunnistusta vaiheen sanoista. Muokattavissa reseptilomakkeessa "Ainekset vaiheittain".
+    **Valmis vaihe merkitsee ainekset käytetyiksi myös aineslistassa** (käyttäjän toive 2.12.2026): kun vaiheen napauttaa tehdyksi, sen
+    ainekset yliviivataan aineslistassa ja pillereissä. Usean vaiheen aines (esim. voi "puolet" / "loput") merkitään vasta, kun kaikki sen
+    vaiheet on tehty. Vaiheen palautus tekemättömäksi poistaa sen merkitsemät; itse rastitetut ainekset säilyvät. Aineksen rasti ei merkitse vaihetta.
 - **Reseptilähteet:**
   - Apple Muistiinpanot: vienti Pikakomennoilla (Etsi muistiinpanot → Yhdistä teksti, erotin `=====` → Tallenna tiedosto)
     ja tiedosto chattiin. iCloud-jakolinkkejä ei voi lukea.
@@ -474,8 +478,11 @@ sovellusta, tietokantaa tai sääntöjä.** Vastaa käyttäjälle suomeksi.
   (`page.evaluate("window.__beeps = 0; window.beep = () => __beeps++")`). Tulkinnan voi testata suoraan `timeChips(esc(teksti), 0)`.
   Ajastimet säilyvät `localStorage`n `kk_ajastimet`-avaimessa (uudelleenlataus = sama tila). Kello kulkee napautusten välissä:
   salli sekunnin heitto ("06:19" tai "06:20"). Poisto: `click([data-tdel])` → `.tdelarm`, `page.clock.run_for(600)` ja toinen klikkaus. Oma aika: `page.fill("#tMin", …)` laukaisee input-tapahtuman; napin klikkaus
-  laukaisee ensin focusoutin (tyhjä kenttä palautuu `tsMin`:iin). iPadin "liikkuu sivun mukana" -testissä lyhyt resepti ei vieri: aseta
-  `document.body.style.minHeight` ennen `scrollTo`. Palkin paikka: `#tdock`:n vanhempi `.dinfo` (reseptisivu ≥ 760 px) tai body.
+  laukaisee ensin focusoutin (tyhjä kenttä palautuu `tsMin`:iin). iPadin "pysyy paikallaan vieritettäessä" -testissä lyhyt resepti ei vieri:
+  aseta `document.body.style.minHeight` ennen `scrollTo` ja vertaa `#tdock`:n `getBoundingClientRect().top` ennen ja jälkeen. Monta ajastinta:
+  `page.evaluate("startTimer({ sec, label, rid })")` silmukassa → `#tdock` `scrollHeight > clientHeight` ja alareuna näytöllä.
+- Valmis vaihe → ainekset: klikkaa vaiheen tekstiä (`position={"x": 90, "y": 16}`) ja lue `#detail li[data-ing].done` / `.sing.done`; tarkista
+  usean vaiheen aines (merkitään vasta viimeisestä), palautus ja käsin rastitetun säilyminen (`t11.py`).
 - Kuvakkeet: ne ovat `<svg class="ic">`-elementtejä, joten `textContent` ei sisällä kuvaketta (esim. ajastinnappi " 6–8 minuuttia" →
   `trim()`); tarkista kuvake `querySelector('… svg.ic')`. Emojien puuttumisen voi tarkistaa `/\p{Extended_Pictographic}/u`.
   Kuvakkeita piirtäessä kontaktiarkki: renderöi kaikki `ICONS` isona ja 17 px:n kokoisena vaalealla ja tummalla taustalla.
@@ -660,7 +667,10 @@ Jokaisella näkymällä on oma `#/`-osoite, joten iPhonen pyyhkäisy taaksepäin
     → `<div class="sings">` > `button.sing[data-sing=idx]` (läpinäkyvä 44 px nappi) > `.sx` (näkyvä pilleri) > `.sxt` (`scaleLine`) + `.sq`
     (osuus) + `.sbm` (`BM_PILL`, luokka `bm-pois`/`bm-jalkeen`). `renderDetail` rakentaa `siMap`/`siIdx` vain kokkaustilassa. `#detail`-klikkaus
     käsittelee `[data-sing]`:n ennen vaiheen rastia: vaihtaa `st.ing`-joukon ja päivittää `.done`-luokan kaikkiin saman indeksin pillereihin ja
-    `li[data-ing]`-riviin (ilman uudelleenpiirtoa); aineslistan rivin napautus päivittää pillerit samoin.
+    `li[data-ing]`-riviin (ilman uudelleenpiirtoa); aineslistan rivin napautus päivittää pillerit samoin. **Valmis vaihe** (2.12.2026):
+    vaiheen rastin jälkeen `syncStepUsed(r, st)` laskee jokaiselle ainekselle sen vaiheet (`stepIngsFor` kaikista vaiheista); kaikki tehty →
+    `st.ing` + `st.auto` (vaiheista merkityt), muuten `st.auto`-aines pois; päivittää `.done`-luokat. Käsin rastitettu (aineslista tai pilleri)
+    poistetaan `st.auto`sta, joten vaiheen palautus ei koske siihen. `cookState` = { servings, on, ing, st, auto, lockOk }; lopetus tyhjentää.
   - **Kokkausajastin** (25.11.2026, oma osio ennen "Resepti"-osiota): tila `timers` (localStorage `kk_ajastimet`, rivit
     { id, label, rid, ms, end (päättymishetki ms, null = tauolla), left (jäljellä tauolla), extra (väliajan loppu ms) }), `timerSheet`
     (paneeli auki; nollautuu kun resepti tai kokkaustila vaihtuu). Ohjeen ajat: `timeChips(esc-teksti, k)` korvaa `T_RE`-osumat
@@ -699,10 +709,11 @@ Jokaisella näkymällä on oma `#/`-osoite, joten iPhonen pyyhkäisy taaksepäin
     (iOS voi jättää taustalla käyneen kontekstin äänettömäksi, vaikka tila on "running"; WebKit-bugi 291892, erityisesti kotivalikon
     sovellus). Kun ajastimia on, jokainen `touchend`/`click` (capture) kutsuu sitä (EI `pointerdown`: kosketuksen pointerdown ei ole iOS:ssä
     käyttäjän aktivointi). Testi: `visibilityState` ylikirjoitetaan `Object.defineProperty`llä + `visibilitychange`, sitten klikkaus. **Sijainti:** oletus kiinteä alareuna; ≥ 760 px kiinteä oikea alakulma (300 px).
-    `placeDock()` (route, resize, `renderDock`, tilan muutos ja **`renderDetail`in lopussa**, koska `#detail`-innerHTML irrottaa palkin) siirtää
-    reseptisivulla ≥ 760 px palkin `#detail .dinfo`:n ensimmäiseksi lapseksi ja antaa luokan `.inpage` (`position: static; float: right`;
-    `.dinfo:has(> .tdock.inpage)` = `flow-root`, sen `.tsheet/.dplan/.babybox/.sugg` saavat `overflow: hidden`, jotta tausta ei jää palkin alle);
-    muualla palkki palautetaan alkuperäiseen paikkaansa (`dockHome`, ennen `#toast`). Kiinteänä se asettaa `body.dock-bottom`
+    Reseptisivulla ≥ 760 px (`body.v-detail`, 2.12.2026) kiinteä oikea yläkulma (`top` = turva-alue + 78 px, yläpalkin alla; oikea reuna
+    sivun reunan mukaan, vaakatasossa 1160 px), `max-height` + `overflow-y: auto` (monta ajastinta vierii, kortit `flex: none`), leveys 336 px
+    ja padding + negatiivinen marginaali varjoa varten (vierivä laatikko leikkaisi sen), `pointer-events: none` laatikolle ja `auto` korteille;
+    `body.timers-on .dtop` `padding-right: 312px` (yläosa väistää). `placeDock()` (route, resize, `renderDock`, tilan muutos) vain asettaa
+    alareunan tilan: `#tdock` pysyy aina samassa paikassa DOMissa (ennen `#toast`). Alareunassa se asettaa `body.dock-bottom`
     + `--dockh` (palkin korkeus) → sivun alalaitaan tilaa, `.toast` ja `.savebar` palkin yläpuolelle. **Näyttö:** `timersActive()` (jokin
     käynnissä tai soi) pitää Wake Lockin: `route()`, `openRecipe`, kokkaustilan lopetus ja `removeTimer` vapauttavat sen vain, jos
     ajastimia ei ole käynnissä eikä kokata; `visibilitychange` hakee sen uudelleen.

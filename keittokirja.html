@@ -779,18 +779,26 @@
   /* Ajastimet: puhelimessa alareunassa, iPadilla reseptisivulla kiinteänä oikeassa yläkulmassa, muilla sivuilla oikeassa alakulmassa */
   .tdock { position: fixed; z-index: 60; left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom));
     display: flex; flex-direction: column; gap: 8px; }
-  @media (min-width: 760px) { .tdock { left: auto; right: max(16px, calc((100vw - 760px) / 2 + 16px)); width: 300px; } }
-  /* iPadin reseptisivulla ajastimet ovat osa sivua: kelluvat reseptin yläosan oikeassa reunassa ja liikkuvat sivun mukana
-     (placeDock siirtää #tdockin .dinfo-elementin alkuun). Taustalliset laatikot väistävät kelluvaa palkkia (overflow: hidden). */
-  .tdock.inpage { position: static; float: right; width: 300px; margin: 0 0 12px 18px; }
-  .dinfo:has(> .tdock.inpage) { display: flow-root; }
-  .dinfo:has(> .tdock.inpage) > :is(.tsheet, .dplan, .babybox, .sugg) { overflow: hidden; }
+  /* iPadin reseptisivulla kiinteänä (kelluu) oikeassa yläkulmassa, pysyy näkyvissä vieritettäessä (käyttäjän toive 2.12.2026; 25.–2.12.
+     osa sivua). Reseptin yläosa väistää; monta ajastinta vierii omassa laatikossaan. */
+  @media (min-width: 760px) {
+    .tdock { left: auto; right: max(16px, calc((100vw - 760px) / 2 + 16px)); width: 300px; }
+    body.v-detail .tdock { top: calc(env(safe-area-inset-top) + 78px); bottom: auto; right: max(16px, calc((100vw - 760px) / 2 + 30px));
+      max-height: calc(100vh - env(safe-area-inset-top) - 96px); overflow-y: auto; overscroll-behavior: contain; }
+    body.v-detail.timers-on .dtop { padding-right: 312px; }
+    body.v-detail .tdock .tcard { flex: none; } /* ei litisty, vaan laatikko vierii */
+    /* tilaa varjolle (vierivä laatikko leikkaisi sen); tyhjä reunus ei estä napautuksia alla olevaan sivuun */
+    body.v-detail .tdock { width: 336px; padding: 4px 18px 26px; margin: -4px -18px 0 0; pointer-events: none; }
+    body.v-detail .tdock .tcard { pointer-events: auto; box-shadow: 0 4px 14px rgba(0,0,0,.18); }
+  }
+  @media (min-width: 960px) and (orientation: landscape) {
+    body.v-detail .tdock { right: max(16px, calc((100vw - 1160px) / 2 + 30px)); }
+  }
   body.dock-bottom { padding-bottom: calc(var(--dockh, 0px) + 16px); }
   body.dock-bottom .toast { bottom: calc(var(--dockh, 0px) + 18px + env(safe-area-inset-bottom)); }
   body.dock-bottom .savebar { bottom: var(--dockh, 0px); }
   .tcard { position: relative; overflow: hidden; padding: 8px 10px 10px 4px;
     background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 8px 28px rgba(0,0,0,.22); }
-  .tdock.inpage .tcard { box-shadow: 0 4px 14px rgba(0,0,0,.12); }
   .tcard .trow1 { display: flex; align-items: center; gap: 8px; }
   .tcard .tbtns button.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
   .tcard .tbtns .tdelarm { background: var(--danger); border-color: var(--danger); color: #fff; font-weight: 700; padding: 0 16px;
@@ -2712,7 +2720,7 @@
   // Näyttö pidetään päällä (Wake Lock) ja aineksen tai vaiheen voi napauttaa tehdyksi.
   const cook = new Map(); // reseptin id → { servings, on, ing: Set, st: Set, lockOk }
   function cookState(r) {
-    if (!cook.has(r.id)) cook.set(r.id, { servings: r.servings || null, on: false, ing: new Set(), st: new Set(), lockOk: true });
+    if (!cook.has(r.id)) cook.set(r.id, { servings: r.servings || null, on: false, ing: new Set(), st: new Set(), auto: new Set(), lockOk: true });
     return cook.get(r.id);
   }
   let wakeLock = null;
@@ -2889,14 +2897,10 @@
     snooze(t); saveTimers(); refreshCards();
   };
   // Ajastinpalkki: puhelimessa alareunassa; iPadilla (≥ 760 px) reseptisivulla kiinteänä oikeassa yläkulmassa, muualla alakulmassa.
-  // iPadin reseptisivulla palkki siirretään sivun sisään (.dinfo:n alkuun, kelluu oikealle ja liikkuu sivun mukana); muualla bodyn lapsena.
-  const dockEl = $("tdock"), dockHome = dockEl.parentNode; // alkuperäinen paikka (#toastin vieressä)
+  const dockEl = $("tdock");
   function placeDock() {
-    const wide = matchMedia("(min-width: 760px)").matches, info = currentView === "detailView" && wide && $("detail").querySelector(".dinfo");
-    if (info) { if (dockEl.parentNode !== info || info.firstElementChild !== dockEl) info.prepend(dockEl); }
-    else if (dockEl.parentNode !== dockHome) dockHome.insertBefore(dockEl, $("toast"));
-    dockEl.classList.toggle("inpage", !!info);
-    const bottom = timers.length > 0 && !info;
+    const top = currentView === "detailView" && matchMedia("(min-width: 760px)").matches;
+    const bottom = timers.length > 0 && !top;
     document.body.classList.toggle("dock-bottom", bottom);
     document.body.style.setProperty("--dockh", bottom ? dockEl.offsetHeight + "px" : "0px");
   }
@@ -3134,6 +3138,21 @@
     for (const x of e) { const ks = idx.get(x.l); if (ks) list.push({ idx: ks[0], q: x.q }); }
     return { list, auto: false };
   }
+  // Valmis vaihe merkitsee ainekset käytetyiksi myös aineslistassa (käyttäjän toive 2.12.2026). Usean vaiheen aines (esim. "puolet" /
+  // "loput") merkitään vasta, kun kaikki sen vaiheet on tehty. st.auto = vaiheista merkityt; ne poistuvat, kun vaihe palautetaan
+  // tekemättömäksi. Itse rastitettuja ei poisteta.
+  function syncStepUsed(r, st) {
+    const map = stepIngMap(r), idx = ingIndex(r), steps = new Map(); // aines → vaiheet, joissa sitä käytetään
+    (r.instructions || []).forEach((s, k) => { for (const { idx: i } of stepIngsFor(r, asText(s), map, idx).list) steps.set(i, [...(steps.get(i) || []), k]); });
+    const changed = [];
+    for (const [i, ks] of steps) {
+      const all = ks.every((k) => st.st.has(k));
+      if (all && !st.ing.has(i)) { st.ing.add(i); st.auto.add(i); changed.push(i); }
+      else if (!all && st.auto.has(i)) { st.ing.delete(i); st.auto.delete(i); changed.push(i); }
+    }
+    for (const i of changed)
+      for (const el of $("detail").querySelectorAll(`[data-sing="${i}"], li[data-ing="${i}"]`)) el.classList.toggle("done", st.ing.has(i));
+  }
   const BM_PILL = { pois: "ei vauvalle", jalkeen: "vauvan annoksen jälkeen" };
   function stepIngsHtml(r, stepText, st, f, bmk, map, idx) {
     const { list } = stepIngsFor(r, stepText, map, idx);
@@ -3246,7 +3265,6 @@
         ${canEdit ? `<button type="button" data-act="edit">Muokkaa</button>` : ""}
       </div>`;
     markCurrentStep(st);
-    placeDock(); // iPadilla ajastimet takaisin reseptin yläosaan (innerHTML korvasi sen)
   }
   // Kokkaustilassa ensimmäinen tekemätön vaihe korostetaan.
   function markCurrentStep(st) {
@@ -3292,6 +3310,7 @@
     if (sg && st.on) {
       const k = +sg.dataset.sing;
       st.ing.has(k) ? st.ing.delete(k) : st.ing.add(k);
+      st.auto.delete(k); // itse merkitty: vaiheen palautus ei poista
       for (const el of $("detail").querySelectorAll(`[data-sing="${k}"], li[data-ing="${k}"]`)) el.classList.toggle("done", st.ing.has(k));
       if (!wakeLock) lockScreen();
       return;
@@ -3303,7 +3322,10 @@
       const k = +(li.dataset.ing ?? li.dataset.step);
       set.has(k) ? set.delete(k) : set.add(k);
       li.classList.toggle("done", set.has(k));
-      if (li.dataset.ing != null) for (const el of $("detail").querySelectorAll(`[data-sing="${k}"]`)) el.classList.toggle("done", set.has(k));
+      if (li.dataset.ing != null) {
+        st.auto.delete(k);
+        for (const el of $("detail").querySelectorAll(`[data-sing="${k}"]`)) el.classList.toggle("done", set.has(k));
+      } else syncStepUsed(r, st);
       markCurrentStep(st);
       if (!wakeLock) lockScreen(); // esim. jos lukitus vapautui sovellusta vaihdettaessa
       return;
@@ -3338,7 +3360,7 @@
       case "cook":
         st.on = !st.on; timerSheet = false;
         if (st.on) { detailPlan = null; st.lockOk = await lockScreen(); }
-        else { st.ing.clear(); st.st.clear(); if (!timersActive()) unlockScreen(); if (isNew(r) && canEdit) triedAsk = r.id; }
+        else { st.ing.clear(); st.st.clear(); st.auto.clear(); if (!timersActive()) unlockScreen(); if (isNew(r) && canEdit) triedAsk = r.id; }
         renderDetail(r);
         break;
       case "tsheet": timerSheet = !timerSheet; renderDetail(r); if (timerSheet) document.querySelector(".tsheet")?.scrollIntoView({ block: "nearest" }); break;
