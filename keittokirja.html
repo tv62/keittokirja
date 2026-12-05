@@ -711,6 +711,8 @@
   @media (min-width: 760px) {
     .v-wide .list.cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .v-plan .days { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+    /* Tänään aloittaa uuden rivin (5.12.2026): menneet tiivistetyt päivät omana lohkonaan, täydet päiväkortit vierekkäin ilman aukkoja */
+    .v-plan .days .day.now { grid-column-start: 1; }
   }
   @media (min-width: 960px) and (orientation: landscape) { .v-wide .wrap, .v-plan .wrap { max-width: 1160px; } }
   @media (min-width: 1100px) and (orientation: landscape) {
