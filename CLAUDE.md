@@ -77,7 +77,9 @@ sovellusta, tietokantaa tai sääntöjä.** Vastaa käyttäjälle suomeksi.
     muuta annoksia. Tähteen omalla muokkaussivulla linkki "Muokkaa: <alkuperäinen ateria> ›".
     **Arkipäivän (ma–pe) tyhjä lounas yhtenä rivinä** (käyttäjän hyväksymä 22.11.2026): otsikkorivillä 💡 ja +, ei katkoviivalaatikkoa.
     Viikonlopun tyhjät ateriat ja arkipäivälliset kuten ennen. **iPadilla viikko sarakkeisiin** (22.11.2026): ≥ 760 px kaksi saraketta,
-    vaakatasossa ≥ 1100 px kolme (sivun leveys 1160 px).
+    vaakatasossa ≥ 1100 px kolme (sivun leveys 1160 px). **Tänään aloittaa uuden rivin** (käyttäjän hyväksymä 5.12.2026: matala
+    tiivistetty pe ja korkea la samalla rivillä jättivät ison aukon): menneet päivät ovat ylhäällä omana lohkonaan, täydet päiväkortit
+    vierekkäin (`.v-plan .days .day.now { grid-column-start: 1 }`). Parittomasta menneiden määrästä jää matala aukko viimeisen viereen.
     Vain muokkausoikeudella voi muokata. Toiveet myöhemmin (backlog).
   - **🛒 Ostoslista** (15.11.2026, käyttäjän toive): perhe tekee ostokset S-kauppojen ostoslistalla (kaupassa ja välillä
     tilaamalla). S-kauppoihin ei ole avointa rajapintaa, joten keittokirja kokoaa listan, josta S-kauppojen lista tehdään käsin.
