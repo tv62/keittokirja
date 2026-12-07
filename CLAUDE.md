@@ -75,8 +75,15 @@ sovellusta, tietokantaa tai sääntöjä.** Vastaa käyttäjälle suomeksi.
     tallennettaessa), lisäys laittaa uudet tähteet samoilla säännöillä kuin lisätessä (seuraavat vapaat kotiateriat); jokaisen tähteen
     aterian voi vaihtaa valinnasta. Lisäys nostaa annosmäärän vähintään lisäyksen ehdotukseen (ateriat × annosta per ateria), vähennys ei
     muuta annoksia. Tähteen omalla muokkaussivulla linkki "Muokkaa: <alkuperäinen ateria> ›".
-    **Arkipäivän (ma–pe) tyhjä lounas yhtenä rivinä** (käyttäjän hyväksymä 22.11.2026): otsikkorivillä 💡 ja +, ei katkoviivalaatikkoa.
-    Viikonlopun tyhjät ateriat ja arkipäivälliset kuten ennen. **iPadilla viikko sarakkeisiin** (22.11.2026): ≥ 760 px kaksi saraketta,
+    **Arkipäivän (ma–pe) tyhjä ateria yhtenä rivinä** (lounas käyttäjän hyväksymä 22.11.2026, päivällinen 7.12.2026: tyhjä viikko
+    lyhyemmäksi puhelimessa): otsikkorivillä 💡 ja +, ei katkoviivalaatikkoa. Viikonlopun tyhjät ateriat isoina kuten ennen.
+    **Päivän muistiinpano päivän nimestä** (7.12.2026: erillinen 📝-kuvake joka päivässä poistettiin, muistiinpanoja ei ollut käytetty;
+    raahausohjeessa maininta). **Ruoan lisäys** (7.12.2026): lisäyssivulla oma järjestys, oletus **Suosikit ensin** (valmistuskerrat,
+    Top-lista painottaa), rivillä "Viimeksi 4.12. (3 pv sitten) · 3 kertaa" / "Suunnitelmassa huomenna" ja rivin oikealla **+** = lisää
+    suoraan ehdotetuilla tähteillä (ohittaa Riittää-sivun; rivin napautus avaa sen kuten ennen). **Kumoa vahvistuskysymysten tilalle**
+    (7.12.2026): lisäys (+, Riittää-sivu, ehdotusten hyväksyntä), siirto (raahaus, muokkaussivu), tallennus ja poisto näyttävät 8 s
+    ilmoituksen, jossa Kumoa; poisto ilman "Poistetaanko?"-kysymystä, tähteellisellä ruoalla napit "Poista ruoka ja tähteet" / "Poista vain
+    ruoka (tähteet jäävät)". Kumoa palauttaa myös poistetun ruoan ostoslistan rastit ja ehdotukset. **iPadilla viikko sarakkeisiin** (22.11.2026): ≥ 760 px kaksi saraketta,
     vaakatasossa ≥ 1100 px kolme (sivun leveys 1160 px). **Tänään aloittaa uuden rivin** (käyttäjän hyväksymä 5.12.2026: matala
     tiivistetty pe ja korkea la samalla rivillä jättivät ison aukon): menneet päivät ovat ylhäällä omana lohkonaan, täydet päiväkortit
     vierekkäin (`.v-plan .days .day.now { grid-column-start: 1 }`). Parittomasta menneiden määrästä jää matala aukko viimeisen viereen.
@@ -261,8 +268,14 @@ sovellusta, tietokantaa tai sääntöjä.** Vastaa käyttäjälle suomeksi.
     (käyttäjän toive 11/2026: iOS 26 Safarin yläreunan sumennus osui otsikkoon; sumennuksen korkeutta sivu ei voi säätää).
     **Alasivuilla takaisin-linkki yläpalkissa** (käyttäjän hyväksymä 22.11.2026): vasemmalla näkymän oma "← …"-linkki, oikealla pieni
     pata-logo (etusivulle) ja ⚙️. Etusivulla iso otsikko kuten ennen. Hallinta-sivu ennallaan (oma ylärivi).
-  - **Reseptisivu iPadilla vaakatasossa** (11/2026): ainekset vasemmalla ja ohje + muistiinpanot oikealla rinnakkain; ainekset
-    pysyvät näkyvissä, kun ohjetta vieritetään. Pystyasennossa ja puhelimessa allekkain kuten ennen.
+  - **Reseptisivu iPadilla vaakatasossa** (11/2026) **ja pystyasennossa** (7.12.2026, ≥ 760 px; sivu silloin koko näytön levyinen):
+    ainekset vasemmalla ja ohje + muistiinpanot oikealla rinnakkain; ainekset pysyvät näkyvissä, kun ohjetta vieritetään. Kuva pystyasennossa
+    ylhäällä kuten ennen. Puhelimessa allekkain.
+  - **Kuva ruoasta kokkauksen lopuksi** (7.12.2026; 2.12. vain 2/96 reseptillä kuva): kun kokkaustila lopetetaan reseptissä, jossa ei ole
+    kuvaa, muokkaajalle laatikko "Otatko kuvan valmiista ruoasta?" (Ota kuva / Ei nyt). Kuva rajataan keskeltä neliöksi ja tallennetaan
+    suoraan reseptiin (rajausta voi muuttaa Muokkaa-sivulla). Ei kysytä, jos kuva on jo.
+  - **Muistiinpanot ja lähde** (7.12.2026): reseptin muistiinpanoissa "- "-alkuiset rivit luettelona ja tyhjä rivi uutena kappaleena;
+    linkit (lähde ja muistiinpanot) lyhyinä "yhteishyva.fi ↗" (koko osoite title-tekstinä).
   - **🗓️ Viikkoon reseptisivulta** (käyttäjän hyväksymä 22.11.2026): kokkausnapin vieressä (muokkaajalle, kun viikkosuunnitelma
     näkyy; kokkaustilassa sen tilalla ⏱ Ajastin). Avaa valinnan: päivä (tänään + 13 pv, "Tänään"/"Huomenna"/"ke 25.11.") ja ateria + tieto, onko ateria vapaa. Oletus =
     ensimmäinen vapaa päivällinen (klo 18 jälkeen huomisesta alkaen). "Jatka ›" → Riittää-sivu; tallennus ja Peruuta palaavat
@@ -417,6 +430,11 @@ kysymykset) on claude.ai-projektin "Keittokirja" dokumentissa `claude/tyon-tila.
   laukaisee ensin focusoutin (tyhjä kenttä palautuu `tsMin`:iin). iPadin "pysyy paikallaan vieritettäessä" -testissä lyhyt resepti ei vieri:
   aseta `document.body.style.minHeight` ennen `scrollTo` ja vertaa `#tdock`:n `getBoundingClientRect().top` ennen ja jälkeen. Monta ajastinta:
   `page.evaluate("startTimer({ sec, label, rid })")` silmukassa → `#tdock` `scrollHeight > clientHeight` ja alareuna näytöllä.
+- Kumoa ja lisäyssivu (7.12.2026, `t_ux.py`): tilallinen stub (insert lisää id:n, delete nollaa `leftover_of`in ja poistaa `shop_checks`-rivit
+  kuten tietokanta, insert samalla id:llä → `23505`). Ilmoituksen teksti `#toast`in `textContent` (sis. "Kumoa"), nappi `#toast .tundo`.
+  Pikalisäys `#paList [data-qadd='<id>']` (Riittää-sivulle ei mennä), poisto `#pi .danger-zone button[data-with]` / `:not([data-with])`.
+  Ehdotusten pysyvyys: `renderPlan(); renderPlan();` ei saa muuttaa `suggPick`iä. Kuva kokkauksen jälkeen: `[data-act=cook]` kahdesti →
+  `set_input_files("#cookPhoto", jpg)`; stubin `storage.upload` tallentaa blob-URLin, `createSignedUrls` palauttaa sen; koot `createImageBitmap`.
 - Valmis vaihe → ainekset: klikkaa vaiheen tekstiä (`position={"x": 90, "y": 16}`) ja lue `#detail li[data-ing].done` / `.sing.done`; tarkista
   usean vaiheen aines (merkitään vasta viimeisestä), palautus ja käsin rastitetun säilyminen (`t11.py`).
 - Kuvakkeet: ne ovat `<svg class="ic">`-elementtejä, joten `textContent` ei sisällä kuvaketta (esim. ajastinnappi " 6–8 minuuttia" →
@@ -577,6 +595,13 @@ Jokaisella näkymällä on oma `#/`-osoite, joten iPhonen pyyhkäisy taaksepäin
     vauvalaatikko, annos- ja kokkausnapit); `.dcols` (luokka `.two`, jos sekä ainekset että ohje/muistiinpanot/lähde) =
     `.dcol-ing` (Ainekset + skaalausohje) ja `.dcol-main` (Ohje, Muistiinpanot, Lähde, Viiniksi `recipeWineHtml(r)` = `.winebox`, ei
     vauvanäkymässä); sitten `rimg-end` ja napit. Viiniksi-rivin `data-gowine` avaa viinin (`#detail`-klikkauskäsittelijä).
+    **Pystyasento** `@media (min-width: 760px) and (orientation: portrait)` (7.12.2026): `.v-detail .wrap` 1160 px (= koko leveys), `.dcols.two`
+    grid `minmax(240px, 2fr) 3fr`, `.dcol-ing` sticky; ajastinpalkki `right: max(30px, …)`. Muistiinpanot `notesHtml(teksti)` → `.notes.rich`
+    (`<p>`-kappaleet, `- `/`•`/`*`-rivit `<ul>`), linkit `shortLinks(teksti)` (`URL_RE`, `safeUrl`, verkkotunnus + ↗; myös Lähde).
+    **Kuva kokkauksen lopuksi** (7.12.2026): kokkaustilan lopetus asettaa `photoAsk = r.id` (muokkaaja, ei kuvaa); `.newask.photoask` =
+    `label.btn.primary[for=cookPhoto]` + `#cookPhoto` (`accept="image/*"`, `.vh`) + `data-act="photono"`. `#detail`-`change` → `saveCookPhoto(r, file)`:
+    keskineliö `scaleCanvas` 1200 + 240 → `uploadImages(iso, pieni, kansio)` (yhteinen `imagePicker.upload`in kanssa) → `recipes.update({ image_path })`
+    → `signImages`; tila `photoBusy` ("Tallennetaan kuvaa…"). `photoAsk` nollautuu toista reseptiä avattaessa.
     **Vaakataso** `@media (min-width: 960px) and (orientation: landscape)`: `show()` asettaa `body.v-detail` reseptisivulla →
     `.wrap` 1160 px (muut sivut 760 px); `.dcols.two` grid 2fr/3fr, `.dcol-ing` `position: sticky` (top 12 px, max-korkeus
     näytön korkeus, oma vieritys); `.dtop.haspic` grid, kuva 210 px oikealle; annos- ja kokkausnappi vierekkäin vasemmalla.
@@ -740,15 +765,21 @@ Jokaisella näkymällä on oma `#/`-osoite, joten iPhonen pyyhkäisy taaksepäin
     pääraaka-aineen kuvake `emoPh` (myös kuvallisille resepteille) tai vapaalla tekstillä alkukirjain katkoviivareunuksella, nimi, metarivi (aika · tagikuvakkeet · annokset, tähteillä
     "tähteet ti päivällisestä" toistokuvakkeella). Rivin napautus `openFromPlan(it)` asettaa reseptin annosmäärän (`cookState(r).servings`,
     tähteillä alkuperäisen rivin `servings`) ja avaa reseptin; vapaa teksti avaa muokkauksen. Muokkaajalle `+` (lisää aterialle),
-    `⋯` (muokkaus), tyhjässä ateriassa "+ Lisää lounas" ja päivän otsikossa 📝 (muistiinpano, `upsert`/`delete` meal_plan_notes).
-    Arkipäivän tyhjä lounas (ei ehdotusta, ei ehdotuksen tähteitä, ei "Ei enempää ehdotuksia") = `.meal.mlite`: otsikkorivillä
+    `⋯` (muokkaus), tyhjässä ateriassa "+ Lisää lounas"; päivän nimi on muokkaajalle nappi `.dn.dnbtn` `data-note` (muistiinpano,
+    `upsert`/`delete` meal_plan_notes; 7.12.2026, ennen erillinen 📝 `.iconbtn`).
+    Arkipäivän (ma–pe) tyhjä ateria, lounas tai päivällinen (ei ehdotusta, ei ehdotuksen tähteitä, ei "Ei enempää ehdotuksia") = `.meal.mlite`: otsikkorivillä
     `.mlbtns` = 💡 (`.sone`, `data-sone`, vain tänään ja tulevat) ja + (`data-add`); `data-slot` säilyy, joten se on raahauskohde.
     Lukijalle ei nappeja, tyhjä ateria "–".
     **Lauantain viiniehdotus** (30.11.2026) `satWineHtml(day, its)`: lauantain päivällinen (tänään tai tulevat), ensimmäinen ei-tähde-resepti,
     jolle `cellarPicks(r, 1)` löytää pullon → `<button class="pwine" data-gowine>` ruokarivien alle (ei raahattava; `#days`-klikkaus avaa viinin).
     Ei, jos viinit on piilotettu.
   - **Lisäys** (`openPlanAdd`, `renderPlanAdd`): ✏️ Oma merkintä (vapaa teksti) tai resepti: haku (kaikista näkyvistä
-    resepteistä), kategoriachipit (näkyvät kategoriat), ryhmächipit (`GRID`-ryhmät / grillillä ja vauvalla `primOf`), järjestys (sama `sortMode`).
+    resepteistä), kategoriachipit (näkyvät kategoriat), ryhmächipit (`GRID`-ryhmät / grillillä ja vauvalla `primOf`), järjestys `#paSort` =
+    oma `paSortMode` (7.12.2026; localStorage `kk_lisays_jarjestys`, oletus `SORTS.suosikit` = `favScore` (valmistuskerrat + Top 3) → viimeksi syöty
+    → nimi; ei muuta muiden listojen `sortMode`a). Rivi `paItem(r)` = `.paitem` > `recipeItem(r, false, false, paEaten(r))` (4. parametri =
+    lisärivi `.m.eatm` `eatenInfo`sta) + `.paq` `data-qadd` → `quickAdd(r, btn)`: `suggestMeals`, `servingsFor`, `leftoverSlots(päivä, ateria, n − 1)`
+    → `insertPlanned(r, päivä, ateria, annokset, paikat)` (yhteinen `savePick`in kanssa, palauttaa { ids, error }) → `back(viikko)` +
+    `addedToast` (ilmoitus + Kumoa).
   - **Riittää** (`openPick`, `renderPick`, `savePick`, tila `pick`): 1 / 2 / 3 ateriaan, ehdotus `suggestMeals` = floor(servings ÷ ppm),
     annokset `servingsFor` = max(reseptin annokset, ateriat × ppm). Tähteet `leftoverSlots(päivä, ateria, n, keep, busy, maxDay)`:
     seuraavat vapaat paikat aikajärjestyksessä (`slotsAfter`) seuraavasta päivästä alkaen (ei koskaan samalle päivälle), joille `leftoverOk` = kotiateria
@@ -758,8 +789,9 @@ Jokaisella näkymällä on oma `#/`-osoite, joten iPhonen pyyhkäisy taaksepäin
   - **Muokkaus** (`openPlanItem`, `renderPlanItem`, tila `piState`): päivä + ateria (siirto, uusi `sort` kohdeaterian loppuun; alkuperäisen
     ruoan tähteet `piFollow(it)` = `followLeftovers`, esikatselu `#piFollow` valintaa muutettaessa `showPiFollow()`, tallennus `saveMoves`;
     tähteen omaa siirtoa ei rajoiteta),
-    annokset (vain alkuperäinen reseptirivi), vapaan tekstin nimi, 📖 Avaa resepti, Poista. Poisto kysyy erikseen, poistetaanko
-    myös tähteet; jos ei, tähteet jäävät (FK `leftover_of` → null).
+    annokset (vain alkuperäinen reseptirivi), vapaan tekstin nimi, 📖 Avaa resepti, Poista. Poisto ilman vahvistusta (7.12.2026): tähteellisellä
+    ruoalla kaksi nappia (`data-act="del" data-with="1"` = myös tähteet; muuten tähteet jäävät, FK `leftover_of` → null), ilmoituksessa Kumoa.
+    Tallennus: ilmoitus "Siirretty: … → ke 9.12. päivällinen" / "Tallennettu" (+ tähteiden viesti) ja Kumoa.
     **Tähteiden määrä** (1.12.2026, vain alkuperäinen reseptirivi: `piState.lo` = ei tähde ja `recipe_id`): `piState.slots` = [{ id | null, day,
     meal }] (`bySlot`-järjestys), `meals`, `touched`; `#piLo` = `renderPiLo()` → `piLoHtml(it)` (chipit `data-pimeals`, valmistusrivi + `.slot`-rivit,
     valinta `data-pislot` = `slotOptions(sel, päivä, ateria, ignore)`, uusi = "· uusi", poistuvat `piLefts` tekstinä). Lisäys `piPlace(it, n, keep)` =
@@ -780,7 +812,8 @@ Jokaisella näkymällä on oma `#/`-osoite, joten iPhonen pyyhkäisy taaksepäin
     2) paikat **aikajärjestyksessä** (ma lounas, ma päivällinen, …). Automaattisesti (`suggOn`) vain kotiateriat, arkilounas vain
     `suggAsked`-pyynnöstä. Tähteet `leftoverSlots(…, busy = varatut/tyhjäksi jätetyt, maxDay)` enintään 2 pv päähän ja viikon
     sisällä (vain sunnuntain päivällisen tähteet ma–ti); ateriamäärä = 1 + löytyneet paikat. Suunnitellut ruoat estävät tähteet
-    (pysyvät paikallaan); jos tähteet tulevat hyväksymättömän ehdotuksen paikalle, sen resepti siirtyy (`carry`) seuraavaan saman
+    (pysyvät paikallaan); jos tähteet tulevat hyväksymättömän ehdotuksen paikalle, sen resepti siirtyy (`carry`; ei samalla kierroksella
+    arvottuja `fresh` – korjattu 7.12.2026, muuten seuraavan arkipäivän ehdotus vaihtui joka `renderPlan`issa) seuraavaan saman
     tyypin (`slotKind`: arkipäivällinen ma–pe / viikonlopun lounas) vapaaseen paikkaan (avain vaihtuu, `suggAsked` siirtyy mukana);
     viikon lopussa siirtymättä jääneet pudotetaan. Ateriat `suggMealsFor` = sunnuntain päivällinen 3, muuten `suggestMeals`.
     Valinta `chooseSuggestion`: joukko `suggPool` (pääruoat: ei `NOT_MAIN` = kastike/marinadi/lisuke/alkuruoka/makeat;
@@ -821,7 +854,14 @@ Jokaisella näkymällä on oma `#/`-osoite, joten iPhonen pyyhkäisy taaksepäin
     "(samassa ateriassa on jo ruokaa)"). `planMove` palauttaa `follow`; raahatessa ilmoitus `toast(…, false, 0)`, pudotuksen jälkeen 6 s.
     Itse raahattu tähde: valmistuksen jälkeen (`slotRank`) ja enintään 2 pv → muuten `{ ok: false, reason }`: kohde `.meal.drop-bad` ja
     haamu `.dragghost.bad` punaisina, ilmoitus `toast()` (alhaalla, `#toast`), pudotuksessa lähdekortti välähtää punaisena (`.flashbad`).
-    `applyMove`: ehdotusten avaimet (`suggPick`, kiinnitys `pinSlot`) + rivien `day/meal/sort`-päivitykset `saveMoves(list)` (vaihdossa sort vaihtuu).
+    `applyMove`: ehdotusten avaimet (`suggPick`, kiinnitys `pinSlot`) + rivien `day/meal/sort`-päivitykset `saveMoves(list)` (vaihdossa sort vaihtuu);
+    ilmoitus "Siirretty: … → to 10.12. päivällinen" (+ tähteet) tai "Ehdotus siirretty." ja Kumoa.
+  - **Kumoa** (7.12.2026, `toast`in jälkeen): `toast(teksti, virhe, ms, undo)` – funktio `undo` lisää napin `.tundo` (ilmoitus `.toast.act`
+    on silloin napautettava), `UNDO_MS` 8 s. `restorePlan(before, added, extra, viesti)`: `added`-rivit poistetaan, `before`-tilannekuvan
+    (`planSnap(ids)`, kopiot) puuttuvat rivit lisätään samoilla id:illä (alkuperäiset ennen tähteitä, `planRow`) ja muuttuneet (`PLAN_COLS`)
+    palautetaan; `extra.checks` = ostoslistan rastit [[avain, arvo]] → `shopSet` (piirtää ostoslistan vain `shopView`ssä), `extra.sugg` =
+    `suggSnap()` → `suggRestore`. Lopuksi `planRerender()` (viikko, etusivun kortti, ostoslista tai resepti). Käytössä: `addedToast`
+    (Riittää-sivu, +), `acceptSuggestions`, `applyMove`, muokkaussivun tallennus ja poisto.
 - **Ostoslista** (`shopView`, 15.11.2026). `#shopBtn` (`.cellarpill` viikkosuunnitelman `.whead`-otsikkorivillä) → `go(#/viikko/ostoslista[/<maanantai>])`
   (alkupäivä = tulevan viikon maanantai, jos sitä katsotaan, muuten tänään) → `openShop(start)` → `renderShop()`; `refreshPlan()` piirtää
   näkymän uudelleen, kun muiden muutokset tulevat. Tila `shop` = { start, days (Set), custom }: `shopDaysAvail()` = päivät start…start+13
