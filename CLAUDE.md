@@ -75,8 +75,8 @@ sovellusta, tietokantaa tai sääntöjä.** Vastaa käyttäjälle suomeksi.
     tallennettaessa), lisäys laittaa uudet tähteet samoilla säännöillä kuin lisätessä (seuraavat vapaat kotiateriat); jokaisen tähteen
     aterian voi vaihtaa valinnasta. Lisäys nostaa annosmäärän vähintään lisäyksen ehdotukseen (ateriat × annosta per ateria), vähennys ei
     muuta annoksia. Tähteen omalla muokkaussivulla linkki "Muokkaa: <alkuperäinen ateria> ›".
-    **Arkipäivän (ma–pe) tyhjä ateria yhtenä rivinä** (lounas käyttäjän hyväksymä 22.11.2026, päivällinen 7.12.2026: tyhjä viikko
-    lyhyemmäksi puhelimessa): otsikkorivillä 💡 ja +, ei katkoviivalaatikkoa. Viikonlopun tyhjät ateriat isoina kuten ennen.
+    **Tyhjä ateria yhtenä rivinä kaikkina päivinä** (arkilounas käyttäjän hyväksymä 22.11.2026, arkipäivällinen ja viikonloppu 7.12.2026:
+    koko viikko yhtenäinen ja lyhyempi puhelimessa): otsikkorivillä 💡 ja +, ei katkoviivalaatikkoa.
     **Päivän muistiinpano päivän nimestä** (7.12.2026: erillinen 📝-kuvake joka päivässä poistettiin, muistiinpanoja ei ollut käytetty;
     raahausohjeessa maininta). **Ruoan lisäys** (7.12.2026): lisäyssivulla oma järjestys, oletus **Suosikit ensin** (valmistuskerrat,
     Top-lista painottaa), rivillä "Viimeksi 4.12. (3 pv sitten) · 3 kertaa" / "Suunnitelmassa huomenna" ja rivin oikealla **+** = lisää
@@ -767,7 +767,7 @@ Jokaisella näkymällä on oma `#/`-osoite, joten iPhonen pyyhkäisy taaksepäin
     tähteillä alkuperäisen rivin `servings`) ja avaa reseptin; vapaa teksti avaa muokkauksen. Muokkaajalle `+` (lisää aterialle),
     `⋯` (muokkaus), tyhjässä ateriassa "+ Lisää lounas"; päivän nimi on muokkaajalle nappi `.dn.dnbtn` `data-note` (muistiinpano,
     `upsert`/`delete` meal_plan_notes; 7.12.2026, ennen erillinen 📝 `.iconbtn`).
-    Arkipäivän (ma–pe) tyhjä ateria, lounas tai päivällinen (ei ehdotusta, ei ehdotuksen tähteitä, ei "Ei enempää ehdotuksia") = `.meal.mlite`: otsikkorivillä
+    Tyhjä ateria, mikä tahansa päivä (ei ehdotusta, ei ehdotuksen tähteitä, ei "Ei enempää ehdotuksia") = `.meal.mlite`: otsikkorivillä
     `.mlbtns` = 💡 (`.sone`, `data-sone`, vain tänään ja tulevat) ja + (`data-add`); `data-slot` säilyy, joten se on raahauskohde.
     Lukijalle ei nappeja, tyhjä ateria "–".
     **Lauantain viiniehdotus** (30.11.2026) `satWineHtml(day, its)`: lauantain päivällinen (tänään tai tulevat), ensimmäinen ei-tähde-resepti,

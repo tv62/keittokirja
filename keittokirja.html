@@ -5018,9 +5018,9 @@
           <span class="pt">${esc(recipes.find((x) => x.id === resv.rid)?.title || "")}</span>
           <span class="pm"><span class="left">${ico("tahteet")} tähteet</span> ${esc(from)}</span></div>`;
       }
-      // Arkipäivän (ma–pe) tyhjä ateria yhtenä rivinä, + ja 💡 otsikkorivillä: lounas 22.11.2026 (syödään yleensä töissä),
-      // päivällinen 7.12.2026 (tyhjä viikko lyhyemmäksi puhelimessa). Viikonlopun tyhjät ateriat isoina kuten ennen.
-      else if (!isWeekendDay(day) && !suggNone.has(key))
+      // Tyhjä ateria yhtenä rivinä, + ja 💡 otsikkorivillä: arkilounas 22.11.2026, arkipäivällinen 7.12.2026 ja
+      // 7.12.2026 iltapäivällä myös viikonloppu (käyttäjän toive: koko viikko yhtenäinen ja lyhyempi puhelimessa).
+      else if (!suggNone.has(key))
         return `<div class="meal mlite" data-slot="${key}"><div class="mh"><span class="lbl">${MEALS[m]}</span><span class="mlbtns">${
           day >= today ? `<button type="button" class="sone" data-sone="${key}" aria-label="Ehdota ruokaa: ${esc(dayShort(day))} ${MEAL_LC[m]}" title="Ehdota ruokaa">${ico("ehdota")}</button>` : ""}<button type="button" class="plus" data-add="${day}|${m}" aria-label="Lisää ruoka: ${esc(dayShort(day))} ${MEAL_LC[m]}">+</button></span></div></div>`;
       else body = `${suggNone.has(key) ? `<div class="pempty">Ei enempää ehdotuksia tähän ateriaan.</div>` : ""}<div class="addrow">
