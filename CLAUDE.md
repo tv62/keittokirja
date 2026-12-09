@@ -367,14 +367,21 @@ sovellusta, tietokantaa tai sääntöjä.** Vastaa käyttäjälle suomeksi.
     vaiheet on tehty. Vaiheen palautus tekemättömäksi poistaa sen merkitsemät; itse rastitetut ainekset säilyvät. Aineksen rasti ei merkitse vaihetta.
   - **Pakastin** (käyttäjän pyyntö 9.12.2026, vaiheet 1–2 Clauden ehdotuksesta: "erityisen tärkeää poronlihat ja pakastetut ruoat";
     toteutus ja ulkoasu Clauden valinnat, käyttäjä voi pyytää muutoksia). **Yksi pakastin, 7 laatikkoa päällekkäin** (laatikko 1 = ylin).
-    Rivi = erä: laji (Poro, Ruoat = pakastetut ruoat, Liha, Kana, Kala, Marjat ja kasvikset, Leivät ja leivonnaiset, Muut), nimi, pakkauksia,
-    pakkauksen koko (g / annosta / l / kpl), laatikko, pakastuspäivä, käytä viimeistään, muistiinpano (esim. "lahjaksi saatu, 10/2026").
-    Poronlihoille valmiit osat chippeinä (sisäfilee, ulkofilee, etuselkä, sisäpaisti, paisti, kaulakiekot, käristys, jauheliha, kylmäsavuporo,
-    luut). **Käytä viimeistään** = pakastuspäivä + suositeltu säilytysaika (Ruokavirasto/Martat: riista 8 kk, jauheliha 4, kana 9, kala 3,
-    rasvainen kala 2, valmiit ruoat 4, marjat 8, leipä 3 kk; muokattavissa); merkit **Käytä pian** (30 pv) ja **Yli suositusajan** (laatu, ei
-    turvallisuus). Lista **Lajeittain** (oletus) tai **Laatikoittain** (tyhjät laatikot näkyvät), rajaukset lajeittain ja Käytä pian, haku;
-    **−1** merkitsee yhden pakkauksen otetuksi (Kumoa); loppuneet säilyvät "Loppuneet"-listassa täydentämistä varten. Reseptin sivulla
-    "Aineksia pakastimessa" / "Valmiina pakastimessa" ja nappi **Pakastimeen** (pakastettu ruoka tästä reseptistä). **Viikkosuunnitelma:**
+    **Jokainen paketti omana rivinään** (käyttäjän päätös 9.12.2026: poronlihat ovat eri kokoisissa paketeissa, joissa on tarkka paino ja
+    viimeinen käyttöpäivä): laji (Poro, Ruoat = pakastetut ruoat, Liha, Kana, Kala, Marjat ja kasvikset, Leivät ja leivonnaiset, Muut), nimi,
+    pakkauksia (yleensä 1; samanlaisia, esim. 4 × 1 l mustikoita, voi olla yhdellä rivillä), paino tai koko (g / kg → tallennetaan grammoina /
+    annosta / l / kpl), laatikko, **viimeinen käyttöpäivä**, pakastuspäivä, muistiinpano (esim. "lahjaksi saatu, 10/2026"). **Saman lajin ja
+    nimen paketit näytetään yhtenä korttina** (otsikossa "4 pakkausta · 2,1 kg · laatikot 2, 5", alla paketit painoineen, laatikkoineen ja
+    päivineen pian vanhenevat ensin, jokaisella oma −1). **Tallenna ja seuraava** pitää lajin, nimen, laatikon, päivät ja muistiinpanon, joten
+    sarjasta kirjoitetaan vain paino (ja päivä, jos eri); lomakkeen yläosassa "Lisätty tällä kertaa". Poronlihoille valmiit osat chippeinä
+    (sisäfilee, ulkofilee, etuselkä, sisäpaisti, paisti, kaulakiekot, käristys, jauheliha, kylmäsavuporo, luut). Lihoilla ja kalalla pakastuspäivä
+    on oletuksena tyhjä (päivä pakkauksesta); jos pakkauksessa ei ole päivää, viimeinen käyttöpäivä ehdotetaan = pakastuspäivä + suositeltu
+    säilytysaika (Ruokavirasto/Martat: riista 8 kk, jauheliha 4, kana 9, kala 3, rasvainen kala 2, valmiit ruoat 4, marjat 8, leipä 3 kk; ruoilla
+    ja muilla pakastuspäivä oletuksena tänään). Merkit **Käytä pian** (30 pv) ja **Yli käyttöpäivän**. Lista **Lajeittain** (oletus) tai
+    **Laatikoittain** (tyhjät laatikot näkyvät), rajaukset lajeittain ja Käytä pian, haku; **−1** merkitsee paketin otetuksi (Kumoa);
+    loppuneet nimet "Loppuneet"-listassa, napautus = uusi paketti samoilla tiedoilla. Reseptiin ja sulatukseen valitaan paketit painon mukaan
+    (ks. Näkymät → Pakastin), ja tulevat ateriat jakavat paketit aikajärjestyksessä (sama paketti ei näy kahdelle aterialle). Reseptin sivulla
+    "Aineksia pakastimessa" ("Poron jauheliha · tähän 520 g · laatikko 2 · pakastimessa yhteensä 2,1 kg") / "Valmiina pakastimessa" ja nappi **Pakastimeen** (pakastettu ruoka tästä reseptistä). **Viikkosuunnitelma:**
     ruoan lisäyssivulla **Pakastimesta**-chipit (pakastetut ruoat; napautus lisää aterian ja vähentää pakastimesta; tulevan aterian poisto
     palauttaa), päivän kortissa ja etusivun viikkokortissa **Ota sulamaan** seuraavan päivän aterioiden pakasteet (tänään myös tämän päivän)
     + **✓ Otettu** (vähentää pakastimesta ja kuittaa), ruokaehdotuksissa pakastimen aineiden reseptit hieman useammin (pian vanhenevat
@@ -474,7 +481,10 @@ kysymykset) on claude.ai-projektin "Keittokirja" dokumentissa `claude/tyon-tila.
   (count − p_n rajattuna 0–999, p_plan + p_mark muuttaa `meal_plan.thawed`). Kiinteä päivä (esim. ke 2026-12-09 klo 10) ja suunnitelmaan seuraavalle
   päivälle poro-resepti → `#wkToday .thaw` ja `#days .thaw` (`[data-thaw^='<rivin id>']`). Lista `[data-fztake]`, `[data-fzk]`, `[data-fzmode]`,
   `[data-fzout]`; lomake `[data-fzcut]`, `#fz_qty`, `#fz_unit`, `[data-fzd]`, `[data-fzc]`, `#fzNextBtn` / `#fzSaveBtn`; lisäyssivu `[data-fzadd]`.
-  Osumat suoraan `page.evaluate`: `fzMatches(r)`, `fzNeed(x, rivi, f)`, `fzKeep(laji, nimi)`, `addMonths`. Siirtymät testissä `go(hash, { force: true })`
+  Osumat suoraan `page.evaluate`: `fzMatches({ id, ingredients: [rivi], tags: [] }, f).map((m) => fzPickTxt(m.picks))` ("610 g + 450 g"), `fzShort(m)`,
+  `fzKeep(laji, nimi)`, `addMonths`. Pakkauskohtaiset testit (`t7.py`): fixtuuriin saman nimen paketteja eri painoilla ja päivillä (yksi pian
+  vanheneva) → `.fzg .fzpk`, `[data-fzrefill]` (Loppuneet), `#fzBatch`, kg-yksikkö (`select_option("#fz_unit", "kg")`), viikon `#days .thaw`
+  ennen ja jälkeen kuittauksen (paketit jaetaan aterioille). Päivä `fill("#fz_useby", …)` + `dispatch_event("change")`. Siirtymät testissä `go(hash, { force: true })`
   (sama dokumentti; `page.goto(#…)` laukaisee popstaten ja tallentamattoman lomakkeen kysymyksen).
 - Valmis vaihe → ainekset: klikkaa vaiheen tekstiä (`position={"x": 90, "y": 16}`) ja lue `#detail li[data-ing].done` / `.sing.done`; tarkista
   usean vaiheen aines (merkitään vasta viimeisestä), palautus ja käsin rastitetun säilyminen (`t11.py`).
@@ -1009,33 +1019,54 @@ Jokaisella näkymällä on oma `#/`-osoite, joten iPhonen pyyhkäisy taaksepäin
   `FZ_KEEP_NAME` + `FZ_KEEP_KIND` → `fzKeep(laji, nimi)` = [kk, selite], `addMonths(iso, n)`. Apurit: `fzById`, `fzPut(rivi)`, `fzReserved(x)` (tulevat
   `meal_plan`-rivit, joilla `freezer_id` = x ja ei `thawed`issa = yhä pakastimessa), `fzHave(x)` = count + varatut, `fzActive()`, `fzMealsActive()`
   (Ruoat, count > 0), `fzPack` ("500 g", "1,2 kg", "2 annosta"), `fzAmount(x, n)` ("3 × 500 g"), `fzKg`, `fzMonth` ("11/2026"), `fzState(x)` (pian/yli
-  `use_by`stä), `fzPill` (`.dstate` d-odota / d-pian), `fzIcon`, `fzOrder` (use_by → frozen_on → nimi: käytä ensin), `fzRecipe`, `fzHay`, `fzRerender()`.
+  `use_by`stä), `fzWorst(rivit)`, `fzPill` (`.dstate` d-odota / d-pian), `fzIcon`, `fzOrder` (use_by → frozen_on → nimi: käytä ensin), `fzRecipe`, `fzHay`,
+  `fzRerender()`. **Ryhmät** (pakkauskohtainen malli): `fzGKey(x)` = laji + nimi (pienaakkosin, välit yhdeksi), `fzGroups(rivit)` → [{ key, kind, name,
+  rows }] nimen mukaan, rivit `fzOrder`; `fzGroupOf(x)` (aktiiviset samat), `fzDrawersTxt` ("laatikot 2, 5"), `fzTotTxt` ("2,1 kg" / "4 pakkausta"),
+  `fzPickTxt(picks)` ("520 g + 480 g"), `fzShowGroup(x)` (pakastin rajattuna nimeen: etusivun haku `data-fzgo` ja reseptin `data-gofz`).
   **Otto** `fzTake(x, n, { plan, mark })` = RPC `freezer_take` (n < 0 palautus; plan + mark kuittaa sulatusmuistutuksen) → paikallinen count ja
   `planItems`-rivin `thawed`. Lista `renderFreezer()`: `#fzFilt` (`.wfilt`, `data-fzk`, valitun napautus = kaikki), `#fzMode` (`data-fzmode`), `#fzSum`,
-  ryhmät `.fzgrp` > `h3.fzh` (kuvake, nimi, `fzSummary`) > `.list.cols` > `fzRow(x, noDrawer)` (`.item.card.fzrow`, `.fz-pian` / `.fz-yli` reunaviiva;
-  `.fzopen` `data-fzopen` → muokkaus, `.fztake` `data-fztake` → `fzTakeOne` + Kumoa), laatikoittain myös tyhjät `.fzempty` (ilman rajausta) ja
-  "Laatikko ei tiedossa"; `#fzOut` Loppuneet (count 0 ja ei varattuja, uusin ensin, max 20, `data-fzout`). Ohje `data-hint="pakastin-otto"`.
-  **Lomake** `openFreezerEditor(x, init)` (`init` = { kind, recipe_id, name, qty, unit, fromRecipe }; `fzInitFor(r)` = Ruoat, annosta = `ppm`), tila
-  `fzEdit` = { id, kind, recipe_id, count, drawer, useTouched, fromRecipe }, `fzLast` (uuden oletukset istunnon ajan: laji, laatikko, muu kuin tämän
-  päivän pakastuspäivä, muistiinpano), `fzSnap`/`fzFormState()` (tallentamattomat muutokset kuten muissa lomakkeissa). `renderFzForm()`: `#fzKinds`
+  ryhmät `.fzgrp` > `h3.fzh` (kuvake, nimi, `fzSummary` = "4 pakkausta · 2,1 kg · 8 annosta") > `.list.cols` > `fzCards(rivit)`: yhden rivin ryhmä
+  `fzRow(x, noDrawer)` (`.item.card.fzrow`, `.fz-pian` / `.fz-yli` reunaviiva; `.fzopen` `data-fzopen` → muokkaus, `fzTakeBtn` = `.fztake` `data-fztake`
+  → `fzTakeOne` + Kumoa, ilmoitus "jäljellä 3 pakkausta (1,5 kg)"), useampi `fzGroupCard(g, noDrawer)` (`.item.fzrow.fzg` > `.fzgh` (kuvake + `.fzgt`
+  nimi, yhteensä, sama muistiinpano) + `ul.fzpks` > `li.fzpk` (`.fzopen` = `.fzpw` paino + `.fzpm` laatikko/päivä/varaus `.nw`-paloina + tila + oma
+  muistiinpano `.fzpn`, ja −1)); `fzFrozenTxt(x)` = pakastettu vain ruoille ja ilman viimeistä käyttöpäivää. `.list.cols > .item.fzrow` `align-self: start`
+  (iPadilla lyhyt kortti ei veny). Laatikoittain ryhmät laatikon sisällä (lajijärjestys, `fzKindIdx`), myös tyhjät `.fzempty` (ilman rajausta) ja
+  "Laatikko ei tiedossa"; `#fzOut` Loppuneet = nimet, joilla ei ole yhtään pakettia (uusin rivi per nimi, max 20, `data-fzout`); rivin `data-fzrefill`
+  asettaa `fzPrefill` (laji, nimi, yksikkö, laatikko, resepti, muistiinpano) → `#/pakastin/uusi/<laji>`. Ohje `data-hint="pakastin-otto"`.
+  **Lomake** `openFreezerEditor(x, init)` (`init` = { kind, recipe_id, name, qty, unit, drawer, notes, fromRecipe }; `fzPrefill` yhdistetään uudelle;
+  `fzInitFor(r)` = Ruoat, annosta = `ppm`), tila `fzEdit` = { id, kind, recipe_id, count, drawer, useTouched, frozenTouched, fromRecipe, batch }, `fzLast`
+  (uuden oletukset istunnon ajan: laji, valittu yksikkö (myös kg), laatikko, muu kuin tämän päivän pakastuspäivä, muistiinpano), `FZ_LABEL` (poro, liha,
+  kana, kala: pakastuspäivä oletuksena tyhjä, `fzFrozen0(laji)`; lajin vaihto vaihtaa oletuksen, jos päivää ei ole koskettu), `fzSnap`/`fzFormState()`
+  (tallentamattomat muutokset kuten muissa lomakkeissa). Kentät: `#fzBatch` (`renderFzBatch()`, "Lisätty tällä kertaa (2): Poron sisäfilee 640 g, 580 g"),
+  `#fzQtyLbl` (Paino, kun yksikkö g/kg), `#fz_unit` (g, kg, annosta, l, kpl, –; kg → grammoiksi tallennettaessa; g < 20 tai kg ≥ 50 → virheviesti),
+  `#fz_useby` "Viimeinen käyttöpäivä" ennen `#fz_frozen`ia. `renderFzForm()`: `#fzKinds`
   (`data-fzkind`), `#fzCuts` (vain poro, `data-fzcut` = nimi), `#fzRecWrap` (vain Ruoat: `#fz_recipe` valmisruoat + reseptit, `renderFzRecipes()`),
   `#fzCount` (`data-fzc`), `#fzDrawers` (`data-fzd`, "?" = ei tiedossa), `fzAutoUse()` (käytä viimeistään = pakastettu + `fzKeep`, kunnes käyttäjä
-  muuttaa: `useTouched`), `fzUseHint()`. `saveFreezer(next)`: "Tallenna ja seuraava" (`#fzNextBtn`, vain uudelle; silloin savebarin Peruuta piilossa)
-  pitää lajin, laatikon, päivät ja muistiinpanon. Poisto `#fzDelBtn` + Kumoa (insert samalla id:llä, `meal_plan.freezer_id`-viitteet palautetaan).
-  **Reseptit** `fzMatches(r, f)` = [{ x, n, line, more }] (ei Ruoat-lajia, count > 0; paras erä riviä kohden `fzOrder`): `fzTerms(x)` nimestä
+  muuttaa: `useTouched`), `fzUseHint()` (pakkauksen päivä / ehdotus / ohje). `saveFreezer(next)`: "Tallenna ja seuraava" (`#fzNextBtn`, vain uudelle;
+  silloin savebarin Peruuta piilossa) pitää lajin, nimen, reseptin, laatikon, yksikön, päivät ja muistiinpanon, tyhjentää painon (fokus `#fz_qty`) ja
+  lisää paketin `fzEdit.batch`iin; lopullinen Tallenna kertoo koko sarjan ("Lisätty pakastimeen 3 pakkausta."). Poisto `#fzDelBtn` + Kumoa (insert samalla id:llä, `meal_plan.freezer_id`-viitteet palautetaan).
+  **Reseptit** `fzMatches(r, f, pre, used)` = [{ line, need, sum, picks: [{ x, n }] }] yksi ainesriviä kohden (ei Ruoat-lajia, count > 0; välimuisti
+  `fzCache`, paitsi kun `used` annetaan): `fzLineNeed(rivi, f)` (`shopParse`: g-rivi → { u: "g" }, määrä ilman yksikköä → { u: "kpl" }, muuten null) ja
+  `fzPickLine(osumat, tarve, used)`: paketit yksiköiksi (`fzUnitAmt`), ensin pian vanhenevat (`fzState`) kunnes ≥ 90 % tarpeesta, sitten paketti, jonka
+  koko on lähimpänä jäljellä olevaa (≥ 90 % siitä), muuten suurin ja jatketaan; ilman tunnettua tarvetta tai painoja 1 paketti. `used` (id → kpl)
+  estää saman paketin kahdelle riville. `pre` = aterialle jo sulamaan otetut: rivi, johon jokin niistä osuu, ohitetaan. `fzShort(m)` = pakastimessa
+  alle 90 % reseptin grammoista ("reseptissä 3 kg"). `fzMatchNames(m)`. Osuma: `fzTerms(x)` nimestä
   (välimuisti): lihan osa `FZ_CUTS` (sanan alkuosa omaksi ehdokseen, "lohifilee" → lohi + file; loppuosan eläin, "kylmäsavuporo" → savu + poro),
   eläin `FZ_SPECIES` ([nimen regex, rivin regex, reseptin tagi]; lajit poro ja kana lisäävät eläimen), muut sanat `fzWordRe` (`siStem`), `FZ_STOP`
   pois. `fzLineHit(x, rivi, r)`: kaikki ehdot täyttyvät (eläimen ehto myös reseptin tagista, esim. reseptin rivi "jauhelihaa" + tagi poro) ja
-  vähintään yksi rivin tekstistä. `fzNeed(x, rivi, f)` = pakkauksia (`shopParse`: g ↔ g, kappaleet ↔ kpl, muuten 1). `fzMealsOf(r)` (Ruoat, joiden
-  `recipe_id` = r), `fzBoxHtml(r, f)` → `.frzbox` aineslistan alla (`data-gofz` → muokkaus, lukijalla lista). Reseptisivun nappi `data-act="freeze"`.
+  vähintään yksi rivin tekstistä. `fzMealsOf(r)` (Ruoat, joiden `recipe_id` = r), `fzBoxHtml(r, f)` → `.frzbox` aineslistan alla (ruoat ryhminä;
+  ainekset "tähän 520 g + 480 g · laatikot 2, 5 · pakastimessa yhteensä 2,1 kg"; `data-gofz` → `fzShowGroup`). Reseptisivun nappi `data-act="freeze"`.
   **Ehdotukset** `fzBoost(r)` ×1,3 (pian vanhenevat ×1,8) `suggScore`n lopussa, `fzSuggLine(r)` → `.pm.sfrz`.
-  **Viikkosuunnitelma:** lisäyssivun `#paFrzWrap` > `#paFrz` (`renderPaFreezer()`, `data-fzadd` → `addFromFreezer(x, btn)`: `meal_plan`-rivi
+  **Viikkosuunnitelma:** lisäyssivun `#paFrzWrap` > `#paFrz` (`renderPaFreezer()`: saman nimen rasiat yhtenä chippinä, määrä = summa, `data-fzadd` =
+  ensin vanheneva rivi → `addFromFreezer(x, btn)`: `meal_plan`-rivi
   { title, recipe_id, leftover = resepti mutta ei valmisruoka, freezer_id } + `fzTake(x, 1)`; virheessä rivi poistetaan; Kumoa = `restorePlan` +
   `fzReturn`). Valmisruoat, joilla on vapaa pakaste, eivät näy valmisruokachipeissä (`renderPaReady`). Rivi `planItemHtml`: `.left.frz` "pakastimesta" +
   laatikko; etusivun kortissa "pakaste". Muokkaussivun poisto: `fzReturnable(ids)` (tulevat, ei sulamaan otetut) → `fzReturn(ids, -1)`, Kumoa ottaa
-  uudelleen. **Sulatusmuistutus** `fzThawFor(it)` (pakastimesta lisätty ateria itse n = 0, muuten reseptin `fzMatches` aterian annoksilla; pois
-  `thawed`issa olevat) ja `fzThawHtml(päivä, withToday)` → `.thaw` (`.thh` "Ota sulamaan", `.thr` + `.thok` `data-thaw="<rivi>|<pakaste>|<n>"` →
-  `fzThawAct`: `fzTake(x, n, { plan, mark: true })` + Kumoa) päivän kortissa muistiinpanon jälkeen (`dayHtml`, tänään ja tulevat) ja etusivun
+  uudelleen. **Sulatusmuistutus** `fzThawFor(it)` = `fzPlanAlloc()`: tulevat ateriat aikajärjestyksessä (päivä, ateria, sort) yhteisellä `used`illa,
+  memo `fzAllocMemo` (allekirjoitus: `fzVer`, tänään, rivien tiedot, reseptin `updated_at`), jottei sama paketti näy kahdelle aterialle; `fzThawCalc(it,
+  used)` = pakastimesta lisätty ateria itse (n = 0) tai reseptin `fzMatches(r, f, thawed, used)` → [{ name, picks }]. `fzThawHtml(päivä, withToday)` →
+  `.thaw` (`.thh` "Ota sulamaan", rivi ainesta kohden `.thr` + `.thok` `data-thaw="<rivi>|<pakaste>:<n>,<pakaste>:<n>"` → `fzThawAct`: jokainen paketti
+  `fzTake(x, n, { plan, mark: true })` + Kumoa kaikille) päivän kortissa muistiinpanon jälkeen (`dayHtml`, tänään ja tulevat) ja etusivun
   `#wkToday`n lopussa (tämä päivä + huominen). `PLAN_COLS` sisältää `freezer_id` ja `thawed` (`sameVal` vertaa taulukot JSONina).
   Ostoslista ohittaa `freezer_id`-rivit (`shopModel`, `shopDaysAvail`).
 - **Menut:** lista avataan Viikonloppuherkkujen Menut-ruudusta (`menusHome()`: takaisin-nappi `#menusBack` "← Viikonloppuherkut",
@@ -1167,7 +1198,7 @@ Ilmaistasossa 1 Gt tilaa ja 5 Gt siirtoa kuukaudessa riittävät tuhansille kuvi
 | `meal_plan` | id, day (date), meal (`lounas`/`paivallinen`), sort (järjestys aterian sisällä), title (reseptin nimi tallennushetkellä tai vapaa teksti), recipe_id (null = vapaa teksti; FK recipes, on delete set null), servings (vain alkuperäisellä reseptirivillä), leftover (bool, tähteet), leftover_of (alkuperäinen rivi; FK, on delete set null), freezer_id (ateria pakastimesta: varattu lisättäessä; FK freezer_items, on delete set null, osittainen indeksi; 9.12.2026), thawed (uuid[], pakasteet jotka on otettu sulamaan tätä ateriaa varten = sulatusmuistutus kuitattu; enintään 20), created_by, created_at, updated_at (trigger `touch_updated_at`) |
 | `meal_plan_notes` | day (date, pääavain), note (1–300 merkkiä), updated_at |
 | `plan_settings` | id (aina 1, yksi rivi), portions_per_meal (numeric, oletus 2: perhe syö aterialla noin näin monta annosta), pantry (text[], perusaineet perusmuodossa, ostoslistalla valmiiksi rastitettuina; check enintään 100) |
-| `freezer_items` | id, kind (`poro`/`liha`/`kana`/`kala`/`ruoka`/`marjat`/`leipa`/`muu`), name (1–80 merkkiä), recipe_id (pakastetun ruoan resepti tai valmisruoka; FK recipes, on delete set null, indeksi), count (pakkauksia jäljellä 0–999, oletus 1; 0 = loppunut, rivi säilyy), pack_qty + pack_unit (pakkauksen koko, `g`/`annos`/`l`/`kpl`; molemmat tai ei kumpaakaan), drawer (laatikko 1–7, 1 = ylin), frozen_on, use_by (≥ frozen_on), notes (≤ 300), created_by, created_at, updated_at (trigger `touch_updated_at`). 9.12.2026 |
+| `freezer_items` | id, kind (`poro`/`liha`/`kana`/`kala`/`ruoka`/`marjat`/`leipa`/`muu`), name (1–80 merkkiä), recipe_id (pakastetun ruoan resepti tai valmisruoka; FK recipes, on delete set null, indeksi), count (pakkauksia jäljellä 0–999, oletus 1; rivi = yleensä yksi paketti; 0 = loppunut, rivi säilyy), pack_qty + pack_unit (paketin paino tai koko, `g`/`annos`/`l`/`kpl`, kg tallennetaan grammoina; molemmat tai ei kumpaakaan), drawer (laatikko 1–7, 1 = ylin), frozen_on, use_by (viimeinen käyttöpäivä, pakkauksesta tai ehdotettu; ≥ frozen_on), notes (≤ 300), created_by, created_at, updated_at (trigger `touch_updated_at`). 9.12.2026 |
 | `shop_checks` | key (pääavain `<meal_plan.id>:<rivin tunniste>` tai `…:yh`; check: muoto ja alku = plan_id), plan_id (FK meal_plan, on delete cascade, indeksi), val (rastituspäivä `YYYY-MM-DD` tai `0` = perusaineen oletusrasti poistettu; check), updated_at (trigger `touch_updated_at`) |
 | `wines` | id, name, producer, vintage, wine_type (`punainen`/`valkoinen`/`rosé`/`kuohuviini`/`jälkiruokaviini`/`muu`), grapes, region, country, price, alko_id (Alkon tuotenumero, 3–8 numeroa), source_rating (teksti, esim. "92/100"), source_name, source_url, source_characterful (bool, Viinilehden "Luonteikas viini"), source_value (Viinilehden hinta-laatusuhde: `Löytö`/`Edullinen ostos`/`Laatu vastaa hintaa`/`Kallis`, check), source_readiness (Viinilehden juotavuus: `Valmis juotavaksi`/`Valmis, mutta kehittyy`/`Kehittyy varastoinnin myötä`, max 60 merkkiä), own_rating (1–5), own_notes, description, food_pairing, drink_from + drink_to (juomaikkuna vuosina, smallint, 1900–2100, alku ≤ loppu, 30.11.2026), food_tags (text[], oletus `{}`, check ⊆ nauta, lammas, poro, kana, kala, katkarapu, kasvis, pasta, pizza, pata, sienet, grilli, makeat), to_buy (bool, oletus false: viinien ostoslistalla), image_path (esim. `viinit/<uuid>.jpg`), image_url (vanha, ei lomakkeessa), created_at, updated_at. (drunk_on ja occasion poistettu 11/2026 → wine_bottles.) |
 | `wine_bottles` | id, wine_id (FK wines, on delete cascade), status (`kaapissa` = pullo kaapissa / `juotu` = juontikerta), shelf (1–5) + slot (1–3) (molemmat tai ei kumpaakaan; vain kaapissa; yksilöllinen paikka kaapissa olevilla: osittainen indeksi `wine_bottles_place_uniq`), purchased_on, purchase_place, price (per pullo), opened_on (juontipäivä, voi puuttua), occasion, rating (1–5), notes, saved_for (säästetään: juhla tai vuosi, 1–80 merkkiä, null = ei säästetty; 30.11.2026), recipe_id (juontikerran ruoka; FK recipes, on delete set null, indeksi), created_by, created_at, updated_at (trigger `touch_updated_at`) |
