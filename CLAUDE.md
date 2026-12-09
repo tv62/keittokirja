@@ -530,7 +530,7 @@ Jokaisella näkymällä on oma `#/`-osoite, joten iPhonen pyyhkäisy taaksepäin
 | `#/pakastin/uusi`, `#/pakastin/uusi/<laji>`, `#/pakastin/uusi/resepti/<reseptin tai valmisruoan id>` | pakasteen lisäys (vain muokkaaja; reseptiltä pakastettu ruoka) |
 | `#/pakastin/<id>` | pakasteen muokkaus ja poisto (vain muokkaaja) |
 
-- **`show(view)`** asettaa myös `body.v-detail` (resepti), `body.v-wide` (listView, winesView, planAddView, menusView: `.list.cols`
+- **`show(view)`** asettaa myös `body.v-detail` (resepti), `body.v-wide` (listView, winesView, planAddView, menusView, freezerView: `.list.cols`
   sarakkeisiin ≥ 760 px) ja `body.v-plan` (`.days` sarakkeisiin), kutsuu `applyHints(view)` ja `syncHeaderBack()`.
 - **Yläpalkin takaisin-linkki** `syncHeaderBack()` (myös `route()`:n lopussa): näkymän ensimmäinen näkyvä suora lapsi
   `button.link`, jonka teksti alkaa "←", saa luokan `.inhdr` (piiloon) ja sen teksti näkyy `#hBack`-napissa (napautus = alkuperäisen
@@ -793,7 +793,7 @@ Jokaisella näkymällä on oma `#/`-osoite, joten iPhonen pyyhkäisy taaksepäin
   Perheen pääsylista RPC-funktioiden kautta. Jokaisella rivillä oikeusmerkki
   (admin / saa muokata / vain luku / ei pääsyä) ja napit Salli muokkaus / Poista muokkausoikeus, Tee adminiksi /
   Poista admin, Poista pääsy. Lisäyslomakkeessa "Saa lisätä ja muokata" on oletuksena pois (admin-ruutu valitsee
-  ja lukitsee sen). "Anna lukuoikeus" listalta puuttuvalle = vain luku. Ei-admin-jäsenillä rivi "Näkyy etusivulla": 7 chippiä (`SECTIONS`)
+  ja lukitsee sen). "Anna lukuoikeus" listalta puuttuvalle = vain luku. Ei-admin-jäsenillä rivi "Näkyy etusivulla": 8 chippiä (`SECTIONS`)
   (`data-act="vis"`, päällä = näkyy, yliviivattu `.chip.off` = piilossa) → `admin_set_hidden`; tilarivillä "piilotettu: …".
 - **Vain lukuoikeus** (`canEdit` = RPC `can_i_edit`): `body.readonly` piilottaa `.edit-only`-napit (+ Uusi).
   Reseptin Top- ja Muokkaa-napit sekä viinin Muokkaa jätetään renderöimättä. Lomakkeiden osoitteet
