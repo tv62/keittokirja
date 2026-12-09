@@ -37,15 +37,18 @@ sovellusta, tietokantaa tai sääntöjä.** Vastaa käyttäjälle suomeksi.
 - **Yksityisyys:** reseptit, menut ja viinit vain perheelle (RLS). Julkinen repo on hyväksytty, koska vain koodi on julkista.
 - **Oikeudet:** uusi jäsen saa oletuksena vain lukea. Admin antaa muokkausoikeuden Hallinta-sivulla. Admin saa aina muokata.
 - **Osioiden näkyvyys (admin päättää, 11/2026):** admin voi piilottaa jäseneltä etusivun osioita (Arkiruoka, Viikonloppuherkut,
-  Grilli, Vauvan ruoat, Menut, Viinikellari, Viikkosuunnitelma) Hallinta-sivulla. Piilotus on täysi: kortti, osoitteet ja haku pois, ja RLS estää datan
+  Grilli, Vauvan ruoat, Menut, Viinikellari, Viikkosuunnitelma, Pakastin) Hallinta-sivulla. Piilotus on täysi: kortti, osoitteet ja haku pois, ja RLS estää datan
   latautumisen. Admin näkee aina kaiken. **Uusi jäsen ei näe oletuksena mitään** (käyttäjän päätös 11/2026): admin avaa osiot
   Hallinta-sivulla. Ennen muutosta lisätyt jäsenet näkevät kaiken. Grilli (30.11.2026) tuli näkyviin kaikille nykyisille jäsenille,
-  joille oli avattu jokin osio.
+  joille oli avattu jokin osio. **Pakastin** (9.12.2026) on kotitalouden osio kuten viikkosuunnitelma: se piilotettiin jäseniltä, joilta
+  viikko on piilotettu, muut näkevät sen.
 - **Käyttäjä haluaa, että Claude tekee muutokset suoraan** (Supabase + push GitHubiin), ei tiedostojen siirtelyä.
 - **Käyttöliittymäpäätökset, joita ei muuteta kysymättä:**
   - Etusivulla ylimpänä **🗓️ Viikkosuunnitelma** (käyttäjän päätös 11/2026, leveä kortti, jossa tämän päivän lounas ja päivällinen),
     sitten viisi korttia: Arkiruoka, Viikonloppuherkut, **Grilli** (30.11.2026, Menut-kortin paikalla), Viinikellari (käyttäjän nimeämä
-    11/2026) ja niiden alla oma osio Vauvan ruoat (luokka `wide`: iPadilla molempien sarakkeiden levyinen).
+    11/2026) ja niiden alla leveinä riveinä **Pakastin** (9.12.2026, Clauden valinta: leveä kortti kuten Vauvan ruoat, jottei puhelimen
+    kahteen sarakkeeseen jää aukkoa; alarivillä "N pakkausta · poroa 2,1 kg · N ruokaa" ja "● Käytä pian: …") ja oma osio Vauvan ruoat
+    (luokka `wide`: iPadilla molempien sarakkeiden levyinen).
     **Menut ovat Viikonloppuherkkujen alla** (käyttäjän päätös 30.11.2026, ennen oma etusivun kortti): valintasivun Menut-ruutu
     ("1 menu") avaa menulistan, takaisin → Viikonloppuherkut. Menut voi yhä piilottaa Hallinnassa. Jos jäseneltä on piilotettu
     viikonloppuherkut mutta ei menuja, Menut-kortti näkyy etusivulla Viinikellarin jälkeen (muuten menuihin ei pääsisi). **Puhelimessakin kahdessa sarakkeessa**
@@ -199,7 +202,7 @@ sovellusta, tietokantaa tai sääntöjä.** Vastaa käyttäjälle suomeksi.
   - **Kuvakkeet viivoina, ei emojeja** (Claude Design -luonnos "Keittokirjan kuvakkeet – tyyliehdotukset"; käyttäjä valitsi ensin
     A = ohut viiva, samana päivänä 26.11.2026 vaihtoi **B:hen = viiva + lämmin terrakottasävy** kuvakkeen sisällä; C värilaatat ja D värikäs
     kuvitus eivät käytössä). **Etusivun pata, kalenteri, viinilasi ja tuttipullo punaisin alueineen kuten D:ssä** (käyttäjän toive;
-    sävy logon punaisen mukaan, viinilasissa viininpunainen; nämä kuvakkeet ovat punaisia kaikkialla). Omat piirretyt kuvakkeet (56 kpl) tekstin
+    sävy logon punaisen mukaan, viinilasissa viininpunainen; nämä kuvakkeet ovat punaisia kaikkialla). Omat piirretyt kuvakkeet (56 kpl 26.11.2026, sittemmin lisää) tekstin
     värillä kaikkialla: etusivun osiot, tagit, valintasivut, napit, ostoslistan osastot, viinimerkinnät. **Mahdollisuus vaihtaa toiseen
     tyyliin säilytetään** (käyttäjän toive): `ICON_STYLE` = "A"/"B"/"C"/"D" yhdessä kohdassa. Viikkosuunnitelman ruokarivillä viivakuvake
     neutraalilla laatalla (A-esimerkin mukaan). Ilmoitukset, valikot (`<option>`) ja kopioitu ostoslista ovat tekstiä ilman kuvakkeita.
@@ -362,6 +365,21 @@ sovellusta, tietokantaa tai sääntöjä.** Vastaa käyttäjälle suomeksi.
     **Valmis vaihe merkitsee ainekset käytetyiksi myös aineslistassa** (käyttäjän toive 2.12.2026): kun vaiheen napauttaa tehdyksi, sen
     ainekset yliviivataan aineslistassa ja pillereissä. Usean vaiheen aines (esim. voi "puolet" / "loput") merkitään vasta, kun kaikki sen
     vaiheet on tehty. Vaiheen palautus tekemättömäksi poistaa sen merkitsemät; itse rastitetut ainekset säilyvät. Aineksen rasti ei merkitse vaihetta.
+  - **Pakastin** (käyttäjän pyyntö 9.12.2026, vaiheet 1–2 Clauden ehdotuksesta: "erityisen tärkeää poronlihat ja pakastetut ruoat";
+    toteutus ja ulkoasu Clauden valinnat, käyttäjä voi pyytää muutoksia). **Yksi pakastin, 7 laatikkoa päällekkäin** (laatikko 1 = ylin).
+    Rivi = erä: laji (Poro, Ruoat = pakastetut ruoat, Liha, Kana, Kala, Marjat ja kasvikset, Leivät ja leivonnaiset, Muut), nimi, pakkauksia,
+    pakkauksen koko (g / annosta / l / kpl), laatikko, pakastuspäivä, käytä viimeistään, muistiinpano (esim. "lahjaksi saatu, 10/2026").
+    Poronlihoille valmiit osat chippeinä (sisäfilee, ulkofilee, etuselkä, sisäpaisti, paisti, kaulakiekot, käristys, jauheliha, kylmäsavuporo,
+    luut). **Käytä viimeistään** = pakastuspäivä + suositeltu säilytysaika (Ruokavirasto/Martat: riista 8 kk, jauheliha 4, kana 9, kala 3,
+    rasvainen kala 2, valmiit ruoat 4, marjat 8, leipä 3 kk; muokattavissa); merkit **Käytä pian** (30 pv) ja **Yli suositusajan** (laatu, ei
+    turvallisuus). Lista **Lajeittain** (oletus) tai **Laatikoittain** (tyhjät laatikot näkyvät), rajaukset lajeittain ja Käytä pian, haku;
+    **−1** merkitsee yhden pakkauksen otetuksi (Kumoa); loppuneet säilyvät "Loppuneet"-listassa täydentämistä varten. Reseptin sivulla
+    "Aineksia pakastimessa" / "Valmiina pakastimessa" ja nappi **Pakastimeen** (pakastettu ruoka tästä reseptistä). **Viikkosuunnitelma:**
+    ruoan lisäyssivulla **Pakastimesta**-chipit (pakastetut ruoat; napautus lisää aterian ja vähentää pakastimesta; tulevan aterian poisto
+    palauttaa), päivän kortissa ja etusivun viikkokortissa **Ota sulamaan** seuraavan päivän aterioiden pakasteet (tänään myös tämän päivän)
+    + **✓ Otettu** (vähentää pakastimesta ja kuittaa), ruokaehdotuksissa pakastimen aineiden reseptit hieman useammin (pian vanhenevat
+    selvästi) ja kortissa "Pakastimesta: poron jauheliha". Ostoslistalla pakastimesta lisätyt ateriat eivät näy, tilastoissa oma rivi
+    "Pakastimesta". Ruokakomero (vaihe 3) myöhemmin (backlog).
 - **Reseptilähteet:**
   - Apple Muistiinpanot: vienti Pikakomennoilla (Etsi muistiinpanot → Yhdistä teksti, erotin `=====` → Tallenna tiedosto)
     ja tiedosto chattiin. iCloud-jakolinkkejä ei voi lukea.
@@ -452,6 +470,12 @@ kysymykset) on claude.ai-projektin "Keittokirja" dokumentissa `claude/tyon-tila.
   nollaa `meal_plan.recipe_id`:n (FK). Stubin insert ei lisää puuttuvia sarakkeita: vapaan tekstin rivillä ei ole `recipe_id`-avainta (`get`).
   Lisäys `#paReady [data-rmadd]`, uusi `fill("#paOwn")` + `#paMain [data-pamain='kala']` + `#paOwnBtn`, muokkaus `#piRmName` / `#piMain`,
   poisto `[data-act='rmdel']` (`page.on("dialog", accept)`). Tilastojen lähdetaulukko `.stsrc tr` (kiinteä päivä, odotetut osuudet).
+- Pakastin (9.12.2026): stubiin taulu `freezer_items` (insert, update, delete: `meal_plan.freezer_id` → null kuten FK) ja `rpc("freezer_take")`
+  (count − p_n rajattuna 0–999, p_plan + p_mark muuttaa `meal_plan.thawed`). Kiinteä päivä (esim. ke 2026-12-09 klo 10) ja suunnitelmaan seuraavalle
+  päivälle poro-resepti → `#wkToday .thaw` ja `#days .thaw` (`[data-thaw^='<rivin id>']`). Lista `[data-fztake]`, `[data-fzk]`, `[data-fzmode]`,
+  `[data-fzout]`; lomake `[data-fzcut]`, `#fz_qty`, `#fz_unit`, `[data-fzd]`, `[data-fzc]`, `#fzNextBtn` / `#fzSaveBtn`; lisäyssivu `[data-fzadd]`.
+  Osumat suoraan `page.evaluate`: `fzMatches(r)`, `fzNeed(x, rivi, f)`, `fzKeep(laji, nimi)`, `addMonths`. Siirtymät testissä `go(hash, { force: true })`
+  (sama dokumentti; `page.goto(#…)` laukaisee popstaten ja tallentamattoman lomakkeen kysymyksen).
 - Valmis vaihe → ainekset: klikkaa vaiheen tekstiä (`position={"x": 90, "y": 16}`) ja lue `#detail li[data-ing].done` / `.sing.done`; tarkista
   usean vaiheen aines (merkitään vasta viimeisestä), palautus ja käsin rastitetun säilyminen (`t11.py`).
 - Kuvakkeet: ne ovat `<svg class="ic">`-elementtejä, joten `textContent` ei sisällä kuvaketta (esim. ajastinnappi " 6–8 minuuttia" →
@@ -471,7 +495,7 @@ kysymykset) on claude.ai-projektin "Keittokirja" dokumentissa `claude/tyon-tila.
 Näkymät ovat `<section>`-elementtejä, joita `show(view)` vaihtaa (lista `VIEWS`):
 `loadView`, `authView`, `homeView`, `listView`, `detailView`, `editView`, `adminView`, `menusView`, `menuView`,
 `winesView`, `wineView`, `wineEditView`, `cellarView`, `winePickView`, `bottleView`, `tastingView`,
-`planView`, `planAddView`, `planPickView`, `planItemView`, `shopView`, `statsView`.
+`planView`, `planAddView`, `planPickView`, `planItemView`, `shopView`, `statsView`, `freezerView`, `freezerEditView`.
 Lisää uusi näkymä `VIEWS`-listaan ja reititykseen.
 
 ### Osoitteet ja takaisin-ele (reititys)
@@ -502,6 +526,9 @@ Jokaisella näkymällä on oma `#/`-osoite, joten iPhonen pyyhkäisy taaksepäin
 | `#/viikko/ruoka/<id>` | suunnitellun ruoan muokkaus: siirto, annokset, poisto (vain muokkaaja) |
 | `#/viikko/ostoslista`, `#/viikko/ostoslista/<alkupäivä>` | ostoslista tästä päivästä / tulevan viikon maanantaista (mennyt päivä → tänään) |
 | `#/viikko/tilastot` | syöntitilastot (viikkosuunnitelman alaosan napista) |
+| `#/pakastin` | pakastin (lajeittain / laatikoittain) |
+| `#/pakastin/uusi`, `#/pakastin/uusi/<laji>`, `#/pakastin/uusi/resepti/<reseptin tai valmisruoan id>` | pakasteen lisäys (vain muokkaaja; reseptiltä pakastettu ruoka) |
+| `#/pakastin/<id>` | pakasteen muokkaus ja poisto (vain muokkaaja) |
 
 - **`show(view)`** asettaa myös `body.v-detail` (resepti), `body.v-wide` (listView, winesView, planAddView, menusView: `.list.cols`
   sarakkeisiin ≥ 760 px) ja `body.v-plan` (`.days` sarakkeisiin), kutsuu `applyHints(view)` ja `syncHeaderBack()`.
@@ -529,8 +556,9 @@ Jokaisella näkymällä on oma `#/`-osoite, joten iPhonen pyyhkäisy taaksepäin
 
 ### Näkymät
 
-- **Etusivu:** hakukenttä (`#hq`) ja kortit Arkiruoka, Viikonloppuherkut, Grilli, Vauvan ruoat (`data-cat`), Viinikellari ja Menut
-  (`data-nav`; Viinikellarin laskuri "N pulloa kellarissa", ilman pulloja "N viiniä", alla `#soon_wines` (`.s.dsoon`) "● Juo pian: N pulloa",
+- **Etusivu:** hakukenttä (`#hq`) ja kortit Arkiruoka, Viikonloppuherkut, Grilli, Vauvan ruoat (`data-cat`), Viinikellari, Menut ja Pakastin
+  (`data-nav="freezer"`, `renderFreezerCard()`: `#cnt_freezer`, `#soon_freezer` `.dsoon.fzsoon`, piste keltainen, `.old` = punainen; haku löytää myös
+  pakasteet, `fzSearchItem` `data-fzgo`) (`data-nav`; Viinikellarin laskuri "N pulloa kellarissa", ilman pulloja "N viiniä", alla `#soon_wines` (`.s.dsoon`) "● Juo pian: N pulloa",
   kun `soonBottles()` ei ole tyhjä; Menut-kortti vain, jos viikonloppuherkut on piilotettu, `applyHidden()`). Kategoriakortin laskuri sisältää ristiinmerkityt.
   Haku etsii resepteistä (nimi, kuvaus, kaikkien kategoriatagien nimet, ainekset, tagit, menu), menuista ja viineistä. Haun aikana kortit
   piilotetaan ja tulokset näytetään ryhmiteltynä. Haku säilyy, kun tuloksesta palataan. Otsikko (pata-logo + "Keittokirja")
@@ -594,7 +622,8 @@ Jokaisella näkymällä on oma `#/`-osoite, joten iPhonen pyyhkäisy taaksepäin
   marinadi (purkki), sose (lusikka), sormiruoka (käsi), alkuruoka, illallinen (lautanen), makeat, uuniruoka (liekki), helppo,
   liha (luullinen liha), top, ajastin, kokkaus (kokin hattu), ostos, ehdota (lamppu), tahteet, kuva, kopioi, kirja, koti, muistio,
   asetukset, haku, tagi, kyna, parsakaali, sailyke, mauste, muut (kassi), timantti, vaaka, raha, tiimalasi, taimi,
-  lahja (säästetty pullo, 30.11.2026), tilasto (kolme pylvästä, kellarin tilastot), jaa (avoin laatikko + nuoli ylös, Jaa resepti).
+  lahja (säästetty pullo, 30.11.2026), tilasto (kolme pylvästä, kellarin tilastot), jaa (avoin laatikko + nuoli ylös, Jaa resepti),
+  pakastin (lumihiutale, 9.12.2026), rasia (pakastettu ruoka: rasia kannella), leipa (leipä).
   **Uusi kuvake:** piirrä 24 px ruudukkoon samalla viivalla (pyöristetyt päät, ei täyttöä A-tyylissä), tarkista isona ja 17 px:n
   kokoisena vaaleassa ja tummassa tilassa (Playwright-kuvakaappaus), lisää `ICONS`iin. Älä käytä emojeja käyttöliittymässä.
 - **Uusi** (`uusi`-tagi, 29.11.2026): `isNew(r)`, `newPill(teksti)` (`.newtag`, värit `--new` / `--newbg`). Reseptisivulla `.newrow` meta-rivin
@@ -744,7 +773,7 @@ Jokaisella näkymällä on oma `#/`-osoite, joten iPhonen pyyhkäisy taaksepäin
   yläpuolella, ja `msg()` näyttää lomakkeen virheet myös `toast`-ilmoituksena. **Kasvavat tekstikentät:** `textarea.grow`
   (ainekset, ohje, muistiinpanot, vauvaohje, viinin muistiinpanot ja kuvaus, juontikerran muistiinpanot), `grow(el)` input-tapahtumassa
   ja `growAll(näkymä)` lomakkeen avauksen jälkeen.
-- **Ohjetekstit** `[data-hint="<avain>"]` (`viikko-raahaus`, `kellari-raahaus`, `ostos-alku`, `ostos-rasti`, `ostos-kopio`): käynnistyksessä
+- **Ohjetekstit** `[data-hint="<avain>"]` (`viikko-raahaus`, `kellari-raahaus`, `ostos-alku`, `ostos-rasti`, `ostos-kopio`, `pakastin-otto`): käynnistyksessä
   perään ✕ (`data-hintx`). `applyHints(view)` (`show()`:ssa) laskee näytöt `localStorage`-avaimeen `kk_ohjeet`
   ({ avain: määrä | "x" }; kukin ohje kerran sivun latausta kohden, `hintSeen`); ≥ `HINT_MAX` (5) tai "x" → `.hintoff`. Näkymän loppuun
   lisätään `<p class="hintback">` + "ⓘ Näytä ohjeet" (`.hinti`, `data-hinti`), näkyvissä kun jokin ohje on piilossa; nollaa näkymän
@@ -893,7 +922,8 @@ Jokaisella näkymällä on oma `#/`-osoite, joten iPhonen pyyhkäisy taaksepäin
     on silloin napautettava), `UNDO_MS` 8 s. `restorePlan(before, added, extra, viesti)`: `added`-rivit poistetaan, `before`-tilannekuvan
     (`planSnap(ids)`, kopiot) puuttuvat rivit lisätään samoilla id:illä (alkuperäiset ennen tähteitä, `planRow`) ja muuttuneet (`PLAN_COLS`)
     palautetaan; `extra.checks` = ostoslistan rastit [[avain, arvo]] → `shopSet` (piirtää ostoslistan vain `shopView`ssä), `extra.sugg` =
-    `suggSnap()` → `suggRestore`. Lopuksi `planRerender()` (viikko, etusivun kortti, ostoslista tai resepti). Käytössä: `addedToast`
+    `suggSnap()` → `suggRestore`. Lopuksi `planRerender()` (viikko, etusivun kortti, ostoslista tai resepti). Pakastin: `fzTake`-palautukset
+    tehdään erikseen (`fzReturn`) restorePlanin jälkeen. Käytössä: `addedToast`
     (Riittää-sivu, +), `acceptSuggestions`, `applyMove`, muokkaussivun tallennus ja poisto.
 - **Ostoslista** (`shopView`, 15.11.2026). `#shopBtn` (`.cellarpill` viikkosuunnitelman `.whead`-otsikkorivillä) → `go(#/viikko/ostoslista[/<maanantai>])`
   (alkupäivä = tulevan viikon maanantai, jos sitä katsotaan, muuten tänään) → `openShop(start)` → `renderShop()`; `refreshPlan()` piirtää
@@ -970,8 +1000,44 @@ Jokaisella näkymällä on oma `#/`-osoite, joten iPhonen pyyhkäisy taaksepäin
   valmistettu `added_on`-päivänä tai myöhemmin. `#stBack` → `back(weekHash(planWeek))`. Valmisruoat (9.12.2026): `rOf` löytää myös ne
   (`readyById`), eivät kuulu "eri reseptiä" -lukuun, Eniten tehdyissä `.rmtag`, kuukausitaulukossa sarake Valmisruoat (vain jos niitä on).
   **Mistä ateriat tulevat** `srcTable(rows, from)` ruutujen jälkeen: päivät max(aikavälin alku, `histRows[0].day`)…eilen, jokainen lounas ja
-  päivällinen luokitellaan `srcOf(rivit)` (`SRC`: resepti > tähteet > valmis > oma; ei rivejä = muualla), `table.sttab.stsrc` (osuudet %, viimeinen
-  rivi `.sttot` = aterioiden määrä; tyhjät luokat piilossa).
+  päivällinen luokitellaan `srcOf(rivit)` (`SRC`: resepti > pakaste (9.12.2026: `freezer_id` ja ei valmisruoka) > tähteet > valmis > oma; ei rivejä =
+  muualla), `table.sttab.stsrc` (osuudet %, viimeinen rivi `.sttot` = aterioiden määrä; tyhjät luokat piilossa). `loadMealHistory` hakee myös `freezer_id`.
+- **Pakastin** (osio `pakastin`, 9.12.2026; oma JS-osio ennen "Käynnistys"): tila `freezer` (freezer_items, `fzQuery()` `loadAll()`issa;
+  `refreshFreezer(force)`: pakastimen avaus aina, etusivu enintään 15 s välein `fzLoadedAt`, `visibilitychange`), `fzVer` (kasvaa muutoksessa →
+  `fzMatches`-välimuisti), `fzKind` (rajaus laji / "pian"), `fzQ`, `fzMode` "laji" / "laatikko" (localStorage `kk_pakastin_nakyma`), `fzOutOpen`.
+  Vakiot `FZ_KINDS` ([laji, nimi, kuvake]; `FZ_KIND`), `FZ_UNIT0` (oletusyksikkö lajeittain), `FZ_PORO` (poron osat), `FZ_DRAWERS` 7, `FZ_SOON_DAYS` 30,
+  `FZ_KEEP_NAME` + `FZ_KEEP_KIND` → `fzKeep(laji, nimi)` = [kk, selite], `addMonths(iso, n)`. Apurit: `fzById`, `fzPut(rivi)`, `fzReserved(x)` (tulevat
+  `meal_plan`-rivit, joilla `freezer_id` = x ja ei `thawed`issa = yhä pakastimessa), `fzHave(x)` = count + varatut, `fzActive()`, `fzMealsActive()`
+  (Ruoat, count > 0), `fzPack` ("500 g", "1,2 kg", "2 annosta"), `fzAmount(x, n)` ("3 × 500 g"), `fzKg`, `fzMonth` ("11/2026"), `fzState(x)` (pian/yli
+  `use_by`stä), `fzPill` (`.dstate` d-odota / d-pian), `fzIcon`, `fzOrder` (use_by → frozen_on → nimi: käytä ensin), `fzRecipe`, `fzHay`, `fzRerender()`.
+  **Otto** `fzTake(x, n, { plan, mark })` = RPC `freezer_take` (n < 0 palautus; plan + mark kuittaa sulatusmuistutuksen) → paikallinen count ja
+  `planItems`-rivin `thawed`. Lista `renderFreezer()`: `#fzFilt` (`.wfilt`, `data-fzk`, valitun napautus = kaikki), `#fzMode` (`data-fzmode`), `#fzSum`,
+  ryhmät `.fzgrp` > `h3.fzh` (kuvake, nimi, `fzSummary`) > `.list.cols` > `fzRow(x, noDrawer)` (`.item.card.fzrow`, `.fz-pian` / `.fz-yli` reunaviiva;
+  `.fzopen` `data-fzopen` → muokkaus, `.fztake` `data-fztake` → `fzTakeOne` + Kumoa), laatikoittain myös tyhjät `.fzempty` (ilman rajausta) ja
+  "Laatikko ei tiedossa"; `#fzOut` Loppuneet (count 0 ja ei varattuja, uusin ensin, max 20, `data-fzout`). Ohje `data-hint="pakastin-otto"`.
+  **Lomake** `openFreezerEditor(x, init)` (`init` = { kind, recipe_id, name, qty, unit, fromRecipe }; `fzInitFor(r)` = Ruoat, annosta = `ppm`), tila
+  `fzEdit` = { id, kind, recipe_id, count, drawer, useTouched, fromRecipe }, `fzLast` (uuden oletukset istunnon ajan: laji, laatikko, muu kuin tämän
+  päivän pakastuspäivä, muistiinpano), `fzSnap`/`fzFormState()` (tallentamattomat muutokset kuten muissa lomakkeissa). `renderFzForm()`: `#fzKinds`
+  (`data-fzkind`), `#fzCuts` (vain poro, `data-fzcut` = nimi), `#fzRecWrap` (vain Ruoat: `#fz_recipe` valmisruoat + reseptit, `renderFzRecipes()`),
+  `#fzCount` (`data-fzc`), `#fzDrawers` (`data-fzd`, "?" = ei tiedossa), `fzAutoUse()` (käytä viimeistään = pakastettu + `fzKeep`, kunnes käyttäjä
+  muuttaa: `useTouched`), `fzUseHint()`. `saveFreezer(next)`: "Tallenna ja seuraava" (`#fzNextBtn`, vain uudelle; silloin savebarin Peruuta piilossa)
+  pitää lajin, laatikon, päivät ja muistiinpanon. Poisto `#fzDelBtn` + Kumoa (insert samalla id:llä, `meal_plan.freezer_id`-viitteet palautetaan).
+  **Reseptit** `fzMatches(r, f)` = [{ x, n, line, more }] (ei Ruoat-lajia, count > 0; paras erä riviä kohden `fzOrder`): `fzTerms(x)` nimestä
+  (välimuisti): lihan osa `FZ_CUTS` (sanan alkuosa omaksi ehdokseen, "lohifilee" → lohi + file; loppuosan eläin, "kylmäsavuporo" → savu + poro),
+  eläin `FZ_SPECIES` ([nimen regex, rivin regex, reseptin tagi]; lajit poro ja kana lisäävät eläimen), muut sanat `fzWordRe` (`siStem`), `FZ_STOP`
+  pois. `fzLineHit(x, rivi, r)`: kaikki ehdot täyttyvät (eläimen ehto myös reseptin tagista, esim. reseptin rivi "jauhelihaa" + tagi poro) ja
+  vähintään yksi rivin tekstistä. `fzNeed(x, rivi, f)` = pakkauksia (`shopParse`: g ↔ g, kappaleet ↔ kpl, muuten 1). `fzMealsOf(r)` (Ruoat, joiden
+  `recipe_id` = r), `fzBoxHtml(r, f)` → `.frzbox` aineslistan alla (`data-gofz` → muokkaus, lukijalla lista). Reseptisivun nappi `data-act="freeze"`.
+  **Ehdotukset** `fzBoost(r)` ×1,3 (pian vanhenevat ×1,8) `suggScore`n lopussa, `fzSuggLine(r)` → `.pm.sfrz`.
+  **Viikkosuunnitelma:** lisäyssivun `#paFrzWrap` > `#paFrz` (`renderPaFreezer()`, `data-fzadd` → `addFromFreezer(x, btn)`: `meal_plan`-rivi
+  { title, recipe_id, leftover = resepti mutta ei valmisruoka, freezer_id } + `fzTake(x, 1)`; virheessä rivi poistetaan; Kumoa = `restorePlan` +
+  `fzReturn`). Valmisruoat, joilla on vapaa pakaste, eivät näy valmisruokachipeissä (`renderPaReady`). Rivi `planItemHtml`: `.left.frz` "pakastimesta" +
+  laatikko; etusivun kortissa "pakaste". Muokkaussivun poisto: `fzReturnable(ids)` (tulevat, ei sulamaan otetut) → `fzReturn(ids, -1)`, Kumoa ottaa
+  uudelleen. **Sulatusmuistutus** `fzThawFor(it)` (pakastimesta lisätty ateria itse n = 0, muuten reseptin `fzMatches` aterian annoksilla; pois
+  `thawed`issa olevat) ja `fzThawHtml(päivä, withToday)` → `.thaw` (`.thh` "Ota sulamaan", `.thr` + `.thok` `data-thaw="<rivi>|<pakaste>|<n>"` →
+  `fzThawAct`: `fzTake(x, n, { plan, mark: true })` + Kumoa) päivän kortissa muistiinpanon jälkeen (`dayHtml`, tänään ja tulevat) ja etusivun
+  `#wkToday`n lopussa (tämä päivä + huominen). `PLAN_COLS` sisältää `freezer_id` ja `thawed` (`sameVal` vertaa taulukot JSONina).
+  Ostoslista ohittaa `freezer_id`-rivit (`shopModel`, `shopDaysAvail`).
 - **Menut:** lista avataan Viikonloppuherkkujen Menut-ruudusta (`menusHome()`: takaisin-nappi `#menusBack` "← Viikonloppuherkut",
   tai "← Etusivu", jos viikonloppuherkut on piilotettu). Menussa menukortti- ja viinilistasivut välilehtinä, alla menun reseptit.
 - **Viinikellari** (osio `viinit`): vakiot `SHELVES` = 5, `SLOTS` = 3, `PLACE_RE` (paikka "h-p"); sama rajaus tietokannan check-ehdoissa.
@@ -1076,7 +1142,8 @@ Jokaisella näkymällä on oma `#/`-osoite, joten iPhonen pyyhkäisy taaksepäin
 Kaikissa julkisissa tauluissa on RLS. Säännöt `to authenticated`:
 - **select** ehdolla `(select private.is_family())` – kaikki perheen jäsenet näkevät. Poikkeukset (osioiden näkyvyys):
   `wines`, `wine_bottles` = `can_see('viinit')`; `menus`, `menu_pages` = `can_see('menut')`; `recipes` = is_family ja (ei kategoriatagia TAI
-  `tags && my_visible_cats()` TAI menu:-tagi ja `can_see('menut')`); `meal_plan`, `meal_plan_notes`, `plan_settings`, `shop_checks` = `can_see('viikko')`.
+  `tags && my_visible_cats()` TAI menu:-tagi ja `can_see('menut')`); `meal_plan`, `meal_plan_notes`, `plan_settings`, `shop_checks` = `can_see('viikko')`;
+  `freezer_items` = `can_see('pakastin')` (9.12.2026).
   Storage: `viinit/`-kuvat vain `can_see('viinit')`.
 - **insert/update/delete** ehdolla `(select private.can_edit())` – vain muokkausoikeus tai admin.
   **Poikkeus:** `shop_checks` (ostoslistan rastit) kirjoitus myös ehdolla `can_see('viikko')`, eli lukijakin saa rastittaa (käyttäjän päätös 17.11.2026).
@@ -1097,16 +1164,17 @@ Ilmaistasossa 1 Gt tilaa ja 5 Gt siirtoa kuukaudessa riittävät tuhansille kuvi
 | `recipes` | id, title, description, servings, prep_minutes, ingredients (jsonb, lista tekstirivejä), instructions (jsonb, lista vaiheita), tags (text[]), source, image_path (Storage-polku, esim. `<uuid>.jpg`), image_url (vanha ulkoinen osoite, ei enää lomakkeessa), notes, baby_notes (vauvaohjeen yhteenveto, näkyy vain `…/vauva`-näkymässä), baby_marks (jsonb, vauvan rivikohtaiset merkinnät `{"ing":[{"l":ainesrivin teksti,"k":"pois"\|"jalkeen"\|"muu","t":lisäteksti}],"step":[{"l":vaiheen teksti,"t":ohje}]}`, check: objekti, enintään 20 000 merkkiä), step_ings (jsonb, vaiheiden ainekset kokkaustilaan `[{"s":vaiheen teksti,"i":[{"l":ainesrivin teksti,"q":osuus?}]}]`, tyhjä `i` = vaiheessa ei aineksia, vaihe puuttuu = automaattinen tunnistus; check: taulukko, enintään 40 000 merkkiä; 1.12.2026), added_on (date, lisäyspäivä, oletus current_date), sort_order (oma järjestys, uusi = max+1 triggerillä `recipes_default_sort`), created_by, created_at, updated_at |
 | `menus` | id, name (uniikki, = reseptien `menu:`-tagin nimi), subtitle, description, sort |
 | `menu_pages` | id, menu_id, kind (`menu`/`viinilista`/`muu`), title, html, width, height, sort |
-| `meal_plan` | id, day (date), meal (`lounas`/`paivallinen`), sort (järjestys aterian sisällä), title (reseptin nimi tallennushetkellä tai vapaa teksti), recipe_id (null = vapaa teksti; FK recipes, on delete set null), servings (vain alkuperäisellä reseptirivillä), leftover (bool, tähteet), leftover_of (alkuperäinen rivi; FK, on delete set null), created_by, created_at, updated_at (trigger `touch_updated_at`) |
+| `meal_plan` | id, day (date), meal (`lounas`/`paivallinen`), sort (järjestys aterian sisällä), title (reseptin nimi tallennushetkellä tai vapaa teksti), recipe_id (null = vapaa teksti; FK recipes, on delete set null), servings (vain alkuperäisellä reseptirivillä), leftover (bool, tähteet), leftover_of (alkuperäinen rivi; FK, on delete set null), freezer_id (ateria pakastimesta: varattu lisättäessä; FK freezer_items, on delete set null, osittainen indeksi; 9.12.2026), thawed (uuid[], pakasteet jotka on otettu sulamaan tätä ateriaa varten = sulatusmuistutus kuitattu; enintään 20), created_by, created_at, updated_at (trigger `touch_updated_at`) |
 | `meal_plan_notes` | day (date, pääavain), note (1–300 merkkiä), updated_at |
 | `plan_settings` | id (aina 1, yksi rivi), portions_per_meal (numeric, oletus 2: perhe syö aterialla noin näin monta annosta), pantry (text[], perusaineet perusmuodossa, ostoslistalla valmiiksi rastitettuina; check enintään 100) |
+| `freezer_items` | id, kind (`poro`/`liha`/`kana`/`kala`/`ruoka`/`marjat`/`leipa`/`muu`), name (1–80 merkkiä), recipe_id (pakastetun ruoan resepti tai valmisruoka; FK recipes, on delete set null, indeksi), count (pakkauksia jäljellä 0–999, oletus 1; 0 = loppunut, rivi säilyy), pack_qty + pack_unit (pakkauksen koko, `g`/`annos`/`l`/`kpl`; molemmat tai ei kumpaakaan), drawer (laatikko 1–7, 1 = ylin), frozen_on, use_by (≥ frozen_on), notes (≤ 300), created_by, created_at, updated_at (trigger `touch_updated_at`). 9.12.2026 |
 | `shop_checks` | key (pääavain `<meal_plan.id>:<rivin tunniste>` tai `…:yh`; check: muoto ja alku = plan_id), plan_id (FK meal_plan, on delete cascade, indeksi), val (rastituspäivä `YYYY-MM-DD` tai `0` = perusaineen oletusrasti poistettu; check), updated_at (trigger `touch_updated_at`) |
 | `wines` | id, name, producer, vintage, wine_type (`punainen`/`valkoinen`/`rosé`/`kuohuviini`/`jälkiruokaviini`/`muu`), grapes, region, country, price, alko_id (Alkon tuotenumero, 3–8 numeroa), source_rating (teksti, esim. "92/100"), source_name, source_url, source_characterful (bool, Viinilehden "Luonteikas viini"), source_value (Viinilehden hinta-laatusuhde: `Löytö`/`Edullinen ostos`/`Laatu vastaa hintaa`/`Kallis`, check), source_readiness (Viinilehden juotavuus: `Valmis juotavaksi`/`Valmis, mutta kehittyy`/`Kehittyy varastoinnin myötä`, max 60 merkkiä), own_rating (1–5), own_notes, description, food_pairing, drink_from + drink_to (juomaikkuna vuosina, smallint, 1900–2100, alku ≤ loppu, 30.11.2026), food_tags (text[], oletus `{}`, check ⊆ nauta, lammas, poro, kana, kala, katkarapu, kasvis, pasta, pizza, pata, sienet, grilli, makeat), to_buy (bool, oletus false: viinien ostoslistalla), image_path (esim. `viinit/<uuid>.jpg`), image_url (vanha, ei lomakkeessa), created_at, updated_at. (drunk_on ja occasion poistettu 11/2026 → wine_bottles.) |
 | `wine_bottles` | id, wine_id (FK wines, on delete cascade), status (`kaapissa` = pullo kaapissa / `juotu` = juontikerta), shelf (1–5) + slot (1–3) (molemmat tai ei kumpaakaan; vain kaapissa; yksilöllinen paikka kaapissa olevilla: osittainen indeksi `wine_bottles_place_uniq`), purchased_on, purchase_place, price (per pullo), opened_on (juontipäivä, voi puuttua), occasion, rating (1–5), notes, saved_for (säästetään: juhla tai vuosi, 1–80 merkkiä, null = ei säästetty; 30.11.2026), recipe_id (juontikerran ruoka; FK recipes, on delete set null, indeksi), created_by, created_at, updated_at (trigger `touch_updated_at`) |
 
 Yksityinen skeema `private` (ei API:ssa):
 - `family_members(email, is_admin, can_edit, hidden_sections text[], added_at)` – pääsylista. Vain listalla olevat sähköpostit näkevät datan.
-  `hidden_sections` ⊆ {arkiruoka, viikonloppuherkut, grilli, vauvanruoat, menut, viinit, viikko} (check-rajoite), oletus = kaikki seitsemän
+  `hidden_sections` ⊆ {arkiruoka, viikonloppuherkut, grilli, vauvanruoat, menut, viinit, viikko, pakastin} (check-rajoite), oletus = kaikki kahdeksan
   (uusi jäsen `admin_add_member`-funktiolla ei näe mitään; `on conflict` ei muuta näkyvyyttä).
   `can_edit` oletus `false` (vain luku). Admin saa muokata `can_edit`-arvosta riippumatta.
 - `is_family()`, `is_admin()`, `can_edit()` (= is_admin or can_edit) – security definer -apufunktiot RLS:ää varten.
@@ -1118,6 +1186,9 @@ RPC-funktiot (public, security definer):
 - `set_recipe_order(p_ids uuid[], p_pos int[])` – security invoker (RLS), tarkistaa `can_edit()`; päivittää `sort_order`-arvot.
 - `recipe_meal_stats(p_today date)` – security invoker (meal_plan-RLS: `can_see('viikko')`), palauttaa reseptikohtaisesti `recipe_id`,
   `last_day` (viimeisin päivä ennen `p_today`, myös tähteet) ja `times` (rivit ilman tähteitä). Reseptisivun Viimeksi syöty (30.11.2026).
+- `freezer_take(p_id uuid, p_n int, p_plan uuid = null, p_mark boolean = null)` – security invoker, tarkistaa `can_edit()`; vähentää pakasteen
+  `count`ia p_n:llä (negatiivinen = palautus, rajat 0–999) ja palauttaa uuden määrän; p_plan + p_mark lisää (true) tai poistaa (false) pakasteen
+  aterian `thawed`-listasta (sulatusmuistutuksen kuittaus samassa kutsussa). Migraatio `freezer` (9.12.2026).
 - `move_bottle(p_id uuid, p_shelf int, p_slot int)` – security invoker, tarkistaa `can_edit()`; siirtää kaapissa olevan pullon
   paikkaan (null = ei paikkaa). Jos paikassa on toinen pullo, paikat vaihtuvat yhdessä transaktiossa (toinen ensin ilman paikkaa,
   koska paikan yksilöllisyysindeksi tarkistetaan heti). Paikaton pullo varattuun paikkaan → toinen jää ilman paikkaa.
@@ -1299,6 +1370,7 @@ Supabase ei varmuuskopioi ilmaistason projektia, ja tietokannan varmuuskopio ei 
   GitHub Actions (`.github/workflows/varmuuskopio.yml`) ajaa `varmuuskopioi.py`:n sunnuntaisin 01.37 UTC, käsin
   (Actions → Varmuuskopio → Run workflow) ja aina kun ohjelma tai workflow muuttuu.
   - Hakee REST-rajapinnasta taulut `recipes`, `wines`, `wine_bottles`, `menus`, `menu_pages`, `meal_plan`, `meal_plan_notes`, `plan_settings`, `shop_checks`
+    (**`freezer_items` puuttuu vielä**, 9.12.2026: varmuuskopiorepon liittäminen estyi tässä keskustelussa; lisää `TABLES`iin `"freezer_items": "id"`)
     (→ `data/<taulu>.json`; `TABLES` = taulu → järjestyssarake, meal_plan_notes järjestetään `day`-sarakkeella, shop_checks `key`-sarakkeella), RPC:llä
     `backup_family_members()` (→ `data/family_members.json`) ja bucketin `recipe-images` kuvat (→ `kuvat/`, vain uudet;
     poistetut poistetaan, historia säilyttää). Lisäksi `viimeisin.txt`, jolloin jokainen ajo on oma committinsa.

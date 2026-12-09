@@ -889,6 +889,79 @@
   .talarm button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
   .talarm .tahide { margin-top: 26px; min-height: 44px; background: none; border: 0; color: #fff; font-size: 1rem; text-decoration: underline; opacity: .92; }
   .hintback .hinti { font-size: .88rem; min-height: 40px; }
+  /* ----- Pakastin (9.12.2026) ----- */
+  :root { --frz: #2f73a8; }
+  @media (prefers-color-scheme: dark) { :root { --frz: #7db7e3; } }
+  .left.frz { color: var(--frz); border-color: var(--frz); }
+  .left.frz .ic, .thh .ic, .fzbh .ic, .sfrz .ic { color: var(--frz); }
+  .cat .s.dsoon.fzsoon .dd { background: var(--d-odota); }
+  .cat .s.dsoon.fzsoon.old .dd { background: var(--d-pian); }
+  .fzsum { font-size: .85rem; color: var(--muted); text-align: right; }
+  .fzmode { margin: 0 0 10px; }
+  .wfilt .fzsoonchip .dstate { gap: 0; }
+  .fzgrp + .fzgrp { margin-top: 4px; }
+  .fzh { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 18px 0 8px; }
+  .fzh .ic { font-size: 1.3rem; color: var(--ink); }
+  .fzh .fzht { color: var(--ink); }
+  .fzh .fzhs { margin-left: auto; font-weight: 400; text-transform: none; letter-spacing: 0; font-size: .82rem; }
+  .item.fzrow { padding: 8px 8px 8px 12px; gap: 10px; }
+  .item.fzrow .fzopen { flex: 1; min-width: 0; display: block; border: none; background: none; padding: 4px 0; text-align: left; color: inherit; border-radius: 8px; }
+  .item.fzrow .fzopen .t, .item.fzrow .fzopen .m { display: block; }
+  .item.fzrow .fzopen .t { font-size: 1rem; }
+  .item.fzrow .fzm2 { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; }
+  .item.fzrow .fzm2 .ic { font-size: .95rem; vertical-align: -2px; }
+  .item.fzrow .fzm3 { font-style: italic; overflow-wrap: anywhere; }
+  .item.fzrow .fzd { color: var(--muted); font-weight: 400; }
+  .item.fzrow.fz-pian { border-left: 4px solid var(--d-odota); }
+  .item.fzrow.fz-yli { border-left: 4px solid var(--d-pian); }
+  .item.fzrow.out { opacity: .75; }
+  .fztake { flex: none; min-width: 52px; min-height: 44px; padding: 0 10px; border-radius: 12px; font-weight: 700; font-size: 1.02rem;
+    color: var(--frz); border-color: var(--frz); background: var(--card); }
+  .fzempty { margin: 0 0 4px; padding: 10px 14px; border: 1px dashed var(--line); border-radius: 12px; color: var(--muted); font-size: .88rem; }
+  .fzempty0 p { margin: 0 0 6px; }
+  .fzouttg { margin-top: 14px; min-height: 44px; font-size: .92rem; }
+  .fzoutlist { margin-top: 4px; }
+  /* Lomake */
+  .fzsize { display: flex; gap: 6px; }
+  .fzsize input { flex: 1; min-width: 0; }
+  .fzsize select { flex: none; width: 78px; padding-left: 10px; padding-right: 6px; }
+  .fzrow2 { align-items: flex-end; }
+  .fzrow2 > div:first-child { flex: none; }
+  .fzrow2 > div { min-width: 0; }
+  @media (max-width: 599px) { .fzrow2 { flex-direction: column; align-items: stretch; gap: 0; } .fzrow2 > div:first-child { align-self: flex-start; } }
+  #fzForm .row > div { min-width: 0; }
+  #fzForm input[type=date] { min-width: 0; }
+  .fzlbl2 { font-size: .82rem; }
+  .fzdrawers { margin: 2px 0 4px; }
+  .fzdrawers .chip { padding: 7px 4px; min-width: 0; }
+  .fzkinds, .fzcuts { margin-bottom: 10px; }
+  /* Reseptin sivu: Pakastimessa */
+  .frzbox { margin: 16px 0 4px; padding: 10px 14px; border-radius: 12px; background: var(--card); border: 1px solid var(--line);
+    border-left: 4px solid var(--frz); font-size: .92rem; }
+  .fzbh { font-weight: 600; display: flex; align-items: center; gap: 6px; }
+  .fzbh + ul + .fzbh, ul + .fzbh { margin-top: 8px; }
+  .frzbox ul { margin: 4px 0 0; padding-left: 18px; }
+  .frzbox li { margin: 3px 0; }
+  .fzbm { color: var(--muted); }
+  .fzlink { border: none; background: none; padding: 0; color: var(--accent); font: inherit; font-weight: 600; text-align: left; cursor: pointer;
+    text-decoration: underline; text-underline-offset: 2px; min-height: 0; }
+  /* Viikkosuunnitelma: Pakastimesta-valinnat ja sulatusmuistutus */
+  .fzpa { padding: 12px 14px 12px; margin: 0 0 14px; }
+  .fzpa .lbl { display: flex; align-items: center; gap: 6px; }
+  .fzpa .rmchips { margin: 8px 0 6px; }
+  .fzcn { margin-left: 6px; font-size: .78rem; font-weight: 700; color: var(--muted); }
+  .chip.on .fzcn { color: inherit; }
+  .thaw { margin: 6px 0 8px; padding: 8px 10px; border-radius: 10px; border-left: 4px solid var(--frz);
+    background: var(--bg); background: color-mix(in srgb, var(--frz) 9%, var(--card)); }
+  .wktoday .thaw { margin: 12px 0 0; }
+  .thh { display: flex; align-items: center; gap: 6px; font-size: .8rem; font-weight: 700; color: var(--frz); text-transform: uppercase; letter-spacing: .06em; }
+  .thr { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+  .thr + .thr { border-top: 1px solid var(--line); padding-top: 6px; }
+  .tht { flex: 1; min-width: 0; font-size: .92rem; overflow-wrap: anywhere; }
+  .thq { color: var(--muted); }
+  .thf { display: block; font-size: .82rem; color: var(--muted); }
+  .thok { flex: none; min-height: 44px; padding: 0 12px; font-size: .9rem; font-weight: 600; color: var(--frz); border-color: var(--frz); }
+  .sfrz { color: var(--frz); font-weight: 600; }
 </style>
 </head>
 <body>
@@ -952,6 +1025,10 @@
         <!-- Menut ovat Viikonloppuherkkujen valintasivulla (30.11.2026); kortti näkyy vain, jos viikonloppuherkut on piilotettu -->
         <button class="cat card" data-nav="menus">
           <span class="e" data-ic="menu"></span><span>Menut<span class="s" id="cnt_menus"></span></span>
+        </button>
+        <!-- Pakastin (9.12.2026): leveä kortti kuten Vauvan ruoat, jottei puhelimen kahteen sarakkeeseen jää aukkoa -->
+        <button class="cat card wide" data-nav="freezer">
+          <span class="e" data-ic="pakastin"></span><span>Pakastin<span class="s" id="cnt_freezer"></span><span class="s dsoon fzsoon hidden" id="soon_freezer"></span></span>
         </button>
         <button class="cat card wide" data-cat="vauvanruoat">
           <span class="e" data-ic="vauva"></span><span>Vauvan ruoat<span class="s" id="cnt_vauvanruoat"></span></span>
@@ -1367,6 +1444,11 @@
     <button class="link" id="paBack">← Viikkosuunnitelma</button>
     <h2 style="margin:6px 0 0">Lisää ruoka</h2>
     <div class="muted" id="paSlot" style="margin:0 0 14px"></div>
+    <div class="card fzpa hidden" id="paFrzWrap">
+      <div class="lbl"><span class="ici" data-ic="pakastin"></span> Pakastimesta</div>
+      <div class="chips scroll rmchips" id="paFrz" aria-label="Pakastetut ruoat"></div>
+      <p class="hint" style="margin:0">Napautus lisää ruoan ja vähentää sen pakastimesta.</p>
+    </div>
     <form class="card" id="paOwnForm" style="padding:12px 14px 14px;margin:0 0 18px">
       <label for="paOwn" style="margin-top:0"><span class="ici" data-ic="kyna"></span> Valmisruoka tai oma merkintä</label>
       <div style="display:flex;gap:8px"><input id="paOwn" maxlength="200" placeholder="esim. Kalapuikot" autocomplete="off" enterkeyhint="done"><button type="submit" id="paOwnBtn" style="flex:none">Lisää</button></div>
@@ -1409,6 +1491,59 @@
   <section id="planItemView" class="hidden">
     <button class="link" id="piBack">← Viikkosuunnitelma</button>
     <div class="card" id="pi"></div>
+  </section>
+
+  <!-- Pakastin (9.12.2026): lajeittain tai laatikoittain (7 laatikkoa, 1 = ylin) -->
+  <section id="freezerView" class="hidden">
+    <button class="link" data-home="1">← Etusivu</button>
+    <div class="whead"><h2>Pakastin</h2><span class="fzsum" id="fzSum"></span></div>
+    <div class="search">
+      <input id="fzq" type="search" placeholder="Hae pakastimesta…" autocomplete="off" enterkeyhint="search">
+      <button class="primary edit-only" id="newFzBtn">+ Lisää</button>
+    </div>
+    <div class="chips primary scroll wfilt" id="fzFilt" role="group" aria-label="Rajaa pakasteita"></div>
+    <div class="chips seg fzmode" id="fzMode" role="group" aria-label="Näkymä">
+      <button type="button" class="chip" data-fzmode="laji">Lajeittain</button>
+      <button type="button" class="chip" data-fzmode="laatikko">Laatikoittain</button>
+    </div>
+    <p class="hint edit-only" data-hint="pakastin-otto">−1 merkitsee yhden pakkauksen otetuksi. Napauta pakastetta muokataksesi sitä.</p>
+    <div id="fzMsg" class="msg hidden"></div>
+    <div id="fzList"></div>
+    <div id="fzOut"></div>
+  </section>
+
+  <!-- Pakastin: lisäys ja muokkaus -->
+  <section id="freezerEditView" class="hidden">
+    <button class="link" id="fzCancel">← Peruuta</button>
+    <form id="fzForm" class="card" novalidate>
+      <h2 id="fzTitle">Lisää pakastimeen</h2>
+      <label style="margin-top:10px">Laji</label>
+      <div class="chips fzkinds" id="fzKinds"></div>
+      <div id="fzCutsWrap" class="hidden"><label style="margin-top:0">Poron osa</label><div class="chips fzcuts" id="fzCuts"></div></div>
+      <div id="fzRecWrap" class="hidden"><label for="fz_recipe" style="margin-top:0">Resepti tai valmisruoka (valinnainen)</label><select id="fz_recipe"></select>
+        <p class="hint">Reseptiin linkitetty pakaste näkyy reseptin sivulla, ja sen voi lisätä viikkosuunnitelmaan.</p></div>
+      <label for="fz_name">Nimi</label>
+      <input id="fz_name" maxlength="80" autocomplete="off" placeholder="esim. Poron jauheliha">
+      <div class="row fzrow2">
+        <div><label>Pakkauksia</label>
+          <div class="stepper"><button type="button" data-fzc="-1" aria-label="Vähemmän pakkauksia">−</button><span id="fzCount" class="val num" aria-live="polite">1</span><button type="button" data-fzc="1" aria-label="Enemmän pakkauksia">+</button></div></div>
+        <div><label for="fz_qty">Pakkauksen koko</label>
+          <div class="fzsize"><input id="fz_qty" inputmode="decimal" autocomplete="off" placeholder="esim. 500"><select id="fz_unit" aria-label="Yksikkö">
+            <option value="g">g</option><option value="annos">annosta</option><option value="l">l</option><option value="kpl">kpl</option><option value="">–</option></select></div></div>
+      </div>
+      <label>Laatikko <span class="fzlbl2">(1 = ylin)</span></label>
+      <div class="chips seg fzdrawers" id="fzDrawers"></div>
+      <div class="row">
+        <div><label for="fz_frozen">Pakastettu</label><input id="fz_frozen" type="date"></div>
+        <div><label for="fz_useby">Käytä viimeistään</label><input id="fz_useby" type="date"></div>
+      </div>
+      <p class="hint" id="fzUseHint"></p>
+      <label for="fz_notes">Muistiinpano</label>
+      <input id="fz_notes" maxlength="300" autocomplete="off" placeholder="esim. oma poro, teurastus 10/2026">
+      <div id="fzFormMsg" class="msg hidden"></div>
+      <div class="actions savebar"><button type="submit" class="primary" id="fzSaveBtn">Tallenna</button><button type="button" id="fzNextBtn">Tallenna ja seuraava</button><button type="button" id="fzCancel2" data-cancel="fzCancel">Peruuta</button></div>
+      <div class="danger-zone hidden" id="fzDelWrap"><button type="button" class="danger" id="fzDelBtn">Poista pakastimesta</button></div>
+    </form>
   </section>
 
   <!-- Viikkosuunnitelma: ostoslista (valittujen päivien ruokien ainekset) -->
@@ -1551,6 +1686,10 @@
     "tilasto":{"p":[["M4.5 13.5h3.6v6.5H4.5Z","gold"],["M10.2 8.5h3.6V20h-3.6Z","red"],["M15.9 4.5h3.6V20h-3.6Z","green"]],"l":["M3 20.5h18"]},
     // Jaa (30.11.2026): avoin laatikko ja nuoli ylös kuten iOS:n jakopainike
     "jaa":{"p":[["M8.5 9.5H7A1.5 1.5 0 0 0 5.5 11v8.5A1.5 1.5 0 0 0 7 21h10a1.5 1.5 0 0 0 1.5-1.5V11A1.5 1.5 0 0 0 17 9.5h-1.5","cream"]],"l":["M12 14.5V3","M8.5 6.5 12 3l3.5 3.5"]},
+    // Pakastin (9.12.2026): lumihiutale (kuusi haaraa, keskellä kuusikulmio), pakastettu ruoka = rasia kannella, leipä
+    "pakastin":{"p":[["M12 9.4L9.75 10.7V13.3L12 14.6L14.25 13.3V10.7Z","blue"]],"l":["M12 9.4V2.8","M9.8 4.1 12 6.4l2.2-2.3","M9.75 10.7 4 7.4","M6.26 6.14l.89 3.06-3.09.76","M9.75 13.3 4 16.6","M4.06 14.04l3.09.76-.89 3.06","M12 14.6v6.6","M9.8 19.9 12 17.6l2.2 2.3","M14.25 13.3 20 16.6","M17.74 17.86l-.89-3.06 3.09-.76","M14.25 10.7 20 7.4","M19.94 9.96l-3.09-.76.89-3.06"]},
+    "rasia":{"p":[["M4.5 10.5h15V18a2 2 0 0 1-2 2h-11a2 2 0 0 1-2-2Z","cream"],["M3.5 8.5A1.5 1.5 0 0 1 5 7h14a1.5 1.5 0 0 1 1.5 1.5v2H3.5Z","blue"]],"l":["M10 7V5.6h4V7","M8.5 15h7"]},
+    "leipa":{"p":[["M3.5 13.2C3.5 9.6 7.3 7 12 7s8.5 2.6 8.5 6.2v5.3A1.5 1.5 0 0 1 19 20H5a1.5 1.5 0 0 1-1.5-1.5Z","wood"]],"l":["M8.2 9.4l1.6 2.4","M11.9 8.6l1.6 2.6","M15.6 9.4l1.4 2.2"]},
   };
   const IC_PAL = { red: "#d8301f", red2: "#b9251b", cream: "#f7ecd3", gold: "#e9b949", wood: "#c9965f", steel: "#b9bec4", glass: "#f6f2ec",
     wine: "#8e1b2c", milk: "#eef3f8", blue: "#6fa3c6", orange: "#e8823a", green: "#5f8f3e", pink: "#efb2a6", dark: "#5a4a3d" };
@@ -1572,7 +1711,8 @@
   const CAT_ICON = { arkiruoka: "pata", viikonloppuherkut: "kuohu", grilli: "grilli", vauvanruoat: "vauva" };
   // Etusivun osiot, jotka admin voi piilottaa käyttäjältä (private.family_members.hidden_sections, RLS estää datan).
   const SECTIONS = [["arkiruoka", "pata", "Arki"], ["viikonloppuherkut", "kuohu", "Viikonloppu"], ["grilli", "grilli", "Grilli"],
-    ["vauvanruoat", "vauva", "Vauva"], ["menut", "menu", "Menut"], ["viinit", "viini", "Viinikellari"], ["viikko", "viikko", "Viikkosuunnitelma"]];
+    ["vauvanruoat", "vauva", "Vauva"], ["menut", "menu", "Menut"], ["viinit", "viini", "Viinikellari"], ["viikko", "viikko", "Viikkosuunnitelma"],
+    ["pakastin", "pakastin", "Pakastin"]];
   // Päärajaukset kategorioittain: [avain, otsikko, tagit?] (tagit puuttuu = [avain]; mikä tahansa tageista riittää).
   // "@menu" = reseptit, joilla on menu. Kuvake tulee PRIM_ICON/TAG_ICON-vakiosta. Tyhjät rajaukset piilotetaan listalla.
   const PRIMARY = {
@@ -1962,7 +2102,7 @@
   const VIEWS = ["loadView", "authView", "homeView", "listView", "detailView", "editView", "adminView",
                  "menusView", "menuView", "winesView", "wineView", "wineEditView",
                  "cellarView", "winePickView", "bottleView", "tastingView",
-                 "planView", "planAddView", "planPickView", "planItemView", "shopView", "statsView"];
+                 "planView", "planAddView", "planPickView", "planItemView", "shopView", "statsView", "freezerView", "freezerEditView"];
   function show(view) {
     for (const v of VIEWS) $(v).classList.toggle("hidden", v !== view);
     currentView = view;
@@ -1971,7 +2111,7 @@
     $("adminBtn").classList.toggle("hidden", view === "authView" || view === "adminView" || !isAdmin);
     document.body.classList.toggle("v-detail", view === "detailView");
     // Leveällä näytöllä listat ja viikko sarakkeisiin (CSS: .v-wide .list.cols, .v-plan .days)
-    document.body.classList.toggle("v-wide", ["listView", "winesView", "planAddView", "menusView"].includes(view));
+    document.body.classList.toggle("v-wide", ["listView", "winesView", "planAddView", "menusView", "freezerView"].includes(view));
     document.body.classList.toggle("v-plan", view === "planView");
     applyHints(view);
     syncHeaderBack();
@@ -2148,6 +2288,18 @@
       }
       case "uusi-viini": if (hidden.has("viinit")) return false; openWineEditor(null, true); return true;
       case "hallinta": if (!isAdmin) return false; msg($("adminMsg"), ""); loadUsers(); return true;
+      // #/pakastin, #/pakastin/uusi[/<laji>|/resepti/<id>], #/pakastin/<id> (lisäys ja muokkaus vain muokkaajalle)
+      case "pakastin": {
+        if (hidden.has("pakastin")) return false;
+        if (!b) { openFreezer(); return true; }
+        if (!canEdit) return false;
+        if (b === "uusi") {
+          if (c === "resepti") { const r = recipes.find((x) => x.id === d) || readyById(d); if (!r) return false; openFreezerEditor(null, fzInitFor(r)); return true; }
+          openFreezerEditor(null, FZ_KIND[c] ? { kind: c } : {}); return true;
+        }
+        const x = fzById(b); if (!x || c) return false;
+        openFreezerEditor(x); return true;
+      }
       // #/viikko, #/viikko/<maanantai>, #/viikko/lisaa/<päivä>/<ateria>[/<resepti>], #/viikko/ruoka/<id>,
       // #/viikko/ostoslista[/<alkupäivä>], #/viikko/tilastot
       case "viikko": {
@@ -2176,11 +2328,12 @@
   }
 
   // ---------- Tallentamattomat muutokset ----------
-  let editSnap = null, wineSnap = null;
+  let editSnap = null, wineSnap = null, fzSnap = null;
   const formDirty = () =>
     (currentView === "editView" && editSnap !== null && recipeFormState() !== editSnap) ||
-    (currentView === "wineEditView" && wineSnap !== null && wineFormState() !== wineSnap);
-  const markClean = () => { editSnap = null; wineSnap = null; };
+    (currentView === "wineEditView" && wineSnap !== null && wineFormState() !== wineSnap) ||
+    (currentView === "freezerEditView" && fzSnap !== null && fzFormState() !== fzSnap);
+  const markClean = () => { editSnap = null; wineSnap = null; fzSnap = null; };
   function leaveOk() {
     if (formDirty() && !confirm("Hylätäänkö tallentamattomat muutokset?")) return false;
     markClean();
@@ -2234,7 +2387,7 @@
       myEmail = (session.user?.email || "").toLowerCase();
       if (!ready && !loading) setTimeout(loadAll, 0);
     } else {
-      ready = false; recipes = []; readyMeals = []; menus = []; wines = []; bottles = []; isAdmin = false; canEdit = false; myEmail = ""; hidden = new Set();
+      ready = false; recipes = []; readyMeals = []; menus = []; wines = []; bottles = []; freezer = []; isAdmin = false; canEdit = false; myEmail = ""; hidden = new Set();
       planItems = []; planNotes = new Map(); planLoadedAt = 0;
       markClean(); unlockScreen(); show("authView");
     }
@@ -2242,7 +2395,7 @@
 
   // Piilotetut osiot: etusivun kortit ja lomakkeen menukenttä piiloon (data ei tule edes ladatuksi, RLS).
   function applyHidden() {
-    const navSec = { menus: "menut", wines: "viinit" };
+    const navSec = { menus: "menut", wines: "viinit", freezer: "pakastin" };
     for (const b of document.querySelectorAll("#homeMain [data-cat], #homeMain [data-nav]")) {
       const sec = b.dataset.nav ? navSec[b.dataset.nav] : b.dataset.cat;
       if (sec) b.classList.toggle("hidden", hidden.has(sec));
@@ -2261,7 +2414,7 @@
   async function loadAll() {
     loading = true;
     show("loadView");
-    const [r, m, w, a, ed, hs, , wb] = await Promise.all([
+    const [r, m, w, a, ed, hs, , wb, fz] = await Promise.all([
       sb.from("recipes").select("*").order("title"),
       sb.from("menus").select("id,name,subtitle,description,sort").order("sort").order("name"),
       wineQuery(),
@@ -2270,6 +2423,7 @@
       sb.rpc("my_hidden_sections"),
       loadPlan(),
       bottleQuery(),
+      fzQuery(),
     ]);
     hidden = new Set(Array.isArray(hs.data) ? hs.data : []);
     applyHidden();
@@ -2286,6 +2440,7 @@
     if (!m.error) menus = m.data;
     if (!w.error) wines = w.data;
     if (!wb.error) bottles = wb.data;
+    freezer = !fz.error && !hidden.has("pakastin") ? fz.data || [] : []; fzVer++; fzLoadedAt = Date.now();
     await signImages([...recipes, ...wines]);
     isAdmin = a.data === true;
     ready = true;
@@ -2401,9 +2556,10 @@
     const ns = soonBottles().length;
     $("soon_wines").innerHTML = ns ? `<span class="dd" aria-hidden="true"></span>Juo pian: ${pullot(ns)}` : "";
     $("soon_wines").classList.toggle("hidden", !ns);
+    renderFreezerCard();
     renderPlanCard();
   }
-  function openHome() { renderHome(); renderHomeSearch(); show("homeView"); refreshPlan(); }
+  function openHome() { renderHome(); renderHomeSearch(); show("homeView"); refreshPlan(); refreshFreezer(false); }
 
   // Haku koko keittokirjasta: reseptit, menut ja viinit. Haun aikana kortit piilotetaan.
   function renderHomeSearch() {
@@ -2414,10 +2570,11 @@
     const rs = recipes.filter((r) => matches(recipeHay(r), ws));
     const ms = allMenus().filter((m) => matches(menuHay(m), ws));
     const wn = wines.filter((w) => matches(wineHay(w), ws));
+    const fz = fzActive().filter((x) => matches(fzHay(x), ws));
     const sec = (title, items, fn) => items.length
       ? `<h3>${title} (${items.length})</h3><div class="list">${items.map(fn).join("")}</div>` : "";
     $("homeResults").innerHTML =
-      (sec("Reseptit", rs, (r) => recipeItem(r)) + sec("Menut", ms, menuItem) + sec("Viinit", wn, wineItem)) ||
+      (sec("Reseptit", rs, (r) => recipeItem(r)) + sec("Menut", ms, menuItem) + sec("Viinit", wn, wineItem) + sec("Pakastimessa", fz, fzSearchItem)) ||
       `<p class="muted center">Ei osumia haulle "${esc($("hq").value.trim())}".</p>`;
   }
   $("hq").oninput = renderHomeSearch;
@@ -2426,15 +2583,18 @@
     const r = e.target.closest("[data-id]"); if (r) return go(`#/resepti/${r.dataset.id}`);
     const w = e.target.closest("[data-wine]"); if (w) return go(`#/viinit/${w.dataset.wine}`);
     const m = e.target.closest("[data-menu]"); if (m) return go(`#/menut/${enc(m.dataset.menu)}`);
+    const f = e.target.closest("[data-fzgo]"); if (f) return go(canEdit ? `#/pakastin/${f.dataset.fzgo}` : "#/pakastin");
   };
 
   $("homeMain").onclick = (e) => {
+    const th = e.target.closest("[data-thaw]"); if (th) return fzThawAct(th.dataset.thaw, th); // sulatusmuistutus
     if (e.target.closest("[data-plan]")) return go("#/viikko");
     const po = e.target.closest("[data-open]");
     if (po) { const it = planItems.find((x) => x.id === po.dataset.open); if (it) openFromPlan(it); return; }
     const n = e.target.closest("[data-nav]");
     if (n) {
       if (n.dataset.nav === "menus") return go("#/menut");
+      if (n.dataset.nav === "freezer") { fzKind = null; fzQ = ""; $("fzq").value = ""; return go("#/pakastin"); }
       wineType = null; wineStatus = "kaikki"; $("wq").value = "";
       return go("#/viinit");
     }
@@ -3357,6 +3517,7 @@
       ${ings ? `<div class="dcol-ing"><h3>Ainekset</h3><ul class="ing">${ings}</ul>
       ${f !== 1 ? `<p class="scalenote">Määrät on laskettu ${st.servings} annokselle (alkuperäinen ${r.servings}).
         Ohjeen tekstissä olevat määrät ovat alkuperäiset.${st.on ? "" : ` <button type="button" class="link" data-act="reset">Palauta</button>`}</p>` : ""}
+      ${fzBoxHtml(r, f)}
       </div>` : ""}
       ${side ? `<div class="dcol-main">
       ${steps ? `<h3>Ohje</h3><ol class="steps">${steps}</ol>` : ""}
@@ -3369,6 +3530,7 @@
       <div class="actions">
         ${canEdit ? `<button type="button" data-act="top">${ico("top")} ${isTop ? "Poista Top-listalta" : "Lisää Top-listalle"}</button>` : ""}
         <button type="button" data-act="share">${ico("jaa")} ${navigator.share ? "Jaa…" : "Kopioi resepti"}</button>
+        ${canEdit && fzVisible() ? `<button type="button" data-act="freeze">${ico("pakastin")} Pakastimeen</button>` : ""}
         ${canEdit ? `<button type="button" data-act="edit">Muokkaa</button>` : ""}
       </div>`;
     markCurrentStep(st);
@@ -3419,6 +3581,8 @@
     if (mb) return go(`#/menut/${enc(mb.dataset.openmenu)}`);
     const gw = e.target.closest("[data-gowine]"); // Viiniksi-laatikon viini
     if (gw) return go(`#/viinit/${gw.dataset.gowine}`);
+    const gf = e.target.closest("[data-gofz]"); // Pakastimessa-laatikon pakaste
+    if (gf) return go(canEdit ? `#/pakastin/${gf.dataset.gofz}` : "#/pakastin");
     const tm = e.target.closest("[data-tmr]"); // ohjeen aika → ajastin (ei merkitse vaihetta tehdyksi)
     if (tm) {
       const [sec, extra] = tm.dataset.tmr.split("|").map(Number), k = +tm.closest("li").dataset.step;
@@ -3496,6 +3660,7 @@
         break;
       }
       case "edit": go(`#/resepti/${r.id}/muokkaa`); break;
+      case "freeze": go(`#/pakastin/uusi/resepti/${r.id}`); break; // pakastettu ruoka tästä reseptistä (9.12.2026)
       case "share": shareRecipe(r); break;
       case "triedno": triedAsk = null; renderDetail(r); break;
       case "photono": photoAsk = null; renderDetail(r); break;
@@ -4971,6 +5136,7 @@
     let html = planCardDay(today, "Tänään", "Tälle päivälle ei ole vielä suunniteltu ruokaa.");
     if (new Date().getHours() >= CARD_TOMORROW_HOUR)
       html += `<div class="wknext">${planCardDay(addDays(today, 1), "Huomenna", "Huomiselle ei ole vielä suunniteltu ruokaa.")}</div>`;
+    html += fzThawHtml(today, true); // pakastimen sulatusmuistutus: tämän päivän ja huomisen ateriat (9.12.2026)
     $("wkToday").innerHTML = html;
   }
   function planCardDay(day, label, none) {
@@ -4980,7 +5146,7 @@
       if (!its.length) return `<div class="trow empty"><span class="tm">${MEALS[m]}</span><span class="tt">–</span></div>`;
       return its.map((it, i) => {
         const r = recipeOf(it);
-        const side = it.leftover ? `<span class="left">${ico("tahteet")} tähteet</span>` : r?.prep_minutes ? `<span class="tx">${esc(fmtTime(r.prep_minutes))}</span>` : "";
+        const side = it.freezer_id ? `<span class="left frz">${ico("pakastin")} pakaste</span>` : it.leftover ? `<span class="left">${ico("tahteet")} tähteet</span>` : r?.prep_minutes ? `<span class="tx">${esc(fmtTime(r.prep_minutes))}</span>` : "";
         const inner = `<span class="tm">${i ? "" : MEALS[m]}</span><span class="tt">${esc(titleOf(it))}</span>${side}`;
         return r || canEdit ? `<button type="button" class="trow" data-open="${it.id}">${inner}</button>` : `<div class="trow">${inner}</div>`;
       }).join("");
@@ -5016,7 +5182,10 @@
       : rm ? readyPh(rm, "pth") // valmisruoka: pääraaka-aineen kuvake
       : `<span class="pth${it.recipe_id ? "" : " free"}" aria-hidden="true">${esc(titleOf(it).trim().charAt(0).toUpperCase())}</span>`;
     let meta;
-    if (it.leftover) {
+    if (it.freezer_id) { // pakastimesta lisätty ateria (9.12.2026)
+      const x = fzById(it.freezer_id);
+      meta = `<span class="left frz">${ico("pakastin")} pakastimesta</span>${x && x.drawer ? ` laatikko ${x.drawer}` : ""}`;
+    } else if (it.leftover) {
       const from = o ? ` ${mondayOf(o.day) === mondayOf(it.day) ? WD[dateOf(o.day).getDay()] : dayShort(o.day)} ${MEAL_FROM[o.meal]}` : "";
       meta = `<span class="left">${ico("tahteet")} tähteet</span>${esc(from)}`;
     } else if (r) {
@@ -5076,12 +5245,13 @@
           day >= today ? `<button type="button" class="sugone" data-sone="${key}" aria-label="Ehdota ruokaa: ${esc(dayShort(day))} ${MEAL_LC[m]}" title="Ehdota ruokaa">${ico("ehdota")}</button>` : ""}</div>`;
       return `<div class="meal" data-slot="${key}"><div class="mh"><span class="lbl">${MEALS[m]}</span>${plus}</div>${body}</div>`;
     }).join("");
+    const thaw = day >= today ? fzThawHtml(day, isToday) : ""; // sulatusmuistutus edellisenä päivänä (9.12.2026)
     return `<div class="day${isToday ? " now" : ""}" data-day="${day}">
       <div class="dh">${canEdit && noteEdit !== day // muistiinpano päivän nimestä (7.12.2026; ennen erillinen kuvake joka päivässä)
         ? `<button type="button" class="dn dnbtn" data-note="${day}" aria-label="${esc(dayLabel(day))}: ${note ? "muokkaa muistiinpanoa" : "lisää muistiinpano"}" title="${note ? "Muokkaa muistiinpanoa" : "Lisää muistiinpano"}">${esc(dayLabel(day))}</button>`
         : `<span class="dn">${esc(dayLabel(day))}</span>`}${isToday ? `<span class="badge warn">Tänään</span>` : ""}<span class="sp"></span>${
         past ? `<button type="button" class="link" data-collapse="${day}">Pienennä</button>` : ""}</div>
-      ${noteHtml}${meals}</div>`;
+      ${noteHtml}${thaw}${meals}</div>`;
   }
   function renderPlan() {
     const today = todayIso(), mon = planWeek;
@@ -5099,6 +5269,7 @@
   $("days").onclick = (e) => {
     const t = e.target;
     const gw = t.closest("[data-gowine]"); if (gw) return go(`#/viinit/${gw.dataset.gowine}`); // lauantain viiniehdotus
+    const th = t.closest("[data-thaw]"); if (th) return fzThawAct(th.dataset.thaw, th); // otettu sulamaan
     const ex = t.closest("[data-expand]"); if (ex) { openPast.add(ex.dataset.expand); return renderPlan(); }
     const co = t.closest("[data-collapse]"); if (co) { openPast.delete(co.dataset.collapse); return renderPlan(); }
     const sok = t.closest("[data-sok]"); if (sok) return acceptSuggestions([sok.dataset.sok], sok);
@@ -5142,6 +5313,7 @@
     msg($("paMsg"), "");
     renderPlanAdd();
     renderPaReady();
+    renderPaFreezer();
     show("planAddView");
   }
   // Valmisruoat (9.12.2026): chipit kentän alla (useimmin syödyt ensin, suodattuvat kirjoitettaessa), napautus lisää heti.
@@ -5150,7 +5322,8 @@
   const readyTimes = (rm) => mealStats.get(rm.id)?.times || 0;
   function renderPaReady() {
     const q = readyNorm($("paOwn").value), match = readyByName(q);
-    const list = readyMeals.filter((rm) => !q || readyNorm(rm.title).includes(q))
+    const inFz = new Set(fzMealsActive().map((x) => x.recipe_id)); // pakastimessa olevat näkyvät Pakastimesta-riveillä
+    const list = readyMeals.filter((rm) => (!q || readyNorm(rm.title).includes(q)) && !inFz.has(rm.id))
       .sort((a, b) => readyTimes(b) - readyTimes(a) || a.title.localeCompare(b.title, "fi"));
     $("paReady").innerHTML = list.map((rm) => `<button type="button" class="chip" data-rmadd="${rm.id}" aria-label="Lisää ${esc(rm.title)}">${ico(P_ICON[readyMain(rm)])} ${esc(rm.title)}</button>`).join("");
     $("paReady").classList.toggle("hidden", !list.length);
@@ -5599,7 +5772,7 @@
 
   function shopDaysAvail() {
     const end = addDays(shop.start, SHOP_SPAN - 1);
-    return [...new Set(planItems.filter((it) => !it.leftover && it.day >= shop.start && it.day <= end).map((it) => it.day))].sort();
+    return [...new Set(planItems.filter((it) => !it.leftover && !it.freezer_id && it.day >= shop.start && it.day <= end).map((it) => it.day))].sort();
   }
   function openShop(start) {
     if (shop.start !== start) { shop.start = start; shop.custom = false; }
@@ -5611,7 +5784,8 @@
   function shopModel() {
     const pset = pantrySet();
     shopPantryKeys = new Set();
-    const rows = planItems.filter((it) => !it.leftover && shop.days.has(it.day)).sort((a, b) => shopRank(a).localeCompare(shopRank(b)));
+    // Tähteitä ja pakastimesta lisättyjä aterioita (9.12.2026) ei osteta
+    const rows = planItems.filter((it) => !it.leftover && !it.freezer_id && shop.days.has(it.day)).sort((a, b) => shopRank(a).localeCompare(shopRank(b)));
     const cards = [], others = [];
     for (const it of rows) {
       const r = recipeOf(it) || readyOf(it);
@@ -5876,7 +6050,7 @@
   async function loadMealHistory() {
     const out = [], step = 1000;
     for (let i = 0; ; i += step) {
-      const { data, error } = await sb.from("meal_plan").select("id,day,meal,recipe_id,leftover,title")
+      const { data, error } = await sb.from("meal_plan").select("id,day,meal,recipe_id,leftover,title,freezer_id")
         .lt("day", todayIso()).order("day").order("id").range(i, i + step - 1);
       if (error) throw error;
       out.push(...(data || []));
@@ -5896,10 +6070,12 @@
   const P_ICON = { kala: "kala", kana: "kana", liha: "nauta", poro: "poro", kasvis: "kasvis", muu: "illallinen" };
   // Mistä ateriat tulevat (9.12.2026): jokainen lounas ja päivällinen historian alusta eiliseen. Tyhjä ateria = syöty muualla
   // (käyttäjän päätös: ulkona syötyjä ei merkitä). Useasta ruoasta ratkaisee resepti > tähteet > valmisruoka > oma merkintä.
-  const SRC = [["resepti", "Resepti"], ["tahteet", "Tähteet"], ["valmis", "Valmisruoka"], ["oma", "Oma merkintä"], ["muualla", "Syöty muualla"]];
+  // Pakastimesta (9.12.2026): pakastimesta lisätty kotiruoka (pakastettu valmisruoka, esim. kalapuikot, on Valmisruoka).
+  const SRC = [["resepti", "Resepti"], ["pakaste", "Pakastimesta"], ["tahteet", "Tähteet"], ["valmis", "Valmisruoka"], ["oma", "Oma merkintä"], ["muualla", "Syöty muualla"]];
   function srcOf(its) {
     if (!its || !its.length) return "muualla";
-    if (its.some((x) => !x.leftover && x.recipe_id && !readyById(x.recipe_id))) return "resepti";
+    if (its.some((x) => !x.leftover && !x.freezer_id && x.recipe_id && !readyById(x.recipe_id))) return "resepti";
+    if (its.some((x) => x.freezer_id && !readyById(x.recipe_id))) return "pakaste";
     if (its.some((x) => x.leftover)) return "tahteet";
     if (its.some((x) => readyById(x.recipe_id))) return "valmis";
     return "oma";
@@ -6111,7 +6287,7 @@
       if (n >= 2) w *= 0.4;
       if ((g === "kala" || g === "kasvis") && !n) w *= 1.8;           // viikkoon kalaa ja kasvisruokaa
     }
-    return w * seasonOf(r, day).w * (forgotten(r, day) ? 1.3 : 1);   // kevyt sesonkipainotus, unohtuneet suosikit
+    return w * seasonOf(r, day).w * (forgotten(r, day) ? 1.3 : 1) * fzBoost(r); // sesonki, unohtuneet suosikit, pakastimen aineet
   }
   // Unohtuneet suosikit (1.12.2026, käyttäjän valinta): Top-listan reseptit ja usein tehdyt (≥ TOP_CAND_MIN kertaa), joita ei ole
   // syöty FORGOT_DAYS päivään ennen ehdotettua päivää: ×1,3 ja kortissa "Unohtunut suosikki: viimeksi 7 viikkoa sitten".
@@ -6204,6 +6380,7 @@
     const meta = [r.prep_minutes ? esc(fmtTime(r.prep_minutes)) : "", tagIcons(r), s.meals > 1 ? `riittää ${s.meals} ateriaan` : ""].filter(Boolean).join(" · ");
     const left = (se ? `<span class="pm sseason">Sesongissa: ${esc(se)}</span>` : "") +
       (fg ? `<span class="pm sforgot">${ico("top")} Unohtunut suosikki: ${fg.last ? "viimeksi " + esc(relDays(fg.last)) : "ei syöty yli 6 viikkoon"}</span>` : "") +
+      fzSuggLine(r) +
       (s.slots.length ? `<span class="pm">${ico("tahteet")} tähteet: ${esc(s.slots.map(slotLabel).join(", "))}</span>` : "");
     const star = (r.tags || []).includes("top") ? ` <span class="pstar" title="Top-listalla">${ico("top")}</span>` : "", dis = suggBusy ? "disabled" : "";
     return `<div class="sugg" data-drag="s:${s.key}"><div class="sgh"><span>${ico("ehdota")} Ehdotus</span><button type="button" class="sgskip" data-sskip="${s.key}" ${dis}>Jätä tyhjäksi ✕</button></div>
@@ -6375,7 +6552,8 @@
   // before = rivit ennen muutosta (kopiot): puuttuvat lisätään takaisin samoilla id:illä, muuttuneet palautetaan.
   // added = muutoksessa lisätyt rivit (poistetaan). extra = { checks: [[avain, arvo]] ostoslistan rastit, sugg: ehdotusten tila }.
   const UNDO_MS = 8000;
-  const PLAN_COLS = ["day", "meal", "sort", "title", "recipe_id", "servings", "leftover", "leftover_of"];
+  const PLAN_COLS = ["day", "meal", "sort", "title", "recipe_id", "servings", "leftover", "leftover_of", "freezer_id", "thawed"];
+  const sameVal = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null); // thawed on taulukko
   const planSnap = (ids) => planItems.filter((x) => ids.includes(x.id)).map((x) => ({ ...x }));
   const suggSnap = () => ({ pick: new Map(suggPick), skip: new Set(suggSkip), pinned: new Set(suggPinned), asked: new Set(suggAsked), on: suggOn });
   function suggRestore(s) {
@@ -6406,7 +6584,7 @@
       if (error) err = error; else planItems.push(...data);
     }
     const upd = err ? [] : before.filter((x) => { const c = planItems.find((y) => y.id === x.id);
-      return c && PLAN_COLS.some((k) => (c[k] ?? null) !== (x[k] ?? null)); });
+      return c && PLAN_COLS.some((k) => !sameVal(c[k], x[k])); });
     if (upd.length) {
       const res = await Promise.all(upd.map((x) => { const { id, ...v } = planRow(x); return sb.from("meal_plan").update(v).eq("id", id).select().single(); }));
       for (const r of res) if (!r.error && r.data) planItems[planItems.findIndex((y) => y.id === r.data.id)] = r.data;
@@ -6624,7 +6802,10 @@
         : `<label for="piTitle" style="margin-top:0">Merkintä</label><input id="piTitle" maxlength="200" value="${esc(piState.title)}">
           <div class="lbl" style="margin:12px 0 6px">Valmisruoka? Valitse pääraaka-aine</div><div class="chips rmmain" id="piMain">${readyChips(piState.main, "data-pimain")}</div>
           <p class="hint" id="piMainHint">${piState.main ? "Tallentuu valmisruoaksi: muistetaan ja lasketaan tilastoihin." : "Ilman valintaa tavallinen oma merkintä."}</p>`}
-      ${it.leftover ? `<p class="hint"><span class="left">${ico("tahteet")} tähteet</span>${o ? " " + esc(`${dayShort(o.day)} ${MEAL_FROM[o.meal]}`) : ""}</p>
+      ${it.freezer_id ? `<p class="hint"><span class="left frz">${ico("pakastin")} pakastimesta</span>${(() => { const x = fzById(it.freezer_id);
+          return x ? " " + esc(`${x.name}${x.drawer ? ` · laatikko ${x.drawer}` : ""} · pakastimessa ${fzAmount(x)}`) : ""; })()}</p>
+        ${fzReturnable([it.id]).length ? `<p class="hint">Poisto palauttaa ruoan pakastimeen.</p>` : ""}`
+      : it.leftover ? `<p class="hint"><span class="left">${ico("tahteet")} tähteet</span>${o ? " " + esc(`${dayShort(o.day)} ${MEAL_FROM[o.meal]}`) : ""}</p>
         ${o && canEdit ? `<p class="hint">Tähteiden määrää muutetaan alkuperäisen ruoan kohdalta.
           <button type="button" class="link" data-act="orig">Muokkaa: ${esc(slotLabel(o))} ›</button></p>` : ""}` : ""}
       ${lefts.length && !piState.lo ? `<p class="hint">${ico("tahteet")} Tähteet: ${esc(lefts.map(slotLabel).join(", "))}</p>` : ""}
@@ -6796,19 +6977,571 @@
         if (b.dataset.with) ids.push(...lefts.map((x) => x.id));
         const before = planSnap([it.id, ...lefts.map((x) => x.id)]); // jäävien tähteiden viite palautetaan Kumoa-toiminnolla
         const checks = Object.entries(shopChecked).filter(([k]) => ids.some((id) => k.startsWith(id + ":")));
+        const fzBack = fzReturnable(ids); // tulevat pakastimesta varatut ateriat palautuvat pakastimeen (9.12.2026)
         b.disabled = true;
         const { error } = await sb.from("meal_plan").delete().in("id", ids);
         b.disabled = false;
         if (error) return msg($("piMsg"), "Poisto epäonnistui: " + error.message, true);
         planItems = planItems.filter((x) => !ids.includes(x.id)).map((x) => x.leftover_of === it.id ? { ...x, leftover_of: null } : x);
         for (const [k] of checks) delete shopChecked[k];
+        const fzOk = await fzReturn(fzBack, -1);
         back(fallback);
-        return toast(`Poistettu: ${titleOf(it)} – ${slotLabel(it)}${ids.length > 1 ? " ja tähteet" : ""}`, false, UNDO_MS,
-          () => restorePlan(before, [], { checks }, "Poisto peruttu."));
+        return toast(`Poistettu: ${titleOf(it)} – ${slotLabel(it)}${ids.length > 1 ? " ja tähteet" : ""}${fzOk.length ? " (palautettu pakastimeen)" : ""}`, false, UNDO_MS,
+          async () => { await restorePlan(before, [], { checks }, "Poisto peruttu."); if (await fzReturn(fzOk, 1)) planRerender(); });
       }
     }
   };
   $("piBack").onclick = () => { const it = piState && planItems.find((x) => x.id === piState.id); back(weekHash(mondayOf(it ? it.day : todayIso()))); };
+
+  // ---------- Pakastin (9.12.2026, käyttäjän pyyntö: erityisesti poronlihat ja pakastetut ruoat) ----------
+  // Taulu freezer_items: rivi = erä (laji, nimi, pakkauksia count, pakkauksen koko pack_qty + pack_unit, laatikko 1–7 (1 = ylin),
+  // pakastettu, käytä viimeistään, muistiinpano; pakastetulla ruoalla resepti tai valmisruoka recipe_id). count 0 = loppunut: rivi
+  // säilyy (Loppuneet-lista, viikkosuunnitelman viitteet). Otto ja palautus RPC:llä freezer_take (atominen, myös sulatusmuistutus).
+  // Viikkosuunnitelma: meal_plan.freezer_id = ateria pakastimesta (varataan lisättäessä: count − 1; tulevan aterian poisto palauttaa),
+  // meal_plan.thawed = pakasteet, jotka on otettu sulamaan tätä ateriaa varten (sulatusmuistutus kuitattu).
+  let freezer = [];
+  let fzVer = 0;                       // kasvaa, kun pakastin muuttuu (fzMatches-välimuisti)
+  let fzKind = null, fzQ = "";         // listan rajaus: laji tai "pian"; haku
+  let fzOutOpen = false;               // Loppuneet auki
+  const FZ_MODE_KEY = "kk_pakastin_nakyma";
+  let fzMode = "laji";
+  try { if (localStorage.getItem(FZ_MODE_KEY) === "laatikko") fzMode = "laatikko"; } catch {}
+  const FZ_DRAWERS = 7, FZ_SOON_DAYS = 30;
+  const FZ_KINDS = [["poro", "Poro", "poro"], ["ruoka", "Ruoat", "rasia"], ["liha", "Liha", "liha"], ["kana", "Kana", "kana"],
+    ["kala", "Kala", "kala"], ["marjat", "Marjat ja kasvikset", "marjat"], ["leipa", "Leivät ja leivonnaiset", "leipa"], ["muu", "Muut", "muut"]];
+  const FZ_KIND = Object.fromEntries(FZ_KINDS.map(([k, name, icon]) => [k, { name, icon }]));
+  const FZ_UNIT0 = { poro: "g", liha: "g", kana: "g", kala: "g", ruoka: "annos", marjat: "l", leipa: "kpl", muu: "" };
+  // Poron osat lomakkeen chippeinä. Reseptien ainesrivit tunnistetaan samoista sanoista (FZ_CUTS).
+  const FZ_PORO = ["Poron sisäfilee", "Poron ulkofilee", "Poron etuselkä", "Poron sisäpaisti", "Poron paisti", "Poron kaulakiekot",
+    "Poron käristys", "Poron jauheliha", "Kylmäsavuporo", "Poron luut"];
+  // Suositeltu säilytysaika kuukausina (laatu; pakaste on turvallinen pidempäänkin). Lähteet: Ruokavirasto (Hävikkiviikon
+  // säilyvyystaulukko: jauheliha 3–4 kk, kana paloina 9 kk, kalafileet 2–3 kk, valmiit ruoat 3–4 kk, marjat ja vihannekset 8 kk,
+  // leipä 3 kk) ja Martat (riista 6–8 kk, sianliha 4–6 kk, sisälmykset 2 kk, rasvainen kala 1 kk). Nimen säännöt ensin, sitten laji.
+  const FZ_KEEP_NAME = [[/jauhel/, 4, "jauheliha 3–4 kk"], [/savu|rouhe/, 3, "savustettu, tarkista myös pakkauksen päiväys"],
+    [/maksa|kieli|sydän|munuai/, 2, "sisälmykset 2 kk"], [/lohi|silak|muiku|muikku|makril|siika|siian|nieriä|taimen|ankeria/, 2, "rasvainen kala 1–3 kk"],
+    [/possu|sian|porsa|kassler|pekoni|makkara/, 4, "sianliha 4–6 kk"]];
+  const FZ_KEEP_KIND = { poro: [8, "riista 6–8 kk"], liha: [8, "naudan ja lampaan kokoliha 6–10 kk"], kana: [9, "kana 9 kk"],
+    kala: [3, "kala 2–3 kk"], ruoka: [4, "valmiit ruoat 3–4 kk"], marjat: [8, "marjat ja kasvikset 8 kk"], leipa: [3, "leipä ja leivonnaiset 3 kk"],
+    muu: [6, "noin 6 kk"] };
+  function fzKeep(kind, name) {
+    const n = String(name || "").toLowerCase(), r = FZ_KEEP_NAME.find(([re]) => re.test(n));
+    return r ? [r[1], r[2]] : FZ_KEEP_KIND[kind] || FZ_KEEP_KIND.muu;
+  }
+  function addMonths(iso, n) {
+    const d = dateOf(iso), day = d.getDate();
+    d.setDate(1); d.setMonth(d.getMonth() + n);
+    d.setDate(Math.min(day, new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate()));
+    return isoOf(d);
+  }
+
+  // ----- Data ja apurit -----
+  const fzVisible = () => !hidden.has("pakastin");
+  const fzQuery = () => sb.from("freezer_items").select("*").order("name");
+  const fzById = (id) => id ? freezer.find((x) => x.id === id) || null : null;
+  function fzPut(row) { const i = freezer.findIndex((x) => x.id === row.id); if (i >= 0) freezer[i] = row; else freezer.push(row); fzVer++; }
+  // Muiden laitteiden muutokset näkyviin: pakastimen avaus aina, etusivu enintään 15 s välein ja sovelluksen palatessa näkyviin.
+  let fzLoadedAt = 0;
+  async function refreshFreezer(force = true) {
+    if (!ready || !fzVisible() || (!force && Date.now() - fzLoadedAt < 15000)) return;
+    fzLoadedAt = Date.now();
+    const { data, error } = await fzQuery(); if (error) return;
+    const before = JSON.stringify(freezer);
+    freezer = data || [];
+    if (JSON.stringify(freezer) === before) return;
+    fzVer++;
+    if (currentView === "freezerView") renderFreezer(); else if (currentView === "homeView") renderHome();
+  }
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && ["homeView", "freezerView"].includes(currentView)) refreshFreezer(true);
+  });
+  // Viikkosuunnitelmaan varatut (pakastimesta lisätyt, tänään tai myöhemmin, ei vielä otettu sulamaan) ovat yhä pakastimessa.
+  const fzReserved = (x) => planItems.filter((it) => it.freezer_id === x.id && it.day >= todayIso() && !(it.thawed || []).includes(x.id));
+  const fzHave = (x) => x.count + fzReserved(x).length; // pakastimessa nyt
+  const fzActive = () => fzVisible() ? freezer.filter((x) => fzHave(x) > 0) : [];
+  const fzMealsActive = () => fzVisible() ? freezer.filter((x) => x.kind === "ruoka" && x.count > 0) : []; // vapaana viikkoon
+  const fzNum = (v) => String(Math.round(v * 100) / 100).replace(".", ",");
+  function fzPack(x) { // "500 g", "1,2 kg", "2 annosta", "1 l", "4 kpl"
+    if (!x.pack_unit || !x.pack_qty) return "";
+    const q = Number(x.pack_qty);
+    if (x.pack_unit === "g") return q >= 1000 ? fzNum(q / 1000) + " kg" : fzNum(q) + " g";
+    if (x.pack_unit === "annos") return fzNum(q) + (q === 1 ? " annos" : " annosta");
+    return fzNum(q) + " " + x.pack_unit;
+  }
+  const fzPkgs = (n) => n + (n === 1 ? " pakkaus" : " pakkausta");
+  function fzAmount(x, n) { if (n == null) n = fzHave(x); const p = fzPack(x); return p ? (n === 1 ? p : `${n} × ${p}`) : fzPkgs(n); }
+  const fzKg = (g) => g >= 1000 ? fzNum(Math.round(g / 100) / 10) + " kg" : Math.round(g) + " g";
+  const fzMonth = (iso) => `${+iso.slice(5, 7)}/${iso.slice(0, 4)}`;
+  function fzState(x) {
+    if (!x.use_by) return null;
+    const t = todayIso();
+    return x.use_by < t ? "yli" : x.use_by <= addDays(t, FZ_SOON_DAYS) ? "pian" : null;
+  }
+  const FZ_STATE = { pian: ["d-odota", "Käytä pian"], yli: ["d-pian", "Yli suositusajan"] };
+  const fzPill = (s) => s ? `<span class="dstate ${FZ_STATE[s][0]}"><span class="dd" aria-hidden="true"></span>${FZ_STATE[s][1]}</span>` : "";
+  const fzIcon = (x) => `<span class="pth emo" aria-hidden="true">${ico((FZ_KIND[x.kind] || FZ_KIND.muu).icon)}</span>`;
+  // Ensin pian vanhenevat, sitten vanhimmat pakastukset (käytetään ensin)
+  const fzOrder = (a, b) => (a.use_by || "9999").localeCompare(b.use_by || "9999") ||
+    (a.frozen_on || "9999").localeCompare(b.frozen_on || "9999") || a.name.localeCompare(b.name, "fi");
+  const fzRecipe = (x) => x.recipe_id ? recipes.find((r) => r.id === x.recipe_id) || readyById(x.recipe_id) : null;
+  const fzHay = (x) => [x.name, FZ_KIND[x.kind]?.name, x.notes, fzRecipe(x)?.title, x.drawer ? "laatikko " + x.drawer : "",
+    fzState(x) ? FZ_STATE[fzState(x)][1] : ""];
+  function fzRerender() {
+    if (currentView === "freezerView") renderFreezer();
+    else if (currentView === "homeView") renderHome();
+    else if (currentView === "planView") renderPlan();
+    else if (currentView === "planAddView") { renderPaFreezer(); renderPaReady(); }
+    else if (currentView === "detailView") { const r = recipes.find((x) => x.id === detailId); if (r) renderDetail(r); }
+  }
+  // Otto (n > 0) tai palautus (n < 0); opts.plan + opts.mark = aterian sulatusmuistutus kuitattu (true) / kuittaus peruttu (false).
+  async function fzTake(x, n, opts = {}) {
+    const { data, error } = await sb.rpc("freezer_take", { p_id: x.id, p_n: n, p_plan: opts.plan || null, p_mark: opts.mark ?? null });
+    if (error) return { error };
+    const cur = fzById(x.id); if (cur) { cur.count = data; fzVer++; }
+    if (opts.plan) {
+      const it = planItems.find((y) => y.id === opts.plan);
+      if (it) { const s = new Set(it.thawed || []); opts.mark ? s.add(x.id) : s.delete(x.id); it.thawed = s.size ? [...s] : null; }
+    }
+    return { count: data };
+  }
+
+  // ----- Etusivun kortti -----
+  function renderFreezerCard() {
+    if (!fzVisible()) return;
+    const act = fzActive(), n = act.reduce((a, x) => a + fzHave(x), 0);
+    const poroG = act.filter((x) => x.kind === "poro" && x.pack_unit === "g").reduce((a, x) => a + fzHave(x) * Number(x.pack_qty), 0);
+    const meals = act.filter((x) => x.kind === "ruoka").reduce((a, x) => a + fzHave(x), 0);
+    $("cnt_freezer").textContent = !n ? "Tyhjä – lisää pakasteita" : [fzPkgs(n), poroG ? "poroa " + fzKg(poroG) : "",
+      meals ? meals + (meals === 1 ? " ruoka" : " ruokaa") : ""].filter(Boolean).join(" · ");
+    const soon = act.filter(fzState), old = soon.some((x) => fzState(x) === "yli");
+    $("soon_freezer").innerHTML = soon.length ? `<span class="dd" aria-hidden="true"></span>Käytä pian: ${soon.length === 1 ? esc(soon[0].name) : soon.length + " pakastetta"}` : "";
+    $("soon_freezer").classList.toggle("hidden", !soon.length);
+    $("soon_freezer").classList.toggle("old", old);
+  }
+
+  // ----- Lista (lajeittain / laatikoittain) -----
+  function openFreezer() {
+    msg($("fzMsg"), "");
+    $("fzq").value = fzQ;
+    renderFreezer();
+    show("freezerView");
+    refreshFreezer();
+  }
+  function fzRow(x, noDrawer) {
+    const have = fzHave(x), res = fzReserved(x), s = fzState(x), rr = fzRecipe(x);
+    const meta = [esc(fzAmount(x, have)), x.drawer && !noDrawer ? `laatikko ${x.drawer}` : "", x.frozen_on ? `pakastettu ${fzMonth(x.frozen_on)}` : ""].filter(Boolean).join(" · ");
+    const m2 = [s ? fzPill(s) + ` <span class="fzd">${fiDate(x.use_by)}</span>` : x.use_by ? `käytä ${fzMonth(x.use_by)} mennessä` : "",
+      res.length ? `${ico("viikko")} varattu: ${esc(res.map((it) => dayShort(it.day)).join(", "))}` : ""].filter(Boolean).join(" · ");
+    const m3 = [rr && rr.title !== x.name ? esc(rr.title) : "", x.notes ? esc(x.notes) : ""].filter(Boolean).join(" · ");
+    const body = `<span class="t">${esc(x.name)}</span><span class="m">${meta}</span>${m2 ? `<span class="m fzm2">${m2}</span>` : ""}${m3 ? `<span class="m fzm3">${m3}</span>` : ""}`;
+    return `<div class="item card fzrow${s ? " fz-" + s : ""}">${fzIcon(x)}${canEdit ? `<button type="button" class="body fzopen" data-fzopen="${x.id}">${body}</button>`
+      : `<div class="body fzopen">${body}</div>`}${canEdit && x.count > 0 ? `<button type="button" class="fztake" data-fztake="${x.id}" aria-label="Otin yhden: ${esc(x.name)}" title="Otin yhden">−1</button>` : ""}</div>`;
+  }
+  function fzSummary(list) {
+    let g = 0, ann = 0, pk = 0;
+    for (const x of list) { const h = fzHave(x); pk += h; if (x.pack_unit === "g") g += h * Number(x.pack_qty); if (x.pack_unit === "annos") ann += h * Number(x.pack_qty); }
+    return [g ? fzKg(g) : "", ann ? fzNum(ann) + " annosta" : "", fzPkgs(pk)].filter(Boolean).join(" · ");
+  }
+  const fzHead = (icon, title, sub) => `<h3 class="fzh">${icon ? ico(icon) : ""}<span class="fzht">${esc(title)}</span>${sub ? `<span class="fzhs">${esc(sub)}</span>` : ""}</h3>`;
+  function renderFreezer() {
+    const act = fzActive(), ws = words(fzQ);
+    const kinds = FZ_KINDS.filter(([k]) => act.some((x) => x.kind === k)), soon = act.filter(fzState);
+    if (fzKind && fzKind !== "pian" && !kinds.some(([k]) => k === fzKind)) fzKind = null;
+    if (fzKind === "pian" && !soon.length) fzKind = null;
+    const chip = (k, icon, label, n, extra = "") => { const on = fzKind === k;
+      return `<button type="button" class="chip${on ? " on" : ""}${extra}" data-fzk="${k}" aria-pressed="${on}" aria-label="${esc(label)} ${n}" title="${esc(label)}">${icon}${on ? `<span>${esc(label)}</span>` : ""}<span class="n" aria-hidden="true">${n}</span></button>`; };
+    $("fzFilt").innerHTML = act.length ? [
+      `<button type="button" class="chip${!fzKind ? " on" : ""}" data-fzk="" aria-pressed="${!fzKind}">Kaikki</button>`,
+      soon.length ? chip("pian", `<span class="dstate d-odota"><span class="dd"></span></span>`, "Käytä pian", soon.length, " fzsoonchip") : "",
+      ...kinds.map(([k, label, icon]) => chip(k, ico(icon), label, act.filter((x) => x.kind === k).reduce((a, x) => a + fzHave(x), 0)))].join("") : "";
+    $("fzFilt").classList.toggle("hidden", !act.length);
+    $("fzMode").classList.toggle("hidden", !act.length);
+    for (const b of $("fzMode").querySelectorAll("[data-fzmode]")) { const on = b.dataset.fzmode === fzMode; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); }
+    $("fzSum").textContent = act.length ? fzSummary(act) : "";
+    const shown = act.filter((x) => (!fzKind || (fzKind === "pian" ? fzState(x) : x.kind === fzKind)) && matches(fzHay(x), ws));
+    let html = "";
+    if (!freezer.length) html = `<div class="card fzempty0"><p>${ico("pakastin")} Pakastin on vielä tyhjä.</p><p class="muted">${canEdit
+      ? "Lisää pakasteita +-napista. Poronlihoille on valmiit osat (sisäfilee, jauheliha…), ja reseptin sivulta voi pakastaa ruoan suoraan."
+      : "Muokkausoikeuden saanut perheenjäsen voi lisätä pakasteita."}</p></div>`;
+    else if (!shown.length) html = `<p class="muted center">${act.length ? "Ei osumia." : "Kaikki pakasteet on käytetty."}</p>`;
+    else if (fzMode === "laatikko") {
+      const all = !fzKind && !ws.length; // ilman rajausta myös tyhjät laatikot (vapaa tila näkyy)
+      for (let d = 1; d <= FZ_DRAWERS; d++) {
+        const its = shown.filter((x) => x.drawer === d).sort((a, b) => FZ_KINDS.findIndex(([k]) => k === a.kind) - FZ_KINDS.findIndex(([k]) => k === b.kind) || fzOrder(a, b));
+        if (!its.length && !all) continue;
+        html += `<div class="fzgrp">${fzHead(null, `Laatikko ${d}${d === 1 ? " · ylin" : d === FZ_DRAWERS ? " · alin" : ""}`, its.length ? fzSummary(its) : "")}${
+          its.length ? `<div class="list cols">${its.map((x) => fzRow(x, true)).join("")}</div>` : `<p class="fzempty">Tyhjä</p>`}</div>`;
+      }
+      const loose = shown.filter((x) => !x.drawer).sort(fzOrder);
+      if (loose.length) html += `<div class="fzgrp">${fzHead(null, "Laatikko ei tiedossa", fzSummary(loose))}<div class="list cols">${loose.map((x) => fzRow(x, true)).join("")}</div></div>`;
+    } else {
+      for (const [k, label, icon] of FZ_KINDS) {
+        const its = shown.filter((x) => x.kind === k).sort(fzOrder); if (!its.length) continue;
+        html += `<div class="fzgrp">${fzHead(icon, label, fzSummary(its))}<div class="list cols">${its.map((x) => fzRow(x)).join("")}</div></div>`;
+      }
+    }
+    $("fzList").innerHTML = html;
+    // Loppuneet (count 0): uusimmat ensin, muokkaaja voi täydentää (esim. kun poroa tulee lisää)
+    const out = freezer.filter((x) => fzHave(x) === 0 && matches(fzHay(x), ws) && (!fzKind || x.kind === fzKind))
+      .sort((a, b) => (b.updated_at || "").localeCompare(a.updated_at || "")).slice(0, 20);
+    $("fzOut").innerHTML = out.length ? `<button type="button" class="link fzouttg" data-fzout="1" aria-expanded="${fzOutOpen}">Loppuneet (${out.length}) ${fzOutOpen ? "▴" : "▾"}</button>${
+      fzOutOpen ? `<div class="list cols fzoutlist">${out.map((x) => `<div class="item card fzrow out">${fzIcon(x)}${canEdit
+        ? `<button type="button" class="body fzopen" data-fzopen="${x.id}"><span class="t">${esc(x.name)}</span><span class="m">loppui ${esc(shortDate((x.updated_at || "").slice(0, 10) || todayIso()))}${fzPack(x) ? " · " + esc(fzPack(x)) : ""} · napauta täydentääksesi</span></button>`
+        : `<div class="body fzopen"><span class="t">${esc(x.name)}</span></div>`}</div>`).join("")}</div>` : ""}` : "";
+  }
+  $("fzq").oninput = () => { fzQ = $("fzq").value; renderFreezer(); };
+  $("fzq").onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); $("fzq").blur(); } };
+  $("fzFilt").onclick = (e) => {
+    const b = e.target.closest("[data-fzk]"); if (!b) return;
+    fzKind = !b.dataset.fzk || fzKind === b.dataset.fzk ? null : b.dataset.fzk; // valitun napautus = kaikki
+    renderFreezer();
+  };
+  $("fzMode").onclick = (e) => {
+    const b = e.target.closest("[data-fzmode]"); if (!b) return;
+    fzMode = b.dataset.fzmode; try { localStorage.setItem(FZ_MODE_KEY, fzMode); } catch {}
+    renderFreezer();
+  };
+  $("newFzBtn").onclick = () => go(fzKind && FZ_KIND[fzKind] ? `#/pakastin/uusi/${fzKind}` : "#/pakastin/uusi");
+  const fzListClick = async (e) => {
+    const t = e.target.closest("[data-fztake]");
+    if (t) { const x = fzById(t.dataset.fztake); if (x) fzTakeOne(x, t); return; }
+    const o = e.target.closest("[data-fzopen]");
+    if (o && canEdit) return go(`#/pakastin/${o.dataset.fzopen}`);
+    if (e.target.closest("[data-fzout]")) { fzOutOpen = !fzOutOpen; renderFreezer(); }
+  };
+  $("fzList").onclick = fzListClick;
+  $("fzOut").onclick = fzListClick;
+  async function fzTakeOne(x, btn) {
+    btn.disabled = true;
+    const r = await fzTake(x, 1);
+    btn.disabled = false;
+    if (r.error) return toast("Otto epäonnistui: " + r.error.message, true, 5000);
+    fzRerender();
+    const left = fzHave(x);
+    toast(left ? `Otettu: ${x.name} (jäljellä ${fzAmount(x, left)})` : `Otettu viimeinen: ${x.name}`, false, UNDO_MS, async () => {
+      const u = await fzTake(x, -1);
+      if (u.error) return toast("Kumoaminen epäonnistui: " + u.error.message, true, 5000);
+      fzRerender(); toast("Otto peruttu.", false, 2500);
+    });
+  }
+  // Etusivun haun tulosrivi
+  const fzSearchItem = (x) => `<button type="button" class="item card fzrow" data-fzgo="${x.id}">${fzIcon(x)}<span class="body"><span class="t">${esc(x.name)}</span>
+    <span class="m">${esc(fzAmount(x))}${x.drawer ? ` · laatikko ${x.drawer}` : ""}</span></span></button>`;
+
+  // ----- Lisäys ja muokkaus -----
+  let fzEdit = null;  // { id, kind, recipe_id, count, drawer, useTouched, cut }
+  let fzLast = {};    // uuden pakasteen oletukset istunnon ajan (laji, laatikko, pakastuspäivä, muistiinpano): sarjan lisäys nopeasti
+  function fzInitFor(r) { // reseptin sivulta "Pakastimeen": pakastettu ruoka, oletuksena perheen ateria-annos (ppm) per rasia
+    return { kind: "ruoka", recipe_id: r.id, name: r.title, qty: fzNum(ppm), unit: "annos", fromRecipe: r.id };
+  }
+  function openFreezerEditor(x, init = {}) {
+    const kind = x ? x.kind : init.kind || fzLast.kind || "poro";
+    fzEdit = { id: x ? x.id : null, kind, recipe_id: x ? x.recipe_id : init.recipe_id || null, count: x ? x.count : 1,
+      drawer: x ? x.drawer : fzLast.drawer ?? null, useTouched: x ? !!x.use_by : false, fromRecipe: init.fromRecipe || null };
+    $("fzTitle").textContent = x ? "Muokkaa pakastetta" : "Lisää pakastimeen";
+    $("fz_name").value = x ? x.name : init.name || "";
+    $("fz_qty").value = x ? (x.pack_qty ? fzNum(Number(x.pack_qty)) : "") : init.qty || "";
+    $("fz_unit").value = x ? x.pack_unit || "" : init.unit ?? FZ_UNIT0[kind] ?? "";
+    $("fz_frozen").value = x ? x.frozen_on || "" : fzLast.frozen_on || todayIso();
+    $("fz_useby").value = x ? x.use_by || "" : "";
+    $("fz_notes").value = x ? x.notes || "" : fzLast.notes || "";
+    $("fzNextBtn").classList.toggle("hidden", !!x || !!init.fromRecipe);
+    $("fzCancel2").classList.toggle("hidden", !x && !init.fromRecipe); // uudella "Tallenna ja seuraava" tilalla (Peruuta yläpalkissa)
+    $("fzDelWrap").classList.toggle("hidden", !x);
+    msg($("fzFormMsg"), "");
+    renderFzRecipes();
+    renderFzForm();
+    if (!x) fzAutoUse();
+    fzSnap = fzFormState();
+    show("freezerEditView");
+  }
+  const fzFormState = () => JSON.stringify([fzEdit && fzEdit.kind, fzEdit && fzEdit.recipe_id, fzEdit && fzEdit.count, fzEdit && fzEdit.drawer,
+    ...["fz_name", "fz_qty", "fz_unit", "fz_frozen", "fz_useby", "fz_notes"].map((id) => $(id).value)]);
+  function renderFzRecipes() { // pakastetun ruoan resepti tai valmisruoka (valinnainen)
+    const opt = (r) => `<option value="${r.id}" ${r.id === fzEdit.recipe_id ? "selected" : ""}>${esc(r.title)}</option>`;
+    const byT = (a, b) => a.title.localeCompare(b.title, "fi");
+    const lost = fzEdit.recipe_id && !recipes.some((r) => r.id === fzEdit.recipe_id) && !readyById(fzEdit.recipe_id);
+    $("fz_recipe").innerHTML = `<option value="">– ei reseptiä –</option>${lost ? `<option value="${fzEdit.recipe_id}" selected>(resepti ei näkyvissä)</option>` : ""}${
+      readyMeals.length ? `<optgroup label="Valmisruoat">${readyMeals.slice().sort(byT).map(opt).join("")}</optgroup>` : ""}<optgroup label="Reseptit">${
+      recipes.slice().sort(byT).map(opt).join("")}</optgroup>`;
+  }
+  const FZ_PH = { poro: "esim. Poron jauheliha", ruoka: "esim. Porosoppa", liha: "esim. Naudan jauheliha", kana: "esim. Broilerin fileet",
+    kala: "esim. Lohifilee", marjat: "esim. Mustikat", leipa: "esim. Ruisleipä", muu: "esim. Jäätelö" };
+  const FZ_QPH = { g: "esim. 500", annos: "esim. 2", l: "esim. 1", kpl: "esim. 4", "": "" };
+  function renderFzForm() {
+    $("fz_name").placeholder = FZ_PH[fzEdit.kind] || "";
+    $("fz_qty").placeholder = FZ_QPH[$("fz_unit").value] ?? "";
+    $("fzKinds").innerHTML = FZ_KINDS.map(([k, label, icon]) => `<button type="button" class="chip ${k === fzEdit.kind ? "on" : ""}" data-fzkind="${k}" aria-pressed="${k === fzEdit.kind}">${ico(icon)} ${label}</button>`).join("");
+    const name = $("fz_name").value.trim().toLowerCase();
+    $("fzCutsWrap").classList.toggle("hidden", fzEdit.kind !== "poro");
+    $("fzCuts").innerHTML = FZ_PORO.map((n) => { const on = n.toLowerCase() === name, l = n.replace(/^Poron /, "");
+      return `<button type="button" class="chip ${on ? "on" : ""}" data-fzcut="${esc(n)}" aria-pressed="${on}">${esc(l.charAt(0).toUpperCase() + l.slice(1))}</button>`; }).join("");
+    $("fzRecWrap").classList.toggle("hidden", fzEdit.kind !== "ruoka");
+    $("fzCount").textContent = fzEdit.count;
+    $("fzDrawers").innerHTML = [...Array(FZ_DRAWERS)].map((_, i) => i + 1).map((d) =>
+      `<button type="button" class="chip ${d === fzEdit.drawer ? "on" : ""}" data-fzd="${d}" aria-pressed="${d === fzEdit.drawer}" aria-label="Laatikko ${d}${d === 1 ? " (ylin)" : d === FZ_DRAWERS ? " (alin)" : ""}">${d}</button>`).join("") +
+      `<button type="button" class="chip ${fzEdit.drawer == null ? "on" : ""}" data-fzd="" aria-pressed="${fzEdit.drawer == null}" aria-label="Laatikko ei tiedossa">?</button>`;
+    fzUseHint();
+  }
+  // Käytä viimeistään = pakastuspäivä + suositus (lajin ja nimen mukaan), kunnes käyttäjä muuttaa sitä itse
+  function fzAutoUse() {
+    if (fzEdit.useTouched) return fzUseHint();
+    const fr = $("fz_frozen").value;
+    $("fz_useby").value = fr ? addMonths(fr, fzKeep(fzEdit.kind, $("fz_name").value)[0]) : "";
+    fzUseHint();
+  }
+  function fzUseHint() {
+    const [m, label] = fzKeep(fzEdit.kind, $("fz_name").value), u = $("fz_useby").value;
+    $("fzUseHint").textContent = `Suositeltu säilytysaika ${m} kk (${label}). Pakaste on turvallinen pidempäänkin, mutta laatu heikkenee.${
+      u && fzEdit.useTouched ? "" : $("fz_frozen").value ? "" : " Ilman pakastuspäivää käytä viimeistään -päivä jää tyhjäksi."}`;
+  }
+  $("fzForm").onclick = (e) => {
+    const k = e.target.closest("[data-fzkind]");
+    if (k) {
+      const old = fzEdit.kind; fzEdit.kind = k.dataset.fzkind;
+      if (FZ_UNIT0[old] === $("fz_unit").value && !$("fz_qty").value) $("fz_unit").value = FZ_UNIT0[fzEdit.kind]; // yksikkö lajin mukaan, jos kokoa ei ole annettu
+      if (fzEdit.kind !== "ruoka") fzEdit.recipe_id = null;
+      renderFzRecipes(); renderFzForm(); fzAutoUse(); return;
+    }
+    const c = e.target.closest("[data-fzcut]");
+    if (c) { $("fz_name").value = c.dataset.fzcut; renderFzForm(); fzAutoUse(); return; }
+    const n = e.target.closest("[data-fzc]");
+    if (n) { fzEdit.count = Math.min(999, Math.max(0, fzEdit.count + +n.dataset.fzc)); $("fzCount").textContent = fzEdit.count; return; }
+    const d = e.target.closest("[data-fzd]");
+    if (d) { fzEdit.drawer = d.dataset.fzd ? +d.dataset.fzd : null; renderFzForm(); }
+  };
+  $("fz_name").oninput = () => { renderFzForm(); fzAutoUse(); };
+  $("fz_frozen").onchange = fzAutoUse;
+  $("fz_unit").onchange = () => { $("fz_qty").placeholder = FZ_QPH[$("fz_unit").value] ?? ""; };
+  $("fz_useby").onchange = () => { fzEdit.useTouched = !!$("fz_useby").value; fzUseHint(); };
+  $("fz_recipe").onchange = () => {
+    const prev = fzRecipe({ recipe_id: fzEdit.recipe_id }), id = $("fz_recipe").value || null, r = fzRecipe({ recipe_id: id });
+    fzEdit.recipe_id = id;
+    if (r && (!$("fz_name").value.trim() || (prev && $("fz_name").value.trim() === prev.title))) $("fz_name").value = r.title;
+    renderFzForm(); fzAutoUse();
+  };
+  $("fzCancel").onclick = () => back(fzEdit && fzEdit.fromRecipe ? `#/resepti/${fzEdit.fromRecipe}` : "#/pakastin");
+  $("fzForm").onsubmit = (e) => { e.preventDefault(); saveFreezer(false); };
+  $("fzNextBtn").onclick = () => saveFreezer(true);
+  async function saveFreezer(next) {
+    const name = $("fz_name").value.trim().replace(/\s+/g, " ");
+    if (!name) { $("fz_name").focus(); return msg($("fzFormMsg"), "Kirjoita pakasteen nimi.", true); }
+    const qRaw = $("fz_qty").value.trim(), unit = $("fz_unit").value, qty = qRaw ? parseNum(qRaw) : null;
+    if (qRaw && !(qty > 0 && qty <= 100000)) return msg($("fzFormMsg"), "Tarkista pakkauksen koko (esim. 500 tai 1,5).", true);
+    if (qty && !unit) return msg($("fzFormMsg"), "Valitse pakkauksen koon yksikkö.", true);
+    if (unit && !qty) return msg($("fzFormMsg"), "Kirjoita pakkauksen koko tai valitse yksiköksi –.", true);
+    const frozen = $("fz_frozen").value || null, useBy = $("fz_useby").value || null;
+    if (frozen && useBy && useBy < frozen) return msg($("fzFormMsg"), "Käytä viimeistään -päivä on ennen pakastuspäivää.", true);
+    const row = { kind: fzEdit.kind, name, recipe_id: fzEdit.kind === "ruoka" ? fzEdit.recipe_id : null, count: fzEdit.count,
+      pack_qty: qty || null, pack_unit: qty ? unit : null, drawer: fzEdit.drawer, frozen_on: frozen, use_by: useBy,
+      notes: $("fz_notes").value.trim() || null };
+    const btns = [$("fzSaveBtn"), $("fzNextBtn")]; btns.forEach((b) => { b.disabled = true; });
+    const isNew = !fzEdit.id;
+    const { data, error } = isNew ? await sb.from("freezer_items").insert(row).select().single()
+      : await sb.from("freezer_items").update(row).eq("id", fzEdit.id).select().single();
+    btns.forEach((b) => { b.disabled = false; });
+    if (error) return msg($("fzFormMsg"), "Tallennus epäonnistui: " + error.message, true);
+    fzPut(data);
+    if (isNew) fzLast = { kind: row.kind, drawer: row.drawer, frozen_on: frozen && frozen !== todayIso() ? frozen : null, notes: row.notes };
+    if (next) { // sama laji, laatikko, päivät ja muistiinpano; uusi nimi ja koko
+      $("fz_name").value = ""; $("fz_qty").value = ""; fzEdit.count = 1; fzEdit.useTouched = false;
+      if (row.kind === "ruoka") fzEdit.recipe_id = null;
+      msg($("fzFormMsg"), "");
+      renderFzRecipes(); renderFzForm(); fzAutoUse();
+      fzSnap = fzFormState();
+      window.scrollTo(0, 0); $("fz_name").focus();
+      return toast(`Tallennettu: ${name} (${fzAmount(data, data.count)}). Lisää seuraava.`, false, 4000);
+    }
+    markClean();
+    back(fzEdit.fromRecipe ? `#/resepti/${fzEdit.fromRecipe}` : "#/pakastin");
+    toast(isNew ? `Lisätty pakastimeen: ${name}${data.drawer ? `, laatikko ${data.drawer}` : ""}` : `Tallennettu: ${name}`, false, 3500);
+  }
+  $("fzDelBtn").onclick = async () => {
+    const x = fzById(fzEdit && fzEdit.id); if (!x) return;
+    $("fzDelBtn").disabled = true;
+    const { error } = await sb.from("freezer_items").delete().eq("id", x.id);
+    $("fzDelBtn").disabled = false;
+    if (error) return msg($("fzFormMsg"), "Poisto epäonnistui: " + error.message, true);
+    freezer = freezer.filter((y) => y.id !== x.id); fzVer++;
+    const refs = planItems.filter((it) => it.freezer_id === x.id).map((it) => it.id); // FK on delete set null
+    planItems = planItems.map((it) => it.freezer_id === x.id ? { ...it, freezer_id: null } : it);
+    markClean();
+    back("#/pakastin");
+    toast(`Poistettu: ${x.name}`, false, UNDO_MS, async () => {
+      const { data, error: e2 } = await sb.from("freezer_items").insert({ ...x }).select().single();
+      if (e2) return toast("Kumoaminen epäonnistui: " + e2.message, true, 5000);
+      fzPut(data);
+      if (refs.length) {
+        await sb.from("meal_plan").update({ freezer_id: x.id }).in("id", refs);
+        planItems = planItems.map((it) => refs.includes(it.id) ? { ...it, freezer_id: x.id } : it);
+      }
+      fzRerender(); toast("Poisto peruttu.", false, 2500);
+    });
+  };
+
+  // ----- Pakasteet resepteissä -----
+  // Pakaste ↔ reseptin ainesrivi: lihan osa (FZ_CUTS) ja eläin (FZ_SPECIES; eläimen tagi reseptissä riittää, esim. Makaronilaatikon
+  // "jauhelihaa" + tagi poro), muut nimen sanat sanan alusta (siStem). Vähintään yhden ehdon pitää löytyä rivin tekstistä.
+  const FZ_SPECIES = [[/^(poro|poron|poronvasan|renna)/, /poro|renna/, "poro"], [/^(naud|härä)/, /naud|härä/, "nauta"],
+    [/^(lamp|karits)/, /lamp|karits/, "lammas"], [/^(kana|broiler)/, /kana|broiler/, "kana"], [/^hirv/, /hirv/, null],
+    [/^(possu|sian|porsa)/, /possu|sian|porsa/, null]];
+  const FZ_CUTS = [/sisäfile/, /ulkofile/, /etuselk/, /sisäpaist/, /(kaula|niska)kiek/, /käristy|käriste/, /jauhel/, /savu|rouhe/,
+    /luu/, /kare/, /lapa|lavan/, /kyljy/, /potka/, /paisti/, /file/];
+  const FZ_STOP = new Set(["pakastettu", "pakastetut", "pakastettua", "pakaste", "pakasteet", "kotitekoinen", "kotitekoiset", "oma", "omat",
+    "pussi", "pussissa", "rasia", "rasiassa", "pala", "palat", "palana", "paloina", "kpl", "ja", "tai", "kylmä", "iso", "pieni", "luomu"]);
+  const fzWordRe = (w) => new RegExp(w.length >= 5 ? siStem(w) : "(^|[^a-zåäö])" + siStem(w));
+  const fzTermCache = new Map();
+  function fzTerms(x) {
+    const c = fzTermCache.get(x.id); if (c && c.n === x.name && c.k === x.kind) return c.t;
+    const t = [], species = (w) => FZ_SPECIES.find(([re]) => re.test(w));
+    const add = (w) => { if (w.length < 3 || FZ_STOP.has(w)) return; const sp = species(w);
+      t.push(sp ? { re: sp[1], tag: sp[2] } : { re: fzWordRe(w) }); };
+    for (const w of x.name.toLowerCase().split(/[^a-zåäö0-9]+/).filter(Boolean)) {
+      if (FZ_STOP.has(w)) continue;
+      const cut = FZ_CUTS.find((re) => re.test(w));
+      if (!cut) { add(w); continue; }
+      const m = cut.exec(w), pre = w.slice(0, m.index), post = w.slice(m.index + m[0].length);
+      t.push({ re: cut });
+      if (pre) add(pre);                                     // "lohifilee" → lohi + file
+      const sp = post && species(post); if (sp) t.push({ re: sp[1], tag: sp[2] }); // "kylmäsavuporo" → savu + poro
+    }
+    const kindSp = { poro: FZ_SPECIES[0], kana: FZ_SPECIES[3] }[x.kind];
+    if (kindSp && !t.some((y) => y.tag === kindSp[2])) t.push({ re: kindSp[1], tag: kindSp[2] });
+    fzTermCache.set(x.id, { n: x.name, k: x.kind, t });
+    return t;
+  }
+  function fzLineHit(x, low, r) {
+    const terms = fzTerms(x); if (!terms.length) return false;
+    let text = false;
+    for (const t of terms) {
+      const byText = t.re.test(low);
+      if (!byText && !(t.tag && (r.tags || []).includes(t.tag))) return false;
+      if (byText) text = true;
+    }
+    return text;
+  }
+  function fzNeed(x, line, f) { // montako pakkausta rivi tarvitsee (g ↔ g, kpl ↔ kpl), muuten 1
+    const p = shopParse(line), q = Number(x.pack_qty) || 0, v = p.hi ?? p.lo;
+    let n = 1;
+    if (q && v != null && ((p.unit === "g" && x.pack_unit === "g") || (!p.unit && x.pack_unit === "kpl"))) n = Math.ceil(v * f / q - 1e-9);
+    return Math.max(1, n);
+  }
+  const fzCache = new Map();
+  // Reseptin ainesten osumat pakastimeen (ei pakastettuja ruokia): [{ x, n, line, more }]; paras erä riviä kohden (fzOrder)
+  function fzMatches(r, f = 1) {
+    if (!fzVisible()) return [];
+    const key = r.id + "|" + f, c = fzCache.get(key);
+    if (c && c.v === fzVer && c.u === r.updated_at) return c.res;
+    const cand = freezer.filter((x) => x.kind !== "ruoka" && x.count > 0), byItem = new Map();
+    if (cand.length) for (const raw of r.ingredients || []) {
+      const line = asText(raw); if (!line || isSub(line)) continue;
+      const low = line.toLowerCase(), hits = cand.filter((x) => fzLineHit(x, low, r)).sort(fzOrder);
+      if (!hits.length) continue;
+      const x = hits[0], prev = byItem.get(x.id);
+      byItem.set(x.id, { x, n: Math.min(x.count, Math.max(prev ? prev.n : 0, fzNeed(x, line, f))), line, more: hits.length - 1 });
+    }
+    const res = [...byItem.values()];
+    fzCache.set(key, { v: fzVer, u: r.updated_at, res });
+    return res;
+  }
+  const fzMealsOf = (r) => fzVisible() ? freezer.filter((x) => x.kind === "ruoka" && x.recipe_id === r.id && fzHave(x) > 0).sort(fzOrder) : [];
+  function fzBoxHtml(r, f) {
+    if (!fzVisible()) return "";
+    const meals = fzMealsOf(r), ms = fzMatches(r, f);
+    if (!meals.length && !ms.length) return "";
+    const row = (x, extra) => `<li><button type="button" class="fzlink" data-gofz="${x.id}">${esc(x.name)}</button><span class="fzbm"> · ${
+      esc(fzAmount(x))}${x.drawer ? ` · laatikko ${x.drawer}` : ""}${extra || ""}</span>${fzState(x) ? " " + fzPill(fzState(x)) : ""}</li>`;
+    return `<div class="frzbox">${meals.length ? `<div class="fzbh">${ico("pakastin")} Valmiina pakastimessa</div><ul>${meals.map((x) =>
+        row(x, x.frozen_on ? ` · pakastettu ${esc(shortDate(x.frozen_on))}` : "")).join("")}</ul>` : ""}${
+      ms.length ? `<div class="fzbh">${ico("pakastin")} Aineksia pakastimessa</div><ul>${ms.map((m) =>
+        row(m.x, m.n > 1 ? ` · tähän ${m.n} pakkausta` : "")).join("")}</ul>` : ""}</div>`;
+  }
+  // Ruokaehdotukset: pakastimessa olevien aineiden reseptit hieman useammin, pian vanhenevien selvästi useammin
+  function fzBoost(r) {
+    const ms = fzMatches(r); if (!ms.length) return 1;
+    return ms.some((m) => fzState(m.x)) ? 1.8 : 1.3;
+  }
+  function fzSuggLine(r) {
+    const ms = fzMatches(r); if (!ms.length) return "";
+    const soon = ms.some((m) => fzState(m.x));
+    return `<span class="pm sfrz">${ico("pakastin")} Pakastimesta: ${esc(ms.slice(0, 2).map((m) => m.x.name).join(", "))}${soon ? " (käytä pian)" : ""}</span>`;
+  }
+
+  // ----- Viikkosuunnitelma: ruoka pakastimesta ja sulatusmuistutus -----
+  function renderPaFreezer() {
+    const list = !canEdit || hidden.has("viikko") ? [] : fzMealsActive().sort(fzOrder);
+    $("paFrzWrap").classList.toggle("hidden", !list.length);
+    $("paFrz").innerHTML = list.map((x) => `<button type="button" class="chip" data-fzadd="${x.id}" aria-label="Lisää pakastimesta: ${esc(x.name)}, ${esc(fzAmount(x, x.count))}">${
+      ico("rasia")} ${esc(x.name)}${fzState(x) ? ` <span class="dstate ${FZ_STATE[fzState(x)][0]}" title="${FZ_STATE[fzState(x)][1]}"><span class="dd"></span></span>` : ""}<span class="fzcn">${x.count}</span></button>`).join("");
+  }
+  $("paFrz").onclick = (e) => { const b = e.target.closest("[data-fzadd]"); const x = b && fzById(b.dataset.fzadd); if (x) addFromFreezer(x, b); };
+  async function addFromFreezer(x, btn) {
+    const day = paDay, meal = paMeal, rm = readyById(x.recipe_id), r = x.recipe_id && !rm ? recipes.find((y) => y.id === x.recipe_id) : null;
+    btn.disabled = true;
+    // Linkitetty resepti = tähde (ei valmistuskerta eikä ostoslistalle), valmisruoka = valmisruoka, muuten oma merkintä
+    const row = { day, meal, title: (rm || r)?.title || x.name, recipe_id: x.recipe_id || null, leftover: !!x.recipe_id && !rm,
+      freezer_id: x.id, sort: nextSort(day, meal) };
+    const { data, error } = await sb.from("meal_plan").insert(row).select().single();
+    if (error) { btn.disabled = false; return msg($("paMsg"), "Tallennus epäonnistui: " + error.message, true); }
+    planItems.push(data);
+    const t = await fzTake(x, 1);
+    btn.disabled = false;
+    if (t.error) { // varaus ei onnistunut → ateria pois
+      await sb.from("meal_plan").delete().eq("id", data.id); planItems = planItems.filter((y) => y.id !== data.id);
+      return msg($("paMsg"), "Pakastimen päivitys epäonnistui: " + t.error.message, true);
+    }
+    back(weekHash(mondayOf(day)));
+    toast(`Lisätty pakastimesta: ${x.name} – ${slotLabel(data)}`, false, UNDO_MS, async () => {
+      await restorePlan([], [data.id], null, "Lisäys peruttu.");
+      if (await fzReturn([x.id], -1)) planRerender();
+    });
+  }
+  // Poistettavat tulevat ateriat, jotka on varattu pakastimesta (ei vielä otettu sulamaan) → pakasteiden id:t palautettavaksi
+  const fzReturnable = (ids) => planItems.filter((it) => ids.includes(it.id) && it.freezer_id && it.day >= todayIso() &&
+    !(it.thawed || []).includes(it.freezer_id) && fzById(it.freezer_id)).map((it) => it.freezer_id);
+  // sign −1 = palautus pakastimeen, 1 = otto (Kumoa). Palauttaa onnistuneet id:t.
+  async function fzReturn(ids, sign) {
+    const ok = [];
+    for (const id of ids || []) { const x = fzById(id); if (x && !(await fzTake(x, sign)).error) ok.push(id); }
+    return ok;
+  }
+  const MEAL_TO = { lounas: "lounaaseen", paivallinen: "päivälliseen" };
+  function fzThawFor(it) {
+    if (!fzVisible()) return [];
+    const done = new Set(it.thawed || []);
+    if (it.freezer_id) { const x = fzById(it.freezer_id); return x && !done.has(x.id) ? [{ x, n: 0 }] : []; } // varattu jo lisättäessä
+    const r = !it.leftover && recipeOf(it); if (!r) return [];
+    const f = r.servings && it.servings ? it.servings / r.servings : 1;
+    return fzMatches(r, f).filter((m) => !done.has(m.x.id));
+  }
+  // Päivän kortissa seuraavan päivän aterioiden pakasteet (tänään myös tämän päivän, jos vielä ottamatta).
+  function fzThawHtml(day, withToday) {
+    if (!fzVisible() || hidden.has("viikko")) return "";
+    const t0 = todayIso(), days = withToday ? [day, addDays(day, 1)] : [addDays(day, 1)], rows = [];
+    for (const d of days) for (const m of Object.keys(MEALS)) for (const it of slotItems(d, m)) for (const t of fzThawFor(it)) rows.push({ it, d, m, ...t });
+    if (!rows.length) return "";
+    const when = (d, m) => `${d === t0 ? "Tämän päivän" : d === addDays(t0, 1) ? "Huomisen" : dayLabel(d)} ${MEAL_TO[m]}`;
+    return `<div class="thaw"><div class="thh">${ico("pakastin")} Ota sulamaan</div>${rows.map(({ it, d, m, x, n }) => {
+      const what = n ? (n > 1 ? `${n} × ${fzPack(x) || "pakkaus"}` : fzPack(x)) : fzPack(x);
+      const dish = it.freezer_id ? "" : ` · ${titleOf(it)}`; // pakastimesta lisätty ateria on itse pakaste
+      return `<div class="thr"><span class="tht"><b>${esc(x.name)}</b>${what ? ` <span class="thq">${esc(what)}</span>` : ""}${x.drawer ? ` · laatikko ${x.drawer}` : ""}
+        <span class="thf">${esc(when(d, m) + dish)}</span></span>${
+        canEdit ? `<button type="button" class="thok" data-thaw="${it.id}|${x.id}|${n}" aria-label="Otettu sulamaan: ${esc(x.name)}">✓ Otettu</button>` : ""}</div>`;
+    }).join("")}</div>`;
+  }
+  async function fzThawAct(v, btn) {
+    const [pid, xid, ns] = v.split("|"), n = +ns || 0, x = fzById(xid), it = planItems.find((y) => y.id === pid);
+    if (!x || !it || !canEdit) return;
+    btn.disabled = true;
+    const r = await fzTake(x, n, { plan: it.id, mark: true });
+    if (r.error) { btn.disabled = false; return toast("Tallennus epäonnistui: " + r.error.message, true, 5000); }
+    fzRerender();
+    const left = fzHave(x);
+    toast(`Otettu sulamaan: ${x.name}${n > 1 ? ` (${n} pakkausta)` : ""}${n ? ` · pakastimessa ${left ? fzAmount(x, left) : "ei enää"}` : ""}`, false, UNDO_MS, async () => {
+      const u = await fzTake(x, -n, { plan: it.id, mark: false });
+      if (u.error) return toast("Kumoaminen epäonnistui: " + u.error.message, true, 5000);
+      fzRerender(); toast("Peruttu.", false, 2500);
+    });
+  }
 
   // ---------- Käynnistys ----------
   sb.auth.getSession().then(({ data }) => { if (!data.session) show("authView"); });
