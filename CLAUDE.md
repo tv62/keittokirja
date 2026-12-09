@@ -172,10 +172,23 @@ sovellusta, tietokantaa tai sääntöjä.** Vastaa käyttäjälle suomeksi.
     Ilman ehdokkaita lyhyt selitys. Lukijalle ei näy.
   - **Syöntitilastot** (käyttäjän valinta 1.12.2026: avautuu napista viikkosuunnitelman alaosassa, oma sivu `#/viikko/tilastot`, kaikille
     jotka näkevät viikkosuunnitelman): aikaväli 12 kk / Koko historia (muistetaan laitteella); ruudut ateriaa viikkosuunnitelmassa · eri
-    reseptiä · uutta reseptiä kokeiltu (historian aikana keittokirjaan lisätty ja tehty) · aterioista tähteitä %; Eniten tehdyt (10,
-    valmistuskerrat; omat merkinnät kuten "Pizza ulkoa" harmaina; reseptin nimi avaa reseptin), Pääraaka-aineet (kala, kana, liha, poro,
-    kasvis, muu tagien mukaan), Kuukausittain-taulukko (ateriat + pääraaka-aineet, uusin ensin) ja päivällisten keskimääräinen
-    valmistusaika arkena / viikonloppuna. Tähteet eivät ole valmistuskertoja.
+    reseptiä · uutta reseptiä kokeiltu (historian aikana keittokirjaan lisätty ja tehty) · aterioista tähteitä %; **Mistä ateriat tulevat**
+    (9.12.2026: taulukko Lounaat / Päivälliset / Kaikki, osuudet riveittäin Resepti · Tähteet · Valmisruoka · Oma merkintä · Syöty muualla;
+    jokainen lounas ja päivällinen historian alusta eiliseen, **tyhjä ateria = syöty muualla**, koska käyttäjä ei merkitse ulkona syötyjä);
+    Eniten tehdyt (10, valmistuskerrat; valmisruoat tavallisina riveinä merkillä "valmisruoka", omat merkinnät harmaina; reseptin nimi avaa
+    reseptin), Pääraaka-aineet (kala, kana, liha, poro, kasvis, muu tagien mukaan; valmisruoat mukana), Kuukausittain-taulukko (ateriat,
+    valmisruoat jos niitä on, pääraaka-aineet; uusin ensin) ja päivällisten keskimääräinen valmistusaika arkena / viikonloppuna (ei valmisruokia).
+    Tähteet eivät ole valmistuskertoja.
+  - **Valmisruoat** (käyttäjän päätökset 9.12.2026): käsin lisätyt ateriat ilman ohjetta (esim. kalapuikot) voi tallentaa valmisruoaksi, jotta
+    ne muistetaan ja lasketaan tilastoihin. **Yksi tyyppi "valmisruoka"** (ei erikseen kotiruokaa ilman ohjetta eikä ulkona syötyä).
+    Pääraaka-aine **kala, kana, liha, kasvis tai muu** (ei poroa). Ruoan lisäyssivun kentässä "Valmisruoka tai oma merkintä": valmisruoat
+    chipeinä kentän alla (useimmin syödyt ensin, suodattuvat kirjoitettaessa), napautus lisää heti (ilmoitus + Kumoa); uusi nimi +
+    pääraaka-aine = uusi valmisruoka, ilman pääraaka-ainetta tavallinen oma merkintä (vapaa teksti, esim. Pyttipannu, johon lisätään
+    myöhemmin ohje); sama nimi (kirjainkoko ja välit ohitetaan) = olemassa oleva valmisruoka. Eivät näy reseptilistoissa, etusivun haussa,
+    ruokaehdotuksissa eikä viinien ruokaparissa. Viikkosuunnitelmassa pääraaka-aineen kuvake + "valmisruoka"; muokkaussivulla nimi ja
+    pääraaka-aine (muuttuvat kaikkiin merkintöihin) ja "Poista valmisruoka valikosta" (merkinnät jäävät omiksi merkinnöiksi). Oman merkinnän
+    muokkaussivulla pääraaka-aineen valinta muuttaa sen valmisruoaksi. **Ostoslistalla** valmisruoka on oma rivinsä (nimi). Ruokaehdotusten
+    pääaines-tasapaino ottaa suunnitellut valmisruoat huomioon (kalapuikot = kalaa).
   - **Jaa resepti** (käyttäjän pyyntö 30.11.2026, backlogin "Clauden ehdotuksia"): reseptisivun alaosan napeissa "Jaa…" (jakokuvake,
     kaikille myös ilman muokkausoikeutta; järjestys Top · Jaa… · Muokkaa) avaa iOS:n jakovalikon: nimi, kuvaus, annokset · aika, ainekset
     (valitulla annosmäärällä, väliotsikot), ohje numeroituna, muistiinpanot ja lähde tekstinä. Vauvan ruoista avattuna mukana vauvaohje
@@ -435,6 +448,10 @@ kysymykset) on claude.ai-projektin "Keittokirja" dokumentissa `claude/tyon-tila.
   Pikalisäys `#paList [data-qadd='<id>']` (Riittää-sivulle ei mennä), poisto `#pi .danger-zone button[data-with]` / `:not([data-with])`.
   Ehdotusten pysyvyys: `renderPlan(); renderPlan();` ei saa muuttaa `suggPick`iä. Kuva kokkauksen jälkeen: `[data-act=cook]` kahdesti →
   `set_input_files("#cookPhoto", jpg)`; stubin `storage.upload` tallentaa blob-URLin, `createSignedUrls` palauttaa sen; koot `createImageBitmap`.
+- Valmisruoat (9.12.2026, `t_ready.py`): fixtuuriin recipes-rivi tagilla `valmisruoka` ja siihen linkitetty `meal_plan`-rivi; stubin recipes-delete
+  nollaa `meal_plan.recipe_id`:n (FK). Stubin insert ei lisää puuttuvia sarakkeita: vapaan tekstin rivillä ei ole `recipe_id`-avainta (`get`).
+  Lisäys `#paReady [data-rmadd]`, uusi `fill("#paOwn")` + `#paMain [data-pamain='kala']` + `#paOwnBtn`, muokkaus `#piRmName` / `#piMain`,
+  poisto `[data-act='rmdel']` (`page.on("dialog", accept)`). Tilastojen lähdetaulukko `.stsrc tr` (kiinteä päivä, odotetut osuudet).
 - Valmis vaihe → ainekset: klikkaa vaiheen tekstiä (`position={"x": 90, "y": 16}`) ja lue `#detail li[data-ing].done` / `.sing.done`; tarkista
   usean vaiheen aines (merkitään vasta viimeisestä), palautus ja käsin rastitetun säilyminen (`t11.py`).
 - Kuvakkeet: ne ovat `<svg class="ic">`-elementtejä, joten `textContent` ei sisällä kuvaketta (esim. ajastinnappi " 6–8 minuuttia" →
@@ -773,7 +790,23 @@ Jokaisella näkymällä on oma `#/`-osoite, joten iPhonen pyyhkäisy taaksepäin
     **Lauantain viiniehdotus** (30.11.2026) `satWineHtml(day, its)`: lauantain päivällinen (tänään tai tulevat), ensimmäinen ei-tähde-resepti,
     jolle `cellarPicks(r, 1)` löytää pullon → `<button class="pwine" data-gowine>` ruokarivien alle (ei raahattava; `#days`-klikkaus avaa viinin).
     Ei, jos viinit on piilotettu.
-  - **Lisäys** (`openPlanAdd`, `renderPlanAdd`): ✏️ Oma merkintä (vapaa teksti) tai resepti: haku (kaikista näkyvistä
+  - **Valmisruoat** (9.12.2026): `recipes`-rivejä tagilla `READY_TAG` = "valmisruoka" (+ pääraaka-aineen tagi kala / kana / liha / kasvis, muu =
+    ei tagia; `READY_MAINS`, `readyMain(rm)`, `readyTags(main)`), ilman aineksia ja ohjetta. `loadAll()` jakaa rivit: `recipes` (kaikki muu) ja
+    `readyMeals`, joten valmisruoat eivät näy missään reseptejä listaavassa (listat, haku, ehdotukset, viinit, juontikerran ruokavalikko,
+    `#/resepti/<id>` → etusivu). Apurit: `readyById`, `readyOf(it)`, `titleOf` (resepti → valmisruoka → `meal_plan.title`), `readyNorm`,
+    `readyByName` (nimen vertailu), `readyPh(rm, cls)` (kuvake `P_ICON[readyMain]`), `readyChips(valittu, attr)`, `ensureReady(nimi, main)`
+    (olemassa oleva samalla nimellä tai insert → `readyMeals`). `proteinOf`: liha = nauta | lammas | liha. `isMeta` sisältää `valmisruoka`n
+    (lomakkeessa sitä ei voi lisätä reseptille). Lisäyssivulla `#paReady` (`.chips.scroll.rmchips`, `data-rmadd` → `addReady(rm, btn)`),
+    `#paMainWrap` (näkyy, kun kentässä on nimi, joka ei ole valmisruoka) > `#paMain` (`data-pamain`, tila `paMainSel`, uudelleen napautus poistaa)
+    + `#paMainHint`; `renderPaReady()` (`openPlanAdd` ja `#paOwn` input); `#paOwnForm`-submit: osuma tai valinta → valmisruoka, muuten vapaa teksti
+    (molemmissa ilmoitus + Kumoa). Viikon rivi `planItemHtml`: `readyPh` + meta "valmisruoka"; avaus (`openFromPlan`) = muokkaussivu.
+    Muokkaussivu: `piState.rmName`, `piState.main` (valmisruoalla aina valittu; omalla merkinnällä valinta = muunto, alussa valittuna saman
+    nimisen valmisruoan pääraaka-aine), `#piRmName`, `#piMain` (`data-pimain`), `data-act="rmdel"` (confirm → `meal_plan.title` = nimi, recipes
+    delete, FK `recipe_id` → null). Tallennus: valmisruoan nimi/tagit `recipes.update` + kaikkien sen `meal_plan`-rivien `title`; nimitörmäys →
+    virhe. Ostoslista `shopModel`: `recipeOf(it) || readyOf(it)`, valmisruoan ainesrivi = nimi, kortissa `ready` (meta "valmisruoka", ei
+    Yhteishyvää). Ehdotusten `suggContext` laskee valmisruoat pääaineksiin. Toisella laitteella lisätty valmisruoka: `loadPlan()` → `syncReadyMeals()`
+    hakee valmisruoat (`contains("tags", ["valmisruoka"])`), kun suunnitelmassa on uusi tuntematon `recipe_id` (kerran per id, `readyChecked`).
+  - **Lisäys** (`openPlanAdd`, `renderPlanAdd`): ✏️ Valmisruoka tai oma merkintä (ks. edellä) tai resepti: haku (kaikista näkyvistä
     resepteistä), kategoriachipit (näkyvät kategoriat), ryhmächipit (`GRID`-ryhmät / grillillä ja vauvalla `primOf`), järjestys `#paSort` =
     oma `paSortMode` (7.12.2026; localStorage `kk_lisays_jarjestys`, oletus `SORTS.suosikit` = `favScore` (valmistuskerrat + Top 3) → viimeksi syöty
     → nimi; ei muuta muiden listojen `sortMode`a). Rivi `paItem(r)` = `.paitem` > `recipeItem(r, false, false, paEaten(r))` (4. parametri =
@@ -801,7 +834,7 @@ Jokaisella näkymällä on oma `#/`-osoite, joten iPhonen pyyhkäisy taaksepäin
     rivin id käytetään uuden paikan riviksi), insert (`leftover: true, leftover_of`), `delete().in`; muutettuna validointi (tähde ei ennen
     valmistusta) ja ilmoitus "Tähteet: …" / "Tähteet poistettu", koskematta `followMsg`. Tähteen sivun `data-act="orig"` →
     `go(#/viikko/ruoka/<alkuperäinen>, { replace: true })`.
-  - Näytettävä nimi on reseptin nykyinen nimi (`titleOf`), `meal_plan.title` on varalla (vapaa teksti, poistettu tai piilotettu resepti).
+  - Näytettävä nimi on reseptin tai valmisruoan nykyinen nimi (`titleOf`), `meal_plan.title` on varalla (vapaa teksti, poistettu tai piilotettu resepti).
   - **Ehdotukset** (vain muistissa, ei tietokannassa ennen hyväksyntää; nollautuvat viikkoa vaihdettaessa `resetSuggestions()`).
     Tila: `suggOn` (koko viikko), `suggAsked` (yksittäin pyydetyt / hylätyt paikat), `suggPick` (paikka → valittu resepti,
     pysyy kunnes hyväksytään tai hylätään), `suggRejected` (viikon hylätyt reseptit), `suggSkip` (tyhjäksi jätetyt paikat,
@@ -934,7 +967,11 @@ Jokaisella näkymällä on oma `#/`-osoite, joten iPhonen pyyhkäisy taaksepäin
   ja pylväslistat `barList` kuten kellarin tilastoissa (`countBy`); Eniten tehdyt -rivin reseptin nimi `.stlink` `data-gorecipe`; pääraaka-aine
   `proteinOf` (`P_NAME`, `P_ICON`); kuukausitaulukko `.sttabw` > `table.sttab` (`MONTHS_FI`; vain esiintyvät pääraaka-aineet sarakkeina);
   valmistusajat `.stlist.sttimes` (päivällinen, `prep_minutes`, ma–pe / la–su). Uudet = `added_on` ≥ max(aikavälin alku, `HISTORY_START`) ja
-  valmistettu `added_on`-päivänä tai myöhemmin. `#stBack` → `back(weekHash(planWeek))`.
+  valmistettu `added_on`-päivänä tai myöhemmin. `#stBack` → `back(weekHash(planWeek))`. Valmisruoat (9.12.2026): `rOf` löytää myös ne
+  (`readyById`), eivät kuulu "eri reseptiä" -lukuun, Eniten tehdyissä `.rmtag`, kuukausitaulukossa sarake Valmisruoat (vain jos niitä on).
+  **Mistä ateriat tulevat** `srcTable(rows, from)` ruutujen jälkeen: päivät max(aikavälin alku, `histRows[0].day`)…eilen, jokainen lounas ja
+  päivällinen luokitellaan `srcOf(rivit)` (`SRC`: resepti > tähteet > valmis > oma; ei rivejä = muualla), `table.sttab.stsrc` (osuudet %, viimeinen
+  rivi `.sttot` = aterioiden määrä; tyhjät luokat piilossa).
 - **Menut:** lista avataan Viikonloppuherkkujen Menut-ruudusta (`menusHome()`: takaisin-nappi `#menusBack` "← Viikonloppuherkut",
   tai "← Etusivu", jos viikonloppuherkut on piilotettu). Menussa menukortti- ja viinilistasivut välilehtinä, alla menun reseptit.
 - **Viinikellari** (osio `viinit`): vakiot `SHELVES` = 5, `SLOTS` = 3, `PLACE_RE` (paikka "h-p"); sama rajaus tietokannan check-ehdoissa.
@@ -1130,6 +1167,8 @@ Redirect URL = sivun osoite.
   (esim. kare) läpikypsäksi. Vauvaohje kertoo konkreettisesti, missä vaiheessa annos otetaan sivuun tai mitä jätetään pois
   (jos maustettua ei voi erottaa, esim. laatikko tai pyörykkämassa: jätä suola pois kokonaan ja suolaa aikuisten annokset).
 - **Top-lista:** `top`
+- **Valmisruoka:** `valmisruoka` + pääraaka-aine `kala` / `kana` / `liha` / `kasvis` (tai ei mitään = muu), ei kategoriaa, ei aineksia eikä ohjetta.
+  Vain viikkosuunnitelmaa ja tilastoja varten (ks. Valmisruoat). `liha`-tagia käytetään vain valmisruoissa (resepteissä nauta / lammas).
 - **Uusi (ei vielä kokeiltu):** `uusi`. **Kun Claude lisää reseptin, siihen tulee `uusi`-tagi**, ellei käyttäjä kerro jo tehneensä sitä.
 - **Menu:** `menu:<Menun nimi>` (iso alkukirjain säilyy, sama kuin `menus.name`)
 - **Päärajaukset:** arki = valintasivun ryhmät (`GRID`): `top`, `uusi`, `kana`, Liha = `nauta`|`lammas`, `poro`, Kala = `kala`|`katkarapu`,
