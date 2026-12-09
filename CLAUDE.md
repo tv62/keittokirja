@@ -1369,8 +1369,8 @@ Supabase ei varmuuskopioi ilmaistason projektia, ja tietokannan varmuuskopio ei 
 - **Automaattinen:** yksityinen repo `tv62/keittokirja-varmuuskopio` (EI julkinen, sisältää perheen datan).
   GitHub Actions (`.github/workflows/varmuuskopio.yml`) ajaa `varmuuskopioi.py`:n sunnuntaisin 01.37 UTC, käsin
   (Actions → Varmuuskopio → Run workflow) ja aina kun ohjelma tai workflow muuttuu.
-  - Hakee REST-rajapinnasta taulut `recipes`, `wines`, `wine_bottles`, `menus`, `menu_pages`, `meal_plan`, `meal_plan_notes`, `plan_settings`, `shop_checks`
-    (**`freezer_items` puuttuu vielä**, 9.12.2026: varmuuskopiorepon liittäminen estyi tässä keskustelussa; lisää `TABLES`iin `"freezer_items": "id"`)
+  - Hakee REST-rajapinnasta taulut `recipes`, `wines`, `wine_bottles`, `menus`, `menu_pages`, `meal_plan`, `meal_plan_notes`, `plan_settings`, `shop_checks`,
+    `freezer_items` (9.12.2026)
     (→ `data/<taulu>.json`; `TABLES` = taulu → järjestyssarake, meal_plan_notes järjestetään `day`-sarakkeella, shop_checks `key`-sarakkeella), RPC:llä
     `backup_family_members()` (→ `data/family_members.json`) ja bucketin `recipe-images` kuvat (→ `kuvat/`, vain uudet;
     poistetut poistetaan, historia säilyttää). Lisäksi `viimeisin.txt`, jolloin jokainen ajo on oma committinsa.
