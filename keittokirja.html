@@ -2950,6 +2950,35 @@
     }
     return out + esc(text.slice(last));
   }
+  // Ohjeen määrät (10.12.2026, käyttäjän toive): vain luku + määräyksikkö ("3 rkl", "½ dl:lla", "1–2 dl", "2 oksaa") tai annosmuotoinen
+  // sana ("10–15 pikkupihviä"). Ajat, lämpötilat, mitat ("1 cm"), osat ("2–4 osaan") ja sanalliset luvut jäävät ennalleen. Ei myöskään
+  // suhteita ("½ tl suolaa / 2 l vettä", "per", "kohti", "kerrallaan") eikä astian kokoa ("uunivuokaan (n. 3 l)", "vetoisuus 3 l").
+  const STEP_UNIT = String.raw`(?:k?g|mg|[dcm]?l|tl|rkl|kpl|prk|tlk|ps|pkt|rs|litraa?|desi(?:ä|litraa?)?|grammaa?|kiloa?|teelusikallis(?:ta|en)|ruokalusikallis(?:ta|en)` +
+    String.raw`|oksaa?|nippua?|purkki(?:a)?|tölkki(?:ä)?|pussi(?:a)?|paketti(?:a)?|rasiaa?|ruukkua?|annos(?:ta)?|viipale(?:tta)?` +
+    String.raw`|\p{L}*(?:pihvi(?:ä)?|pyörykkä(?:ä)?|pyöryköitä|pulla(?:a)?|pullia|sämpylä(?:ä)?))(?::\p{L}+)?`;
+  const STEP_QTY = new RegExp(String.raw`(^|[^\p{L}\d.,/])((${NUM})(?:\s*[–-]\s*(${NUM}))?)(?=\s*${STEP_UNIT}(?![\p{L}\d]))`, "giu");
+  const STEP_COUNT = /^(?:kpl|oksa|viipale|annos|\p{L}*(?:pihv|pyöryk|pulla|pullia|sämpyl))/iu;
+  const STEP_VESSEL = /(?:vuok|kattil|pad|pann|astia|kulho)\p{L}*\s*\(\s*(?:n\.|noin|vetoisuus)?\s*$|vetoisuus\s*$/iu;
+  function scaleStep(text, f) { // → HTML; { html, n } (n = muutettujen määrien lukumäärä)
+    if (f === 1) return { html: esc(text), n: 0 };
+    let out = "", last = 0, n = 0;
+    for (const m of text.matchAll(STEP_QTY)) {
+      const start = m.index + m[1].length, end = m.index + m[0].length;
+      // "per", "/" ja "kerrallaan" vain seuraavaan lukuun asti ("3 rkl öljyä ja paista 2 min per puoli" muuttuu), "kohti" koko lauseesta
+      const before = text.slice(0, start), rest = text.slice(end).split(/[.!?;)\n]/)[0], near = rest.split(/\d/)[0];
+      if (/(?:^|[^\p{L}])(?:per|à)\s*$|\/\s*$/iu.test(before) || STEP_VESSEL.test(before)) continue;
+      if (/(?:^|[^\p{L}])kohti(?![\p{L}])/iu.test(rest) || /(?:^|[^\p{L}])(?:per|kerrallaan|kerralla)(?![\p{L}])|\s\/\s*$|\s\/\s/iu.test(near)) continue;
+      const a = parseNum(m[3]), b = m[4] != null ? parseNum(m[4]) : null;
+      if (!isFinite(a) || a <= 0 || (b != null && !isFinite(b))) continue;
+      const whole = STEP_COUNT.test(text.slice(end).trim()); // kappaleet, pihvit ja oksat kokonaisina
+      const fm = (v) => whole ? String(Math.max(1, Math.round(v))) : fmtNum(v);
+      let s = fm(a * f);
+      if (b != null) { const t = fm(b * f); if (t !== s) s += "–" + t; }
+      out += esc(text.slice(last, start)) + `<b class="sc">${esc(s)}</b>`;
+      last = end; n++;
+    }
+    return { html: out + esc(text.slice(last)), n };
+  }
   const servingsTxt = (n) => n + (n === 1 ? " annos" : " annosta");
 
   // ---------- Kokkaustila ----------
@@ -3344,12 +3373,12 @@
         const m = bmk && bmk.ing.get(t);
         L.push("• " + plain(scaleLine(t, f)) + (m ? ` (${BM_KIND[m.k]}${m.t ? (m.k === "muu" ? ": " : ", ") + m.t : ""})` : ""));
       }
-      if (f !== 1) L.push(`(Määrät ${n} annokselle, alkuperäinen ${r.servings}. Ohjeen tekstin määrät ovat alkuperäiset.)`);
+      if (f !== 1) L.push(`(Määrät ${n} annokselle, alkuperäinen ${r.servings}.)`);
     }
     const steps = (r.instructions || []).map(asText).filter((t) => t.trim());
     if (steps.length) {
       L.push("", "Ohje:");
-      steps.forEach((t, i) => { const m = bmk && bmk.step.get(t); L.push(`${i + 1}. ${m ? `(Vauvalle: ${m.t}) ` : ""}${t}`); });
+      steps.forEach((t, i) => { const m = bmk && bmk.step.get(t); L.push(`${i + 1}. ${m ? `(Vauvalle: ${m.t}) ` : ""}${plain(scaleStep(t, f).html)}`); });
     }
     if (r.notes) L.push("", "Muistiinpanot:", r.notes);
     if (r.source) L.push("", "Lähde: " + r.source);
@@ -3472,11 +3501,13 @@
         : `<li data-ing="${k}" class="${st.ing.has(k) ? "done" : ""}">${scaleLine(t, f)}</li>`;
     }).join("");
     const siMap = st.on ? stepIngMap(r) : null, siIdx = st.on ? ingIndex(r) : null; // vaiheiden ainekset vain kokkaustilassa
+    let stepScaled = 0; // ohjeen muutetut määrät (scaleStep)
     const steps = (r.instructions || []).map((s, k) => {
-      const t = asText(s), m = bmk && bmk.step.get(t);
+      const t = asText(s), m = bmk && bmk.step.get(t), sc = scaleStep(t, f);
       if (m) bmk.used.add(m);
+      stepScaled += sc.n;
       return `<li data-step="${k}" class="${m ? "bm " : ""}${st.st.has(k) ? "done" : ""}">${m ? `<span class="bstep">${ico("vauva")} <b>Vauvalle:</b> ${esc(m.t)}</span>` : ""}${
-        st.on ? timeChips(esc(t), k) + stepIngsHtml(r, t, st, f, bmk, siMap, siIdx) : esc(t)}</li>`;
+        st.on ? timeChips(sc.html, k) + stepIngsHtml(r, t, st, f, bmk, siMap, siIdx) : sc.html}</li>`;
     }).join("");
     const bmLost = bmk ? bmk.all.filter((m) => !bmk.used.has(m)) : [];
     const lockNote = st.lockOk ? "Näyttö pysyy päällä." : "Tämä selain ei pysty pitämään näyttöä päällä.";
@@ -3535,8 +3566,8 @@
       </div>
       <div class="dcols ${ings && side ? "two" : ""}">
       ${ings ? `<div class="dcol-ing"><h3>Ainekset</h3><ul class="ing">${ings}</ul>
-      ${f !== 1 ? `<p class="scalenote">Määrät on laskettu ${st.servings} annokselle (alkuperäinen ${r.servings}).
-        Ohjeen tekstissä olevat määrät ovat alkuperäiset.${st.on ? "" : ` <button type="button" class="link" data-act="reset">Palauta</button>`}</p>` : ""}
+      ${f !== 1 ? `<p class="scalenote">Määrät on laskettu ${st.servings} annokselle (alkuperäinen ${r.servings}).${stepScaled
+        ? " Myös ohjeen määrät on muutettu (korostettu); ajat ja lämpötilat ovat ennallaan." : ""}${st.on ? "" : ` <button type="button" class="link" data-act="reset">Palauta</button>`}</p>` : ""}
       ${fzBoxHtml(r, f)}
       </div>` : ""}
       ${side ? `<div class="dcol-main">

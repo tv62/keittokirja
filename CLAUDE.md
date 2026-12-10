@@ -486,6 +486,8 @@ kysymykset) on claude.ai-projektin "Keittokirja" dokumentissa `claude/tyon-tila.
   vanheneva) → `.fzg .fzpk`, `[data-fzrefill]` (Loppuneet), `#fzBatch`, kg-yksikkö (`select_option("#fz_unit", "kg")`), viikon `#days .thaw`
   ennen ja jälkeen kuittauksen (paketit jaetaan aterioille). Päivä `fill("#fz_useby", …)` + `dispatch_event("change")`. Siirtymät testissä `go(hash, { force: true })`
   (sama dokumentti; `page.goto(#…)` laukaisee popstaten ja tallentamattoman lomakkeen kysymyksen).
+- Ohjeen määrät (10.12.2026, `t8.py`): lista oikeita ohjerivejä → `scaleStep(t, 2)` ja `scaleStep(t, 0.5)` (merkitse muutetut), reseptisivulla
+  `[data-act='more']` → `ol.steps b.sc`, `.scalenote`, kokkaustilassa `ol.steps .tmr` + `b.sc` samassa vaiheessa, `recipeText(r)`.
 - Valmis vaihe → ainekset: klikkaa vaiheen tekstiä (`position={"x": 90, "y": 16}`) ja lue `#detail li[data-ing].done` / `.sing.done`; tarkista
   usean vaiheen aines (merkitään vasta viimeisestä), palautus ja käsin rastitetun säilyminen (`t11.py`).
 - Kuvakkeet: ne ovat `<svg class="ic">`-elementtejä, joten `textContent` ei sisällä kuvaketta (esim. ajastinnappi " 6–8 minuuttia" →
@@ -667,7 +669,15 @@ Jokaisella näkymällä on oma `#/`-osoite, joten iPhonen pyyhkäisy taaksepäin
     ei luettelomerkkiä, sisennys −20 px (tasan Ainekset-otsikon kanssa), kokkaustilassa ei napautettava eikä alaviivaa.
   - **Annosmäärä:** −/+ -napit (vain jos `servings` on annettu). `scaleLine()` kertoo ainesrivin kaikki luvut
     (`1/2`, `½`, `1,5`, `2–3`, sulkeissa olevat `(400 g)`), mutta ei prosentteja eikä asteita. Kerrotut luvut
-    korostetaan. Väliotsikoita (rivi päättyy `:`) ei muuteta. Ohjeen tekstin määriä ei muuteta, ja sivu kertoo sen.
+    korostetaan. Väliotsikoita (rivi päättyy `:`) ei muuteta. **Ohjeen määrät** (10.12.2026, käyttäjän toive) `scaleStep(teksti, f)` → { html, n }:
+    vain luku (myös väli ja murtoluku) + määräyksikkö `STEP_UNIT` (g, kg, dl, l, ml, tl, rkl, kpl, prk, tlk, ps, pkt, oksa, nippu, purkki, tölkki,
+    pussi, paketti, rasia, ruukku, annos, viipale, sijamuodot "½ dl:lla") tai annossana (pihvi, pyörykkä, pulla, sämpylä; `STEP_COUNT` →
+    kokonaislukuina, kuten kpl, oksa, viipale, annos). Ennallaan: ajat, lämpötilat, mitat (cm), osat, sanalliset luvut ("kahden litran"), suhteet
+    ("per", "/", "kerrallaan" seuraavaan lukuun asti, "kohti" koko lauseesta: "½ tl suolaa / 2 l vettä", vauvan "1–1 ½ rkl … ateriaa kohti")
+    ja astian koko `STEP_VESSEL` ("uunivuokaan (n. 3 l)", "vetoisuus 3 l"). Korostus `b.sc` kuten aineksissa; kokkaustilassa `timeChips` ajetaan
+    skaalatulle HTML:lle. Huomautus `.scalenote` "Myös ohjeen määrät on muutettu (korostettu); ajat ja lämpötilat ovat ennallaan." vain, jos
+    jokin ohjeen määrä muuttui (`stepScaled`). Jaa-teksti (`recipeText`) käyttää samaa. Uusi tapaus, jota ei pidä muuttaa → lisää sääntö ja
+    testaa `page.evaluate("scaleStep(teksti, 2)")` oikeilla ohjeriveillä (kaikki rivit: SQL `jsonb_array_elements_text(instructions)` ja `~ '[0-9]'`).
   - **🗓️ Viikkoon** (`.cookbtns`-ryhmässä kokkausnapin vieressä, `canPlanHere()` = muokkaaja ja osio `viikko` näkyy): tila `detailPlan`
     = { day, meal } (nollautuu, kun avataan toinen resepti), `defaultPlanSlot()`, `detailPlanHtml()` (`.dplan`: `#dpDays`-chipit
     `data-dpday`, valittu keskitetään; ateria `data-dpmeal`; `.dpnow`). `data-act="dpgo"` asettaa `pickOrigin = "päivä|ateria|resepti"`
