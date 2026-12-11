@@ -1247,6 +1247,12 @@ RPC-funktiot (public, security definer):
 Rekisteröityminen on avoin, mutta ilman pääsylistaa tunnus ei näe mitään. Auth-asetuksissa Site URL ja
 Redirect URL = sivun osoite.
 
+**Sähköpostivahvistus pidetään aina päällä** (Supabasen hallintapaneeli → Authentication → Sign In / Providers → Email →
+"Confirm email"; tarkistettu 11.12.2026: jokaiselle tunnukselle on lähtenyt vahvistusviesti). RLS tunnistaa jäsenen pelkästä
+JWT:n sähköpostiosoitteesta (`is_family()`, `can_edit()`, `is_admin()`), joten ilman vahvistusta kuka tahansa voisi rekisteröityä
+pääsylistalla olevalla osoitteella, jolla ei vielä ole tunnusta (uusi jäsen ennen omaa rekisteröitymistään), ja nähdä datan heti.
+Jos uuden jäsenen vahvistusviesti ei tule perille, **älä ehdota asetuksen poistamista**: tarkista roskaposti tai lähetä viesti uudelleen.
+
 ## Tagisäännöt (recipes.tags)
 
 - **Kategoria (yksi):** `arkiruoka`, `viikonloppuherkut`, `grilli` tai `vauvanruoat`
