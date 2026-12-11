@@ -5,6 +5,9 @@ sovellusta, tietokantaa tai sääntöjä.** Vastaa käyttäjälle suomeksi.
 
 > Repo on JULKINEN. Älä koskaan kirjoita tänne (tai mihinkään repon tiedostoon) sähköpostiosoitteita,
 > salasanoja, avaimia (paitsi selaimen julkinen avain, joka on jo sivulla), reseptejä tai muuta perheen dataa.
+> Perheen dataa ovat myös reseptien, viinien, menujen ja pakasteiden nimet ja määrät, kellarin sisältö ja jäsenten tiedot:
+> ne kirjataan projektin dokumenttiin `claude/tyon-tila.md` (ks. Työn tila). Esimerkeissä käytä yleisiä nimiä, ei perheen omia.
+> (Repon historia siivottiin perheen datasta 11.12.2026.)
 
 ## Yleiskuva
 
@@ -405,11 +408,13 @@ sovellusta, tietokantaa tai sääntöjä.** Vastaa käyttäjälle suomeksi.
 
 Perheen dataa koskeva työn tila (mitä resepteistä, viineistä, menuista ja pakastimesta on tuotu, mitä puuttuu, avoimet
 kysymykset) on claude.ai-projektin "Keittokirja" dokumentissa `claude/tyon-tila.md` (Projects-työkalu `project_read` /
-`project_write`), ei tässä julkisessa tiedostossa. Lue se, kun käsittelet dataa, ja päivitä tila sinne.
+`project_write`), ei tässä julkisessa tiedostossa (siirretty 11.12.2026). Lue se, kun käsittelet dataa, ja päivitä tila sinne.
+Jos Projects-työkalua ei ole, kerro se käyttäjälle äläkä kirjoita tilaa tähän tiedostoon.
 
 ## Työnkulku uudessa keskustelussa
 
 1. Liitä repo: `add_repo` (owner `tv62`, repo `keittokirja`, access `push`), kloonaa ja lue tämä tiedosto.
+   Datatyössä lue myös projektin dokumentti `claude/tyon-tila.md` (Projects-työkalu).
 2. Datamuutokset (reseptit, viinit, menut) tehdään suoraan Supabaseen MCP-työkaluilla (`execute_sql`).
    Niihin ei tarvita GitHubia.
 3. Sivun muutokset: muokkaa `keittokirja.html`, testaa, commit + push `main`-haaraan.
@@ -1324,6 +1329,11 @@ Jos uuden jäsenen vahvistusviesti ei tule perille, **älä ehdota asetuksen poi
 - Käytä SQL:ssä dollar-quotingia (`$t$...$t$`, `$j$[...]$j$::jsonb`).
 - Raportoi lopuksi lyhyesti, mitä lisättiin ja mitä tulkintoja tehtiin.
 
+## Pakasteiden lisääminen
+
+- Kun Claude lisää paketteja SQL:llä: yksi rivi per paketti (`count` 1, `pack_qty` grammoina, `pack_unit` 'g', `use_by` = pakkauksen
+  päivä), nimi täsmälleen sama kuin saman lihan muilla paketeilla (muuten paketit eivät ryhmity samaan korttiin).
+
 ## Viinien lisääminen etikettikuvista
 
 Käyttäjä lähettää kuvan pullosta chattiin → Claude lukee etiketin ja lisää viinin suoraan Supabaseen (`execute_sql`).
@@ -1384,6 +1394,8 @@ Käyttäjä on skannannut juomansa viinit Vivinoon ("jos olen skannannut, olen m
    tallennus (Muokkaa → 📷 Vaihda kuva) korvaa linkin.
 4. **Päällekkäiset:** jos sama viini on jo kellarissa (esim. kaapissa), kysy käyttäjältä, skannasiko hän sen ostaessaan (ei
    lisätä mitään) vai onko pullo jo juotu (juontikerta, ostopäivä = skannauspäivä). Vivinon vuosikerta voi olla väärin: vertaa etikettiin.
+   Vivino voi tunnistaa myös koko viinin väärin: käyttäjän tieto (esim. Viinilehti-linkki) voittaa. Korjaa sama `wines`-rivi, jolloin
+   juontikerrat ja kuva säilyvät.
 
 ## Kuvitetun menun tuominen (Claude Design -canvas)
 
