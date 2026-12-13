@@ -2645,16 +2645,20 @@
       card.classList.toggle("hidden", hidden.has("kasvit"));
       if (hidden.has("kasvit") || Date.now() - plantAt < 30000) return; // enintään 30 s välein
       plantAt = Date.now();
-      const t = todayIso(), { data, error } = await sb.rpc("plant_status", { p_today: t });
+      const t = todayIso();
+      const [{ data, error }, tr] = await Promise.all([sb.rpc("plant_status", { p_today: t }),
+        sb.from("plant_trips").select("return_day,pause").lt("depart", t).gt("return_day", t)]); // loma: muistutukset tauolla
       if (error || !Array.isArray(data)) { plantAt = 0; return; }
+      const away = (tr.data || []).find((x) => x.pause);
       const due = data.filter((x) => !x.water_due || x.water_due <= t) // myöhässä olevat ensin, sitten ilman kastelumerkintää
         .sort((a, b) => (a.water_due || "9").localeCompare(b.water_due || "9")).map((x) => x.name);
       const next = data.filter((x) => x.water_due > t).sort((a, b) => a.water_due.localeCompare(b.water_due))[0];
       const dd = (iso) => { const [, m, d] = iso.split("-"); return `${+d}.${+m}.`; };
       $("cnt_plants").textContent = !data.length ? "Lisää kasvit" : `${data.length} ${data.length === 1 ? "kasvi" : "kasvia"}` +
         (!due.length && next ? ` · seuraava kastelu ${dd(next.water_due)}` : "");
-      $("soon_plants").innerHTML = due.length ? `<span class="dd" aria-hidden="true"></span>Kastele tänään: ${esc(due.slice(0, 2).join(", "))}${due.length > 2 ? ` +${due.length - 2}` : ""}` : "";
-      $("soon_plants").classList.toggle("hidden", !due.length);
+      $("soon_plants").innerHTML = away ? `Lomalla ${dd(away.return_day)} asti, muistutukset tauolla`
+        : due.length ? `<span class="dd" aria-hidden="true"></span>Kastele tänään: ${esc(due.slice(0, 2).join(", "))}${due.length > 2 ? ` +${due.length - 2}` : ""}` : "";
+      $("soon_plants").classList.toggle("hidden", !away && !due.length);
     };
     const renderHomeBase = renderHome;
     renderHome = function () { renderHomeBase(); renderPlantLink(); };

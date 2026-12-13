@@ -33,7 +33,7 @@ sovellusta, tietokantaa tai sääntöjä.** Vastaa käyttäjälle suomeksi.
 - **Kasvit** (13.12.2026): oma sivu `kasvit.html` samassa repossa ja Supabase-projektissa (huonekasvien kastelu ja lannoitus,
   koko perhe merkitsee kastelut). **Kaikki kasveja koskeva on tiedostossa `KASVIT.md`** – lue se, kun työ koskee kasveja, ja päivitä
   se kasvimuutosten yhteydessä. Keittokirjaan kuuluu siitä vain osio `kasvit` (`SECTIONS`, Hallinta), kuvake `kasvi` ja etusivun
-  poistettava linkkilohko `KASVIT-LINKKI` (ks. Etusivu).
+  poistettava linkkilohko `KASVIT-LINKKI` (ks. Etusivu; lohko näyttää loman aikana "muistutukset tauolla").
 
 ## Käyttäjä ja tehdyt päätökset
 
@@ -1200,7 +1200,7 @@ Kaikissa julkisissa tauluissa on RLS. Säännöt `to authenticated`:
 - **select** ehdolla `(select private.is_family())` – kaikki perheen jäsenet näkevät. Poikkeukset (osioiden näkyvyys):
   `wines`, `wine_bottles` = `can_see('viinit')`; `menus`, `menu_pages` = `can_see('menut')`; `recipes` = is_family ja (ei kategoriatagia TAI
   `tags && my_visible_cats()` TAI menu:-tagi ja `can_see('menut')`); `meal_plan`, `meal_plan_notes`, `plan_settings`, `shop_checks` = `can_see('viikko')`;
-  `freezer_items` = `can_see('pakastin')` (9.12.2026); `plants`, `plant_events` = `can_see('kasvit')` (13.12.2026, ks. KASVIT.md).
+  `freezer_items` = `can_see('pakastin')` (9.12.2026); `plants`, `plant_events`, `plant_trips` = `can_see('kasvit')` (13.12.2026, ks. KASVIT.md).
   Storage: `viinit/`-kuvat vain `can_see('viinit')`, `kasvit/`-kuvat vain `can_see('kasvit')`.
 - **insert/update/delete** ehdolla `(select private.can_edit())` – vain muokkausoikeus tai admin.
   **Poikkeus:** `shop_checks` (ostoslistan rastit) kirjoitus myös ehdolla `can_see('viikko')`, eli lukijakin saa rastittaa (käyttäjän päätös 17.11.2026).
@@ -1225,7 +1225,7 @@ Ilmaistasossa 1 Gt tilaa ja 5 Gt siirtoa kuukaudessa riittävät tuhansille kuvi
 | `menu_pages` | id, menu_id, kind (`menu`/`viinilista`/`muu`), title, html, width, height, sort |
 | `meal_plan` | id, day (date), meal (`lounas`/`paivallinen`), sort (järjestys aterian sisällä), title (reseptin nimi tallennushetkellä tai vapaa teksti), recipe_id (null = vapaa teksti; FK recipes, on delete set null), servings (vain alkuperäisellä reseptirivillä), leftover (bool, tähteet), leftover_of (alkuperäinen rivi; FK, on delete set null), freezer_id (ateria pakastimesta: varattu lisättäessä; FK freezer_items, on delete set null, osittainen indeksi; 9.12.2026), thawed (uuid[], pakasteet jotka on otettu sulamaan tätä ateriaa varten = sulatusmuistutus kuitattu; enintään 20), created_by, created_at, updated_at (trigger `touch_updated_at`) |
 | `meal_plan_notes` | day (date, pääavain), note (1–300 merkkiä), updated_at |
-| `plants`, `plant_events` | kasvit ja niiden hoitoloki (13.12.2026) – sarakkeet, kastelulogiikka ja RPC `plant_status(p_today)`: ks. `KASVIT.md` |
+| `plants`, `plant_events`, `plant_trips` | kasvit, niiden hoitoloki ja lomat (13.12.2026) – sarakkeet, kastelulogiikka, ennuste ja RPC `plant_status(p_today)`: ks. `KASVIT.md` |
 | `plan_settings` | id (aina 1, yksi rivi), portions_per_meal (numeric, oletus 2: perhe syö aterialla noin näin monta annosta), pantry (text[], perusaineet perusmuodossa, ostoslistalla valmiiksi rastitettuina; check enintään 100) |
 | `freezer_items` | id, kind (`poro`/`liha`/`kana`/`kala`/`ruoka`/`marjat`/`leipa`/`muu`), name (1–80 merkkiä), recipe_id (pakastetun ruoan resepti tai valmisruoka; FK recipes, on delete set null, indeksi), count (pakkauksia jäljellä 0–999, oletus 1; rivi = yleensä yksi paketti; 0 = loppunut, rivi säilyy), pack_qty + pack_unit (paketin paino tai koko, `g`/`annos`/`l`/`kpl`, kg tallennetaan grammoina; molemmat tai ei kumpaakaan), drawer (laatikko 1–7, 1 = ylin), frozen_on, use_by (viimeinen käyttöpäivä, pakkauksesta tai ehdotettu; ≥ frozen_on), notes (≤ 300), created_by, created_at, updated_at (trigger `touch_updated_at`). 9.12.2026 |
 | `shop_checks` | key (pääavain `<meal_plan.id>:<rivin tunniste>` tai `…:yh`; check: muoto ja alku = plan_id), plan_id (FK meal_plan, on delete cascade, indeksi), val (rastituspäivä `YYYY-MM-DD` tai `0` = perusaineen oletusrasti poistettu; check), updated_at (trigger `touch_updated_at`) |
@@ -1444,7 +1444,7 @@ Supabase ei varmuuskopioi ilmaistason projektia, ja tietokannan varmuuskopio ei 
   GitHub Actions (`.github/workflows/varmuuskopio.yml`) ajaa `varmuuskopioi.py`:n sunnuntaisin 01.37 UTC, käsin
   (Actions → Varmuuskopio → Run workflow) ja aina kun ohjelma tai workflow muuttuu.
   - Hakee REST-rajapinnasta taulut `recipes`, `wines`, `wine_bottles`, `menus`, `menu_pages`, `meal_plan`, `meal_plan_notes`, `plan_settings`, `shop_checks`,
-    `freezer_items` (9.12.2026), `plants`, `plant_events` (13.12.2026)
+    `freezer_items` (9.12.2026), `plants`, `plant_events`, `plant_trips` (13.12.2026)
     (→ `data/<taulu>.json`; `TABLES` = taulu → järjestyssarake, meal_plan_notes järjestetään `day`-sarakkeella, shop_checks `key`-sarakkeella), RPC:llä
     `backup_family_members()` (→ `data/family_members.json`) ja bucketin `recipe-images` kuvat (→ `kuvat/`, vain uudet;
     poistetut poistetaan, historia säilyttää). Lisäksi `viimeisin.txt`, jolloin jokainen ajo on oma committinsa.

@@ -37,10 +37,16 @@ sen tauluja tai sääntöjä.**
   ilmoitukset puhelimeen (iOS:n verkkosivuilmoitukset Koti-valikon sovellukselle, GitHub Actions lähettäisi aamulla) ja
   vuodenaikojen läpikäynti Clauden ajastettuna tehtävänä. Ks. backlog.
 
+- **Kalenteri ja lomasuunnittelija (13.12.2026):** Claude Design -luonnoksesta "Kastelukalenteri ja lomasuunnittelu – luonnos"
+  (A aikajana 3 vk, B kuukausi, C lomasuunnittelija) käyttäjä valitsi **B:n (kuukausi) ja lomasuunnittelijan**. Lasketut tulevat
+  kastelut (ennuste) näkyvät kalenterissa; loma tallennetaan koko perheelle (taulu `plant_trips`).
+
 ## Kastelulogiikka (tietokannassa: `public.plant_status(p_today date)`)
 
-Sama säännöstö on kahdessa paikassa: tietokannan funktiossa (laskee) ja `kasvit.html`:n `adjNotes()`issa (vain selitysteksti
-kasvin sivulla) sekä `mark()`in välittömässä päivityksessä. Jos muutat sääntöjä, muuta kaikki ja tämä kuvaus.
+Sama säännöstö on useassa paikassa: tietokannan funktiossa (laskee tämän päivän tilan), `kasvit.html`:n `intervalOf(p, kk)`issa
+(kalenterin ja lomasuunnittelijan ennuste tuleville kuukausille; kokonaisluvuilla, jotta pyöristys on sama kuin tietokannassa,
+testattu kaikilla kasveilla ja kuukausilla), `adjNotes()`issa (selitysteksti kasvin sivulla) ja `mark()`in välittömässä päivityksessä.
+Jos muutat sääntöjä, muuta kaikki ja tämä kuvaus.
 
 - Kasvilla kaksi kasteluväliä: **kesällä** (`water_summer`, touko–elo) ja **talvella** (`water_winter`, marras–helmi). Välikuukausina
   väliltä talven osuudella: maalis 0,67, huhti 0,33, syys 0,33, loka 0,67 (`WINTER_T`).
@@ -59,20 +65,35 @@ kasvin sivulla) sekä `mark()`in välittömässä päivityksessä. Jos muutat s�
 - Palauttaa: plant_id, name, room, season (talvi/kevät/kesä/syksy), water_every, last_water, last_moist, water_due, last_fert,
   fert_due. Vain poistumattomat kasvit (`archived_on` null). Security invoker (RLS), vain authenticated.
 
+## Ennuste ja loma (`forecast(p, until, trips)`, kasvit.html)
+
+- Tulevat kastelut: ensimmäinen = `water_due` (myöhässä → tänään), sitten + `intervalOf(p, kastelupäivän kuukausi)`. Lannoitus
+  merkitään kastelulle, kun se on kaudella ja `fert_due` (sitten + `fert_days`) on tullut; kauden ulkopuolella laskuri nollautuu (kauden
+  ensimmäinen kastelu on lannoitevedellä, kuten tietokannassa).
+- **Loma** (lähtö D, paluu R, kastelijan käynnit V, D < V < R): jos vuoro osuisi päivälle D…R−1, kasvi kastellaan **lähtöaamuna**
+  (`pre`, `orig` = alkuperäinen vuoro; ei, jos se on jo kasteltu lähtöpäivänä). Lomalla kastelija kastelee **viimeisellä käynnillä
+  ennen vuoroa** (`visit`); jos käyntiä ei ole ennen vuoroa, vuoro on `dry` (päiviä ilman vettä seuraavaan käyntiin tai paluuseen) ja
+  seuraava käynti kastelee. Jos multa ehtii kuivua ennen paluuta tai vuoro on paluupäivänä, `ret` = kastele kotiin tultua. Vuoro, joka
+  osuu lomalle, tuottaa lähtöpäivän kastelun, vaikka se olisi `until`-päivän jälkeen (lähtöpäivän Tänään-lista ja kalenterin reuna).
+- Kasvit ilman kastelumerkintää eivät ole ennusteessa; lomasuunnittelijassa ne ovat "Ennen lähtöä" -listalla ("tunnustele multaa").
+
 ## Tietokanta
 
 | Taulu | Sarakkeet |
 |---|---|
 | `plants` | id, name (1–60), species (laji suomeksi), latin, room (huone), spot (paikka huoneessa), window_dir (`etelä`/`länsi`/`itä`/`pohjoinen`, null = ei tiedossa), window_dist (`ikkunalla`/`lähellä` = 1–2 m/`kaukana`), near_heat (bool), water_summer + water_winter (1–120 pv), water_adj (0,5–2), water_tip (≤ 160, näkyy Tänään-rivillä), fert_days (7–180, null = ei lannoiteta), fert_from + fert_to (kuukaudet 1–12), fert_note (lannoite ja annos ≤ 200), toxic (`ei`/`lievä`/`myrkyllinen`, null = ei tiedossa), care (hoito-ohje ≤ 4000, `- `-rivit luetteloksi), notes (omat ≤ 1000), acquired_on, image_path (`kasvit/<uuid>.jpg`), archived_on (poistui: kuoli / annettiin pois; palautettavissa), created_by, created_at, updated_at (trigger `touch_updated_at`) |
 | `plant_events` | id, plant_id (FK plants, on delete cascade), kind (`kastelu`/`lannoitus`/`kostea`/`multa` = mullanvaihto/`huomio`/`ongelma`/`neuvo` = Clauden neuvo/`kuva`), day (oletus Helsingin päivä), note (≤ 4000), image_path, created_by, created_at. Indeksi (plant_id, kind, day desc). |
+| `plant_trips` | lomat (13.12.2026): id, depart (lähtöpäivä), return_day (paluupäivä, > depart, enintään +120 pv), visits (date[], kastelijan käynnit, jokainen lähdön ja paluun välissä, `private.dates_between`, enintään 20), pause (bool, oletus true: Tänään-lista ja keittokirjan kortti eivät muistuta lomapäivinä), note (≤ 300, ei vielä käytössä), created_by, created_at, updated_at (trigger). Indeksi return_day. |
 
 - **RLS:** lukeminen `can_see('kasvit')`. `plants` kirjoitus `can_edit()`. `plant_events` insert ja delete: `can_edit()` TAI
   (`can_see('kasvit')` ja kind ∈ kastelu, lannoitus, kostea) = koko perhe merkitsee ja perii; update vain `can_edit()`.
   Migraatiot `plants` ja `plants_moist_check` (13.12.2026). Testattu SQL-lohkolla (muokkaaja, lukija, piilotettu).
+  `plant_trips`: lukeminen `can_see('kasvit')`, kirjoitus `can_edit()` (migraatio `plant_trips`, testattu: käynti paluupäivänä ja
+  lähtö = paluu hylätään, lukija ei lisää, piilotettu ei näe).
 - **Storage:** sama yksityinen bucket `recipe-images`, kansio `kasvit/`: kuva 960×1200 (4:5 pystykuva, keskeltä rajattu) ja
   `-pk.jpg` 240×300. Metatiedot (sijainti, laite, aika) jäävät pois, koska kuva tallennetaan canvasilta uutena JPEGinä (testattu 13.12.2026). Lukusääntö "family read recipe images": `kasvit/`-polut vain `can_see('kasvit')`. Kuvat lisää muokkaaja
   sivulla (Claude ei voi ladata Storageen).
-- **Varmuuskopio:** `plants` ja `plant_events` ovat `varmuuskopioi.py`:n `TABLES`issa (13.12.2026); kuvat tulevat bucketin mukana.
+- **Varmuuskopio:** `plants`, `plant_events` ja `plant_trips` ovat `varmuuskopioi.py`:n `TABLES`issa (13.12.2026); kuvat tulevat bucketin mukana.
 
 ## Clauden työtavat
 
@@ -89,15 +110,21 @@ kasvin sivulla) sekä `mark()`in välittömässä päivityksessä. Jos muutat s�
   Jos neuvo muuttaa hoitoa, päivitä kasvin kentät (esim. water_winter, window_dist, care) ja kerro mitä muutit. Ongelman
   kuvauksen voi kirjata myös `kind = 'ongelma'`.
 - Ilmoitukset eivät vielä tule puhelimeen: sivu näyttää Tänään-listan, ja keittokirjan etusivun kortti kertoo tänään kasteltavat.
+- **Lepokausi** (esim. amaryllis syys–marraskuussa): sovellus ei vielä keskeytä yksittäisen kasvin muistutuksia. Kun käyttäjä pyytää,
+  aseta väliaikaisesti pitkä talviväli tai kerro, että "Multa vielä kostea" siirtää muistutusta; kirjaa muutos `neuvo`-merkinnäksi.
 
 ## Sivun rakenne (kasvit.html)
 
-- Näkymät `VIEWS`: `loadView`, `authView`, `noAccessView` (osio piilotettu), `homeView`, `plantView`, `editView`. Osoitteet:
-  `#/` etusivu, `#/kasvi/<id>` kasvi, `#/kasvi/<id>/muokkaa` ja `#/uusi` lomake (vain muokkaaja; muuten etusivulle).
+- Näkymät `VIEWS`: `loadView`, `authView`, `noAccessView` (osio piilotettu), `homeView`, `calView`, `tripView`, `plantView`, `editView`.
+  Osoitteet: `#/` etusivu, `#/kalenteri` ja `#/kalenteri/<YYYY-MM>` kalenteri, `#/loma` (tuleva loma tai uusi), `#/loma/uusi`,
+  `#/loma/<id>` lomasuunnittelija, `#/kasvi/<id>` kasvi, `#/kasvi/<id>/muokkaa` ja `#/uusi` lomake (vain muokkaaja; muuten etusivulle).
+  Etusivun ja kalenterin yläosassa `.seg` "Tänään | Kalenteri" (`data-gocal` / `data-gohome`, vaihto korvaa historiarivin).
   `go(hash, {replace})` + `back(fallback)` + `history.state.d` kuten keittokirjassa, vierityskohta `history.state.y`.
   Yläpalkki: etusivulla logo + "Kasvit" ja keittokirjasta tultaessa (`document.referrer` → `sessionStorage kv_kk`) oikealla
-  `#kkLink` "Keittokirja"; alasivuilla `#hBack` "← Kasvit" / "← Peruuta" ja pieni logo (`body.sub`).
-- Data `loadData()`: `plants` (kaikki), RPC `plant_status(today)` → `stat`, tämän päivän `kastelu/lannoitus/kostea` → `doneToday`.
+  `#kkLink` "Keittokirja" (etusivu ja kalenteri); alasivuilla `#hBack` "← Kasvit" / "← Peruuta" / "← Takaisin" (lomasuunnittelija) ja
+  pieni logo (`body.sub`).
+- Data `loadData()`: `plants` (kaikki), RPC `plant_status(today)` → `stat`, tämän päivän `kastelu/lannoitus/kostea` → `doneToday`,
+  `plant_trips` (paluu enintään 120 pv sitten tai myöhemmin) → `trips`.
   `refresh(force)` enintään 15 s välein (näkyviin palatessa, päivän vaihtuessa minuutin tarkistuksella), avoimen kasvin historia
   haetaan samalla uudelleen. Hoitohistoria `hist` (Map) haetaan kasvin sivulla (300 uusinta).
 - **Etusivu** `renderHome()`: vuodenaikakortti `SEASON_NOTE[kk]` (Suomen vuodenajat), **Tänään** (`stateOf(p)` → { due, now, late,
@@ -105,6 +132,11 @@ kasvin sivulla) sekä `mark()`in välittömässä päivityksessä. Jos muutat s�
   `data-water` (+ `data-fert` 1 = kastelu + lannoitus), "Vain vettä", `data-moist`. **Tehty tänään** (kaikkien merkinnät, `data-undo`
   = poista kasvin tämän päivän merkinnät). **Tulossa** 7 pv päiväriveinä. **Kasvit** huoneittain (`plantRow`, huoneen nimi
   Georgia-kursiivilla, "Muut" viimeisenä). Muokkaajalle "+ Lisää kasvi" ja vihje Claudesta. **Poistuneet kasvit** `<details>`.
+  **Loma etusivulla:** `#homeTrip` = `tripCardHtml()` (loma alkaa 30 pv sisällä tai on käynnissä: "Loma la 19.12.–su 27.12." +
+  "5 kastellaan lähtöaamuna · 2 tarvitsee apua · kastelija käy" → `#/loma/<id>`), muuten `#tripLink` "Lomalle lähdössä? Suunnittele
+  kastelut ›". **Lähtöpäivänä** Tänään-listalle lisätään kasvit, joiden ennusteessa on `pre` tänään ("Lähtöpäivä: kastele etukäteen
+  (vuoro olisi su 20.12.)", `taskHtml(p, st, pre)`). **Lomapäivinä** (lähtö < tänään < paluu, `pause`) lista on `.awaybar` "Lomalla,
+  paluu su 27.12. · Kastelumuistutukset ovat tauolla" (+ "Kastelija käy tänään") ja `data-showaway` "Näytä kastelut (N)" (`showAway`).
 - `mark(pid, kinds, btn, day)`: insert → `doneToday`, välitön tilan päivitys (samat säännöt) ja `hist`, ilmoitus + Kumoa
   (`removeEvents`), sitten `refresh(true)`. Kumoa-ilmoitus `toast(teksti, virhe, ms, undo)` kuten keittokirjassa (`UNDO_MS` 8 s).
 - **Kasvin sivu** `renderPlant(p)`: kuva (4:5, max 360 px; iPadilla vasemmalla), nimi, laji · *latin*, paikka `.pplace` (huone · paikka
@@ -115,6 +147,23 @@ kasvin sivulla) sekä `mark()`in välittömässä päivityksessä. Jos muutat s�
   Lannoitus, hoito-ohje ja muistiinpanot (`richText`: kappaleet ja `- `-luettelot), **Hoitohistoria** (`EV` = kuvake ja nimi lajeittain;
   ✕ = poisto + Kumoa, perheelle vain kastelu/lannoitus/kostea), muokkaajalle "+ Merkintä" (`newEv`: huomio / mullanvaihto / ongelma,
   päivä, teksti), ohje "Voiko kasvi huonosti? Kerro Claudelle…", Muokkaa kasvia. Poistuneella kasvilla palkki + Palauta.
+- **Kalenteri** `openCal(ym)` → `renderCal()`: lomakortti tai "Lomalle lähdössä?", kuukauden nimi ja ‹ › (`data-calnav` −1 / 1 / 0 =
+  tämä kuukausi), ruudukko ma–su (`.calgrid`, 5–6 viikkoa, `.cday[data-cday]`: `out` muu kuukausi, `past`, `today`, `away` = lähtö…paluu−1
+  keltaisella, `ret` = paluupäivä vihreällä, `sel`) ja päivän merkki `.bd` (eri kasvien määrä; tärkein laji `KPRIO`: dry "!2" punainen,
+  pre terrakotta, visit vihreä, ret/due sininen rengas (`late` = myöhässä), done sininen). Menneet kastelut `loadCalHist(alku, loppu)` →
+  `calHist` (kastelu + lannoitus, tyhjennetään `refresh`issä), tulevat `forecast`ista (`dayItems`). Valitun päivän lista `.dayp` (`itemTxt`:
+  "Kasteltu lannoitevedellä", "Myöhässä 1 pv", "Kastele etukäteen (vuoro olisi su 20.12.)", "Kastelija kastelee", "Vuoro, mutta kukaan ei
+  ole kotona · 2 pv ilman vettä", "Kastele kotiin tultua"), nimi avaa kasvin, tänään-riveillä Kastelin-nappi (`mark`).
+- **Lomasuunnittelija** `openTrip(arg)` → `renderTrip()`, luonnos `draft` ({ id, depart, return_day, visits, pause }; uusi: lähtö
+  tänään + 7, paluu + 7), tallennettu tila `tripSaved` (`tripKey`). `tripPlan(t)` → { G: pre, dry, visit, ok, nohist, ret; firstDry }.
+  Näkymä: päivät `#tDep` / `#tRet` (lähdön siirto pitää loman pituuden), "Käykö joku kastelemassa?" käynnit `[data-vi]` + ✕ `[data-vdel]`,
+  "+ Joku käy kastelemassa" / "Lisää käynti pe 25.12." (`firstDry` = viimeinen päivä, jona käynti estää ensimmäisen kuivumisen,
+  muuten loman puoliväli), ruudut, ryhmät `.tgrp`: Ennen lähtöä (rastit vain näytöllä), Tarvitsevat apua (keinot: pois patterin ja
+  ikkunalaudan läheltä, jos kasvi on siellä; muovipussi; vesilanka; käynti), Kastelija hoitaa + viesti `sitterText` (`#tMsg`, Jaa… /
+  Kopioi; kasveittain huone, paikka ja kasteluvinkki), Pärjäävät, Paluupäivänä, Muista myös (kasvivalot ajastimelle, jos jonkin kasvin
+  paikassa lukee "kasvivalo"; suojaruukut; vähintään 15 °C), `#tPause`. Tallenna (muokkaaja; "Tallennettu" kun ei muutoksia) ja Poista
+  loma (toinen napautus, Kumoa palauttaa samalla id:llä). Lukija näkee suunnitelman.
+- **Keittokirjan kortti** (KASVIT-LINKKI): lomapäivinä (`pause`) "Lomalla 27.12. asti, muistutukset tauolla" kasteltavien tilalla.
 - **Lomake** `openEdit(p)`: kuva (`pf_file` → keskeltä 4:5 → `uploadPic` kansioon `kasvit/`; vanha poistetaan onnistuneen
   tallennuksen jälkeen), nimi, laji, latin, huone (+ olemassa olevat huoneet chippeinä), paikka, ikkunan suunta ja etäisyys (chipit),
   patteri, kasteluvälit, vinkki, lannoitus (ruutu, väli, kausi kuukausina, lannoite), myrkyllisyys, hoito-ohje, muistiinpanot, hankittu.
@@ -123,7 +172,7 @@ kasvin sivulla) sekä `mark()`in välittömässä päivityksessä. Jos muutat s�
   "Poista kasvi ja sen historia" (toinen napautus vahvistaa 5 s sisällä).
 - **Pitkät tekstit:** `body { overflow-wrap: break-word }` ja chipeissä `max-width: 100%; overflow-wrap: anywhere`, jotta pitkä nimi, huone,
   sana tai osoite ei levennä sivua. Älä käytä `white-space: nowrap` käyttäjän kirjoittamalle tekstille.
-- Kuvakkeet: oma pieni `ICONS` (kasvi, pisara, taimi, kostea, ruukku, muistio, varoitus, neuvo, kuva, ok, aurinko, lumi) samalla
+- Kuvakkeet: oma pieni `ICONS` (kasvi, pisara, taimi, kostea, ruukku, muistio, varoitus, neuvo, kuva, ok, aurinko, lumi, laukku, kalenteri) samalla
   `ico()`-mallilla ja tyylillä B kuin keittokirjassa. Värit samat CSS-muuttujat; lisäksi `--leaf`, `--water`, `--warn`.
 
 ## Testaus
@@ -141,3 +190,10 @@ kasvin sivulla) sekä `mark()`in välittömässä päivityksessä. Jos muutat s�
   pitkä paikka ja ääripitkät tekstit (60 merkin yhdyssananimi, pitkä huone, pitkä osoite hoito-ohjeessa ja merkinnässä). Tarkistus:
   `document.documentElement.scrollWidth <= clientWidth` ja ettei mikään näkyvä elementti (paitsi `#toast`) ulotu reunan yli
   (`getBoundingClientRect`), sekä Kumoa-ilmoitus näytön sisällä.
+- **Kalenteri ja loma** (`t_cal.py`, 13.12.2026): fixtuurina perheen 7 kasvin asetukset, kaikki kasteltu 13.12. `intervalOf` = korvikkeen
+  `plant_status` kaikilla kasveilla ja kuukausilla. Kalenterin merkit (`.cday .bd` luokka + teksti), päivän lista, kuukauden vaihto,
+  Kastelin kalenterista. Loma la 19.–su 27.12.: ryhmät (5 ennen lähtöä, apua 3: pilkkulehdet 2 pv, amaryllis 1 pv; pärjäävät palmuvehkat;
+  paluupäivänä 4), ehdotettu käynti pe 25.12. → kastelija hoitaa 3, viesti, kopiointi (`clipboard-read`), tallennus (`__DB.plant_trips`),
+  kalenterin lomapäivät ja merkit, etusivun kortti, poisto + Kumoa, lähtöpäivän Tänään-lista (5), lomapäivän palkki, lukija, mahtuminen
+  320/390 pitkällä nimellä. Korvikkeen tietokanta on sivun muistissa: siirry sovelluksen sisällä `page.evaluate("go('#/kalenteri')")`,
+  älä lataa sivua uudelleen. Keittokirjan kortti loman aikana: `t_kk_trip.py`.
