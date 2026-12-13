@@ -177,6 +177,13 @@ Jos muutat sääntöjä, muuta kaikki ja tämä kuvaus.
   "Poista kasvi ja sen historia" (toinen napautus vahvistaa 5 s sisällä).
 - **Pitkät tekstit:** `body { overflow-wrap: break-word }` ja chipeissä `max-width: 100%; overflow-wrap: anywhere`, jotta pitkä nimi, huone,
   sana tai osoite ei levennä sivua. Älä käytä `white-space: nowrap` käyttäjän kirjoittamalle tekstille.
+- **Päivämääräkentät** (13.12.2026, käyttäjä: "syöttökentät ei menisi päällekkäin"): `input[type=date]` saa `appearance: none`,
+  `box-sizing: border-box`, `min-width: 0` ja `min-height: 46px` (arvo vasemmalle, `::-webkit-date-and-time-value` ei litisty tyhjänä).
+  Syy: iPhonen WebKit antaa natiiville päiväkentälle min-widthin (levein päiväys) ja pakottaa content-boxin, jolloin `width: 100%`
+  + padding ylitti sarakkeen: lomasuunnittelijan Lähtö ja Paluu menivät päällekkäin (16 px) ja Paluu, Hankittu ja merkinnän Päivä
+  ulottuivat kortin tai näytön yli. Natiivi valitsin säilyy. Älä poista tätä sääntöä, ja anna uusille päiväkentille sama tyyli.
+  `.numrow` tasaa kentät alareunaan (otsikko "Joka (päivää)" rivittyy 320 px:llä) ja alle 360 px:llä kuukausivalikoissa on pienempi
+  padding, jotta "maaliskuu" mahtuu.
 - Kuvakkeet: oma pieni `ICONS` (kasvi, pisara, taimi, kostea, ruukku, muistio, varoitus, neuvo, kuva, ok, aurinko, lumi, laukku, kalenteri) samalla
   `ico()`-mallilla ja tyylillä B kuin keittokirjassa. Värit samat CSS-muuttujat; lisäksi `--leaf`, `--water`, `--warn`.
 
@@ -195,6 +202,14 @@ Jos muutat sääntöjä, muuta kaikki ja tämä kuvaus.
   pitkä paikka ja ääripitkät tekstit (60 merkin yhdyssananimi, pitkä huone, pitkä osoite hoito-ohjeessa ja merkinnässä). Tarkistus:
   `document.documentElement.scrollWidth <= clientWidth` ja ettei mikään näkyvä elementti (paitsi `#toast`) ulotu reunan yli
   (`getBoundingClientRect`), sekä Kumoa-ilmoitus näytön sisällä.
+- **Päällekkäisyys ja iPhonen päiväkentät** (13.12.2026): edellisen lisäksi jokaisesta näkymästä (myös lomasuunnittelija uusi ja
+  tallennettu, uusi kasvi lannoitus päällä) tarkistetaan, ettei kaksi näkyvää kenttää, nappia tai chippiä mene päällekkäin
+  (pareittain `getBoundingClientRect`, ei sisäkkäisiä eikä tarttuvaa `.savebar`ia; näkyvyys `checkVisibility`, koska suljetun
+  `<details>`in sisältö on muuten mukana) eikä kenttä ylitä vanhempaansa. Chromium ei näytä iPhonen päiväkenttävirhettä, joten
+  testi mallintaa iOS-teeman: päiväkentille, joiden `appearance` ei ole `none`, min-width = levein `dateStyle: medium` -päiväys
+  (fi-FI ja en-US) kentän fontilla, `box-sizing: content-box` ja min-height 20/11 × fonttikoko. Ennen korjausta mallinnus löysi
+  Lähtö/Paluu-päällekkäisyyden 320–1180 px:llä; korjauksen jälkeen 0 löydöstä (leveydet 320, 375, 390, 430, 820, 1180, vaalea ja tumma).
+  Mallinnus ei korvaa oikeaa iPhonea (valitsin, arvon pystytasaus).
 - **Kalenteri ja loma** (`t_cal.py`, 13.12.2026): fixtuurina perheen 7 kasvin asetukset, kaikki kasteltu 13.12. `intervalOf` = korvikkeen
   `plant_status` kaikilla kasveilla ja kuukausilla. Kalenterin merkit (`.cday .bd` luokka + teksti), päivän lista, kuukauden vaihto,
   Kastelin kalenterista. Loma la 19.–su 27.12.: ryhmät (5 ennen lähtöä, apua 3: pilkkulehdet 2 pv → siirto patterin läheltä 6 → 7 pv,

@@ -48,6 +48,11 @@
   button:disabled { opacity: .6; cursor: default; }
   input, textarea, select { font: inherit; width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--ink); }
   select { appearance: none; -webkit-appearance: none; }
+  /* Päivämääräkentät iPhonessa (13.12.2026): iOS:n WebKit antaa päiväkentälle min-widthin (levein päiväys) ja content-boxin,
+     jolloin width 100 % + reunus ja padding ylittivät sarakkeen: lomasuunnittelijan Lähtö ja Paluu menivät päällekkäin ja Hankittu
+     ja merkinnän Päivä ulottuivat kortin yli. appearance: none palauttaa saman mitoituksen kuin tekstikentillä; valitsin säilyy. */
+  input[type=date] { appearance: none; -webkit-appearance: none; box-sizing: border-box; max-width: 100%; min-width: 0; min-height: 46px; text-align: left; }
+  input[type=date]::-webkit-date-and-time-value { margin: 0; text-align: left; min-height: 1.5em; } /* tyhjä kenttä ei litisty */
   textarea { min-height: 90px; resize: vertical; }
   label { display: block; font-size: .9rem; color: var(--muted); margin: 14px 0 4px; }
   label.check { display: flex; align-items: center; gap: 10px; color: var(--ink); font-size: 1rem; min-height: 44px; margin: 8px 0 0; }
@@ -194,9 +199,10 @@
   .savebar button { min-height: 46px; }
   .fsec { margin-top: 22px; }
   .fsec > h3 { margin: 0 0 2px; }
-  .numrow { display: flex; gap: 10px; }
+  .numrow { display: flex; gap: 10px; align-items: flex-end; } /* kentät samalla tasolla, vaikka otsikko rivittyisi (320 px) */
   .numrow > div { flex: 1; min-width: 0; }
   .numrow input { text-align: center; }
+  @media (max-width: 359px) { .numrow select { padding: 10px 6px 10px 8px; font-size: .95rem; } } /* "maaliskuu" mahtuu 320 px:llä */
   .imgbox { display: flex; gap: 14px; align-items: center; margin-top: 8px; }
   .imgbox .prev { width: 88px; height: 110px; border-radius: 12px; object-fit: cover; flex: none; background: var(--leafbg);
     display: flex; align-items: center; justify-content: center; color: var(--leaf); }
