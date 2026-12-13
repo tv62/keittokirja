@@ -40,6 +40,10 @@ sen tauluja tai sääntöjä.**
 - **Kalenteri ja lomasuunnittelija (13.12.2026):** Claude Design -luonnoksesta "Kastelukalenteri ja lomasuunnittelu – luonnos"
   (A aikajana 3 vk, B kuukausi, C lomasuunnittelija) käyttäjä valitsi **B:n (kuukausi) ja lomasuunnittelijan**. Lasketut tulevat
   kastelut (ennuste) näkyvät kalenterissa; loma tallennetaan koko perheelle (taulu `plant_trips`).
+- **Lomalla kukaan ei käy kastelemassa** (käyttäjän päätös 13.12.2026, "se pitää olla lähtökohtana"): suunnittelija ei tarjoa
+  kastelijan käyntejä eikä viestiä kastelijalle. Kuivumassa oleville kasveille kasvikohtaiset keinot: siirto pois patterin läheltä /
+  ikkunalaudalta laskettuna (kasteluväli ja jääkö kasvi vielä kuivaksi), muuten muovipussi, vesilanka tai vesipullo. Sarake
+  `plant_trips.visits` jää tietokantaan tyhjänä (ei käytössä).
 
 ## Kastelulogiikka (tietokannassa: `public.plant_status(p_today date)`)
 
@@ -70,11 +74,13 @@ Jos muutat sääntöjä, muuta kaikki ja tämä kuvaus.
 - Tulevat kastelut: ensimmäinen = `water_due` (myöhässä → tänään), sitten + `intervalOf(p, kastelupäivän kuukausi)`. Lannoitus
   merkitään kastelulle, kun se on kaudella ja `fert_due` (sitten + `fert_days`) on tullut; kauden ulkopuolella laskuri nollautuu (kauden
   ensimmäinen kastelu on lannoitevedellä, kuten tietokannassa).
-- **Loma** (lähtö D, paluu R, kastelijan käynnit V, D < V < R): jos vuoro osuisi päivälle D…R−1, kasvi kastellaan **lähtöaamuna**
-  (`pre`, `orig` = alkuperäinen vuoro; ei, jos se on jo kasteltu lähtöpäivänä). Lomalla kastelija kastelee **viimeisellä käynnillä
-  ennen vuoroa** (`visit`); jos käyntiä ei ole ennen vuoroa, vuoro on `dry` (päiviä ilman vettä seuraavaan käyntiin tai paluuseen) ja
-  seuraava käynti kastelee. Jos multa ehtii kuivua ennen paluuta tai vuoro on paluupäivänä, `ret` = kastele kotiin tultua. Vuoro, joka
+- **Loma** (lähtö D, paluu R): jos vuoro osuisi päivälle D…R−1, kasvi kastellaan **lähtöaamuna** (`pre`, `orig` = alkuperäinen vuoro;
+  ei, jos se on jo kasteltu lähtöpäivänä). Jos seuraava vuoro on silti ennen paluuta, se on `dry` (`dry` = päiviä kuivana ennen
+  paluuta; kukaan ei kastele lomalla). Jos multa ehtii kuivua tai vuoro on paluupäivänä, `ret` = kastele kotiin tultua. Vuoro, joka
   osuu lomalle, tuottaa lähtöpäivän kastelun, vaikka se olisi `until`-päivän jälkeen (lähtöpäivän Tänään-lista ja kalenterin reuna).
+- **Keinot** `helpFor(p, t, kuivana, lomat)` → { iv, tips, left }: `movedPlant(p)` = pois patterin läheltä ja ikkunalaudalta; jos väli
+  pitenee (lämmityskausi tai aurinkoinen ikkunalauta), ennuste lasketaan siirretylle ("kasteluväli pitenee 6 → 7 pv, kuivana vielä 1 pv"
+  / "pärjää paluuseen"). Jäljelle 1 pv → "Yksi päivä yli kasteluvälin ei yleensä haittaa…", enemmän → muovipussi / vesilanka / vesipullo.
 - Kasvit ilman kastelumerkintää eivät ole ennusteessa; lomasuunnittelijassa ne ovat "Ennen lähtöä" -listalla ("tunnustele multaa").
 
 ## Tietokanta
@@ -83,7 +89,7 @@ Jos muutat sääntöjä, muuta kaikki ja tämä kuvaus.
 |---|---|
 | `plants` | id, name (1–60), species (laji suomeksi), latin, room (huone), spot (paikka huoneessa), window_dir (`etelä`/`länsi`/`itä`/`pohjoinen`, null = ei tiedossa), window_dist (`ikkunalla`/`lähellä` = 1–2 m/`kaukana`), near_heat (bool), water_summer + water_winter (1–120 pv), water_adj (0,5–2), water_tip (≤ 160, näkyy Tänään-rivillä), fert_days (7–180, null = ei lannoiteta), fert_from + fert_to (kuukaudet 1–12), fert_note (lannoite ja annos ≤ 200), toxic (`ei`/`lievä`/`myrkyllinen`, null = ei tiedossa), care (hoito-ohje ≤ 4000, `- `-rivit luetteloksi), notes (omat ≤ 1000), acquired_on, image_path (`kasvit/<uuid>.jpg`), archived_on (poistui: kuoli / annettiin pois; palautettavissa), created_by, created_at, updated_at (trigger `touch_updated_at`) |
 | `plant_events` | id, plant_id (FK plants, on delete cascade), kind (`kastelu`/`lannoitus`/`kostea`/`multa` = mullanvaihto/`huomio`/`ongelma`/`neuvo` = Clauden neuvo/`kuva`), day (oletus Helsingin päivä), note (≤ 4000), image_path, created_by, created_at. Indeksi (plant_id, kind, day desc). |
-| `plant_trips` | lomat (13.12.2026): id, depart (lähtöpäivä), return_day (paluupäivä, > depart, enintään +120 pv), visits (date[], kastelijan käynnit, jokainen lähdön ja paluun välissä, `private.dates_between`, enintään 20), pause (bool, oletus true: Tänään-lista ja keittokirjan kortti eivät muistuta lomapäivinä), note (≤ 300, ei vielä käytössä), created_by, created_at, updated_at (trigger). Indeksi return_day. |
+| `plant_trips` | lomat (13.12.2026): id, depart (lähtöpäivä), return_day (paluupäivä, > depart, enintään +120 pv), visits (date[], ei käytössä: kukaan ei käy kastelemassa; check lähdön ja paluun välissä, `private.dates_between`, enintään 20), pause (bool, oletus true: Tänään-lista ja keittokirjan kortti eivät muistuta lomapäivinä), note (≤ 300, ei vielä käytössä), created_by, created_at, updated_at (trigger). Indeksi return_day. |
 
 - **RLS:** lukeminen `can_see('kasvit')`. `plants` kirjoitus `can_edit()`. `plant_events` insert ja delete: `can_edit()` TAI
   (`can_see('kasvit')` ja kind ∈ kastelu, lannoitus, kostea) = koko perhe merkitsee ja perii; update vain `can_edit()`.
@@ -150,19 +156,18 @@ Jos muutat sääntöjä, muuta kaikki ja tämä kuvaus.
 - **Kalenteri** `openCal(ym)` → `renderCal()`: lomakortti tai "Lomalle lähdössä?", kuukauden nimi ja ‹ › (`data-calnav` −1 / 1 / 0 =
   tämä kuukausi), ruudukko ma–su (`.calgrid`, 5–6 viikkoa, `.cday[data-cday]`: `out` muu kuukausi, `past`, `today`, `away` = lähtö…paluu−1
   keltaisella, `ret` = paluupäivä vihreällä, `sel`) ja päivän merkki `.bd` (eri kasvien määrä; tärkein laji `KPRIO`: dry "!2" punainen,
-  pre terrakotta, visit vihreä, ret/due sininen rengas (`late` = myöhässä), done sininen). Menneet kastelut `loadCalHist(alku, loppu)` →
+  pre terrakotta, ret/due sininen rengas (`late` = myöhässä), done sininen). Menneet kastelut `loadCalHist(alku, loppu)` →
   `calHist` (kastelu + lannoitus, tyhjennetään `refresh`issä), tulevat `forecast`ista (`dayItems`). Valitun päivän lista `.dayp` (`itemTxt`:
-  "Kasteltu lannoitevedellä", "Myöhässä 1 pv", "Kastele etukäteen (vuoro olisi su 20.12.)", "Kastelija kastelee", "Vuoro, mutta kukaan ei
-  ole kotona · 2 pv ilman vettä", "Kastele kotiin tultua"), nimi avaa kasvin, tänään-riveillä Kastelin-nappi (`mark`).
-- **Lomasuunnittelija** `openTrip(arg)` → `renderTrip()`, luonnos `draft` ({ id, depart, return_day, visits, pause }; uusi: lähtö
-  tänään + 7, paluu + 7), tallennettu tila `tripSaved` (`tripKey`). `tripPlan(t)` → { G: pre, dry, visit, ok, nohist, ret; firstDry }.
-  Näkymä: päivät `#tDep` / `#tRet` (lähdön siirto pitää loman pituuden), "Käykö joku kastelemassa?" käynnit `[data-vi]` + ✕ `[data-vdel]`,
-  "+ Joku käy kastelemassa" / "Lisää käynti pe 25.12." (`firstDry` = viimeinen päivä, jona käynti estää ensimmäisen kuivumisen,
-  muuten loman puoliväli), ruudut, ryhmät `.tgrp`: Ennen lähtöä (rastit vain näytöllä), Tarvitsevat apua (keinot: pois patterin ja
-  ikkunalaudan läheltä, jos kasvi on siellä; muovipussi; vesilanka; käynti), Kastelija hoitaa + viesti `sitterText` (`#tMsg`, Jaa… /
-  Kopioi; kasveittain huone, paikka ja kasteluvinkki), Pärjäävät, Paluupäivänä, Muista myös (kasvivalot ajastimelle, jos jonkin kasvin
-  paikassa lukee "kasvivalo"; suojaruukut; vähintään 15 °C), `#tPause`. Tallenna (muokkaaja; "Tallennettu" kun ei muutoksia) ja Poista
-  loma (toinen napautus, Kumoa palauttaa samalla id:llä). Lukija näkee suunnitelman.
+  "Kasteltu lannoitevedellä", "Myöhässä 1 pv", "Kastele etukäteen (vuoro olisi su 20.12.)", "Vuoro lomalla · kuivana 2 pv ennen
+  paluuta", "Kastele kotiin tultua"), nimi avaa kasvin, tänään-riveillä Kastelin-nappi (`mark`).
+- **Lomasuunnittelija** `openTrip(arg)` → `renderTrip()`, luonnos `draft` ({ id, depart, return_day, visits: [], pause }; uusi: lähtö
+  tänään + 7, paluu + 7), tallennettu tila `tripSaved` (`tripKey`: päivät ja pause). `tripPlan(t)` → { G: pre, dry (+ `helpFor`), ok,
+  nohist, ret }. Näkymä: päivät `#tDep` / `#tRet` (lähdön siirto pitää loman pituuden), "Lähtökohta: kukaan ei käy kastelemassa loman
+  aikana.", ruudut (kastele lähtöaamuna · pärjää · tarvitsee apua), ryhmät `.tgrp`: Ennen lähtöä (rastit vain näytöllä), Tarvitsevat
+  apua (rivillä "pärjää 6 pv, loma 8 yötä: kuivana 2 pv ennen paluuta" ja keinot `ul.ttips`), Pärjäävät ("älä kastele etukäteen"),
+  Paluupäivänä, Muista myös (kasvivalot ajastimelle, jos jonkin kasvin paikassa lukee "kasvivalo"; suojaruukut; kasvit lähekkäin;
+  vähintään 15 °C), `#tPause`. Tallenna (muokkaaja; "Tallennettu" kun ei muutoksia; `visits` aina tyhjä) ja Poista loma (toinen
+  napautus, Kumoa palauttaa samalla id:llä). Lukija näkee suunnitelman.
 - **Keittokirjan kortti** (KASVIT-LINKKI): lomapäivinä (`pause`) "Lomalla 27.12. asti, muistutukset tauolla" kasteltavien tilalla.
 - **Lomake** `openEdit(p)`: kuva (`pf_file` → keskeltä 4:5 → `uploadPic` kansioon `kasvit/`; vanha poistetaan onnistuneen
   tallennuksen jälkeen), nimi, laji, latin, huone (+ olemassa olevat huoneet chippeinä), paikka, ikkunan suunta ja etäisyys (chipit),
@@ -192,8 +197,8 @@ Jos muutat sääntöjä, muuta kaikki ja tämä kuvaus.
   (`getBoundingClientRect`), sekä Kumoa-ilmoitus näytön sisällä.
 - **Kalenteri ja loma** (`t_cal.py`, 13.12.2026): fixtuurina perheen 7 kasvin asetukset, kaikki kasteltu 13.12. `intervalOf` = korvikkeen
   `plant_status` kaikilla kasveilla ja kuukausilla. Kalenterin merkit (`.cday .bd` luokka + teksti), päivän lista, kuukauden vaihto,
-  Kastelin kalenterista. Loma la 19.–su 27.12.: ryhmät (5 ennen lähtöä, apua 3: pilkkulehdet 2 pv, amaryllis 1 pv; pärjäävät palmuvehkat;
-  paluupäivänä 4), ehdotettu käynti pe 25.12. → kastelija hoitaa 3, viesti, kopiointi (`clipboard-read`), tallennus (`__DB.plant_trips`),
-  kalenterin lomapäivät ja merkit, etusivun kortti, poisto + Kumoa, lähtöpäivän Tänään-lista (5), lomapäivän palkki, lukija, mahtuminen
-  320/390 pitkällä nimellä. Korvikkeen tietokanta on sivun muistissa: siirry sovelluksen sisällä `page.evaluate("go('#/kalenteri')")`,
+  Kastelin kalenterista. Loma la 19.–su 27.12.: ryhmät (5 ennen lähtöä, apua 3: pilkkulehdet 2 pv → siirto patterin läheltä 6 → 7 pv,
+  kuivana vielä 1 pv; amaryllis 1 pv; pärjäävät palmuvehkat; paluupäivänä 4), ei kastelijaa, pitkä loma 19.12.–2.1. (siirto ei riitä →
+  muovipussi / vesilanka), tallennus (`__DB.plant_trips`, visits tyhjä), kalenterin lomapäivät ja merkit (25.12. "!2", 26.12. "!1", 27.12.
+  4), etusivun kortti, poisto + Kumoa, lähtöpäivän Tänään-lista (5), lomapäivän palkki, lukija, mahtuminen 320/390 pitkällä nimellä. Korvikkeen tietokanta on sivun muistissa: siirry sovelluksen sisällä `page.evaluate("go('#/kalenteri')")`,
   älä lataa sivua uudelleen. Keittokirjan kortti loman aikana: `t_kk_trip.py`.

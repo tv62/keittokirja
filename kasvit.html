@@ -253,7 +253,6 @@
   .bd.due { border: 1.5px solid var(--water); color: var(--water); line-height: 15px; background: var(--card); }
   .bd.late { border-color: var(--accent); color: var(--accent); }
   .bd.pre { background: var(--accent); color: var(--accent-ink); }
-  .bd.visit { background: var(--leaf); color: var(--card); }
   .bd.dry { background: var(--danger); color: #fff; border-radius: 4px; }
   .callegend { display: flex; flex-wrap: wrap; gap: 6px 12px; padding: 10px 2px 0; font-size: .78rem; color: var(--muted); }
   .callegend span { display: inline-flex; align-items: center; gap: 5px; }
@@ -264,7 +263,7 @@
   .drow { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); }
   .drow .dk { width: 10px; height: 10px; border-radius: 50%; flex: none; }
   .drow .dk.done { background: var(--water); } .drow .dk.due, .drow .dk.ret { border: 2px solid var(--water); box-sizing: border-box; }
-  .drow .dk.pre { background: var(--accent); } .drow .dk.visit { background: var(--leaf); } .drow .dk.dry { background: var(--danger); border-radius: 2px; }
+  .drow .dk.pre { background: var(--accent); } .drow .dk.dry { background: var(--danger); border-radius: 2px; }
   .drow .dn { flex: 1; min-width: 0; text-align: left; border: none; background: none; padding: 0; color: inherit; min-height: 40px; }
   .drow .dn b { display: block; font-weight: 600; }
   .drow .dn small { display: block; font-size: .84rem; color: var(--muted); }
@@ -274,11 +273,6 @@
   .tdates input { min-height: 46px; }
   .tlen { font-size: .9rem; color: var(--muted); margin: 6px 0 0; }
   .tlen.err { color: var(--danger); }
-  .visits { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
-  .vrow { display: flex; gap: 8px; align-items: center; }
-  .vrow input { flex: 1; min-height: 44px; }
-  .vrow button { flex: none; min-width: 44px; min-height: 44px; padding: 0; }
-  .tsugg { margin-top: 8px; font-size: .9rem; }
   .ttiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 16px; }
   .ttiles > div { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px; }
   .ttiles b { display: block; font-size: 1.6rem; line-height: 1.1; }
@@ -297,7 +291,7 @@
   label.trow { color: var(--ink); font-size: 1rem; margin: 0; }
   .ttips { margin: 6px 0 0; padding-left: 20px; font-size: .92rem; }
   .ttips li { margin: 4px 0; }
-  .tmsg { margin-top: 8px; padding: 12px 14px; border-radius: 12px; background: var(--chip); font-size: .92rem; white-space: pre-line; }
+  .trow .ttips { font-size: .88rem; margin-top: 4px; }
   .awaybar { padding: 12px 14px; border-radius: 14px; background: var(--warnbg); }
   .awaybar b { display: block; }
 
@@ -805,8 +799,7 @@
     $("homeTrip").innerHTML = tripCardHtml();
     $("tripLink").innerHTML = upcomingTrip(30) ? "" : `<button type="button" class="link triplink" data-gotrip="">${ico("laukku")} Lomalle lähdössä? Suunnittele kastelut ›</button>`;
     if (tNow && tNow.depart < today && tNow.pause && !showAway) {
-      const vis = (tNow.visits || []).includes(today);
-      $("todayList").innerHTML = `<div class="awaybar"><b>Lomalla, paluu ${esc(dayShort(tNow.return_day))}</b>Kastelumuistutukset ovat tauolla.${vis ? " Kastelija käy tänään." : ""}
+      $("todayList").innerHTML = `<div class="awaybar"><b>Lomalla, paluu ${esc(dayShort(tNow.return_day))}</b>Kastelumuistutukset ovat tauolla.
         ${due.length ? `<br><button type="button" class="link" data-showaway="1" style="padding-left:0">Näytä kastelut (${due.length})</button>` : ""}</div>`;
     } else $("todayList").innerHTML = due.length ? due.map(({ p, st, pre }) => taskHtml(p, st, pre)).join("")
       : act.length ? `<div class="card empty"><b>Ei kasteltavaa tänään.</b>${next.length ? `<br>Seuraavaksi: ${esc(next[0].p.name)} ${esc(whenTxt(next[0].st.due))}.` : ""}</div>`
@@ -1064,8 +1057,8 @@
     return Math.max(1, Math.floor((num + den / 2) / den));
   }
   // Kasvin kastelut tästä päivästä päivään `until`: { p, day, kind, fert, late, orig, dry }.
-  // kind: due = vuoro, pre = lähtöaamuna etukäteen, visit = kastelija kastelee, dry = vuoro loman aikana eikä kukaan kastele
-  // (dry = päiviä ilman vettä), ret = kastele kotiin tultua. Lomalla kastelija kastelee viimeisellä käynnillä ennen vuoroa.
+  // kind: due = vuoro, pre = lähtöaamuna etukäteen, dry = vuoro loman aikana (kukaan ei käy kastelemassa, käyttäjän päätös
+  // 13.12.2026; dry = päiviä kuivana ennen paluuta), ret = kastele kotiin tultua.
   function forecast(p, until, tripList) {
     const s = stat.get(p.id);
     if (!s || !s.water_due || p.archived_on) return [];
@@ -1085,18 +1078,10 @@
     while ((n <= until || inTrip(n)) && guard++ < 600) {
       const t = ts.find((t) => t.return_day > n);
       if (!t || n < t.depart) { add(n, "due", { late }); late = 0; n = addDays(n, iv(n)); continue; }
-      let cur = null, next = n;
-      if (s.last_water && s.last_water >= t.depart) { cur = s.last_water; }
-      else if (t.depart >= today) { add(t.depart, "pre", { orig: n, late }); cur = t.depart; next = addDays(cur, iv(cur)); }
+      let next = n;
+      if (!(s.last_water && s.last_water >= t.depart) && t.depart >= today) { add(t.depart, "pre", { orig: n, late }); next = addDays(t.depart, iv(t.depart)); }
       late = 0;
-      const vs = (t.visits || []).filter((v) => v >= today && v > t.depart && v < t.return_day).sort();
-      while (next < t.return_day) {
-        const can = vs.filter((v) => (!cur || v > cur) && v <= next);
-        if (can.length) { const o = can[can.length - 1]; add(o, "visit"); cur = o; next = addDays(o, iv(o)); continue; }
-        const o2 = vs.find((v) => v > next) || t.return_day;
-        add(next, "dry", { dry: diffDays(o2, next) });
-        if (o2 < t.return_day) { add(o2, "visit"); cur = o2; next = addDays(o2, iv(o2)); } else { next = t.return_day; break; }
-      }
+      if (next < t.return_day) { add(next, "dry", { dry: diffDays(t.return_day, next) }); next = t.return_day; }
       if (next <= t.return_day) { add(t.return_day, "ret"); n = addDays(t.return_day, iv(t.return_day)); } else n = next;
     }
     return out.filter((e) => e.day <= until);
@@ -1111,8 +1096,8 @@
     const G = tripPlan(t)?.groups;
     const sm = t.depart === today ? "Lähtöpäivä: kastele Tänään-listan kasvit ennen lähtöä"
       : t.depart < today ? `Lomalla${G && G.ret.length ? ` · paluupäivänä kasteltavana ${G.ret.length}` : ""}`
-      : [G && G.pre.length ? `${G.pre.length} kastellaan lähtöaamuna` : "", G && G.dry.length ? `${G.dry.length} tarvitsee apua` : "",
-        G && G.visit.length ? "kastelija käy" : ""].filter(Boolean).join(" · ") || "Kaikki kasvit pärjäävät";
+      : [G && G.pre.length ? `${G.pre.length} kastellaan lähtöaamuna` : "", G && G.dry.length ? `${G.dry.length} tarvitsee apua` : ""]
+        .filter(Boolean).join(" · ") || "Kaikki kasvit pärjäävät";
     return `<button type="button" class="tripcard" data-gotrip="${t.id}">${ico("laukku")}<span class="tt"><b>Loma ${esc(tripRange(t))}</b>
       <small>${esc(sm)}</small></span><span class="go">Suunnitelma ›</span></button>`;
   }
@@ -1142,13 +1127,12 @@
     for (const p of active()) for (const e of forecast(p, g1, trips)) if (e.day >= g0) put(e.day, e);
     return days;
   }
-  const KPRIO = ["dry", "pre", "visit", "ret", "due", "done"];
+  const KPRIO = ["dry", "pre", "ret", "due", "done"];
   function itemTxt(e) {
     const f = e.fert ? " · lannoitevedellä" : "";
     if (e.kind === "done") return (e.water ? "Kasteltu" + (e.fert ? " lannoitevedellä" : "") : "Lannoitettu");
     if (e.kind === "pre") return (e.orig === e.day ? "Vuoro lähtöpäivänä" : `Kastele etukäteen (vuoro olisi ${dayShort(e.orig)})`) + f;
-    if (e.kind === "visit") return "Kastelija kastelee" + f;
-    if (e.kind === "dry") return `Vuoro, mutta kukaan ei ole kotona · ${e.dry} pv ilman vettä`;
+    if (e.kind === "dry") return `Vuoro lomalla · kuivana ${e.dry} pv ennen paluuta`;
     if (e.kind === "ret") return "Kastele kotiin tultua" + f;
     if (e.day === today) return (e.late ? `Myöhässä ${e.late} pv` : "Vuoro tänään") + f;
     return "Vuoro" + f;
@@ -1178,14 +1162,14 @@
     const its = (days.get(calSel) || []).slice().sort((a, b) => KPRIO.indexOf(a.kind) - KPRIO.indexOf(b.kind) || a.p.name.localeCompare(b.p.name, "fi"));
     const t = tripOf(calSel);
     const tags = [calSel === today ? "tänään" : "", t && calSel === t.depart ? "lähtöpäivä" : "", t && calSel === t.return_day ? "paluupäivä" : "",
-      t && calSel > t.depart && calSel < t.return_day ? "lomalla" : "", t && (t.visits || []).includes(calSel) ? "kastelija käy" : ""].filter(Boolean);
+      t && calSel > t.depart && calSel < t.return_day ? "lomalla" : ""].filter(Boolean);
     const sub = !its.length ? (calSel < today ? "Ei kastelumerkintöjä." : "Ei kasteltavaa.")
       : t && calSel === t.depart && its.some((e) => e.kind === "pre") ? "Kastele reilusti aamulla ennen lähtöä." : "";
     const rows = its.map((e) => `<div class="drow"><span class="dk ${e.kind}" aria-hidden="true"></span>
       <button type="button" class="dn" data-open="${e.p.id}"><b>${esc(e.p.name)}</b><small>${esc([e.p.room, itemTxt(e)].filter(Boolean).join(" · "))}</small></button>
       ${e.day === today && e.kind !== "done" && e.kind !== "dry" ? `<button type="button" class="sec" data-water="${e.p.id}" data-fert="${e.fert ? 1 : 0}">Kastelin</button>` : ""}</div>`).join("");
     const T = upcomingTrip(null);
-    const legend = [["done", "7", "kasteltu"], ["due", "1", "vuoro"], ["pre", "5", "ennen lähtöä"], ["visit", "2", "kastelija"], ["dry", "!2", "vuoro lomalla"]]
+    const legend = [["done", "7", "kasteltu"], ["due", "1", "vuoro"], ["pre", "5", "ennen lähtöä"], ["dry", "!2", "vuoro lomalla"]]
       .filter(([k]) => k === "done" || k === "due" || kinds.has(k) || (k === "pre" && anyTrip))
       .map(([k, n, l]) => `<span><span class="bd ${k}">${n}</span>${l}</span>`).join("");
     $("cal").innerHTML = `
@@ -1220,59 +1204,59 @@
   };
 
   // ---------- Lomasuunnittelija ----------
-  // Lähtöpäivänä kastellaan etukäteen ne, joiden vuoro osuisi lomalle; kastelijan käynnit; paluupäivänä kasteltavat.
-  const tripKey = (t) => JSON.stringify([t.depart, t.return_day, [...new Set((t.visits || []).filter(Boolean))].sort(), !!t.pause]);
+  // Lähtökohta (käyttäjän päätös 13.12.2026): kukaan ei käy kastelemassa loman aikana. Lähtöpäivänä kastellaan etukäteen ne,
+  // joiden vuoro osuisi lomalle; kasveille, joiden multa ehtisi kuivua, kasvikohtaiset keinot (siirto viileämpään laskettuna,
+  // muovipussi, vesilanka); paluupäivänä kasteltavat.
+  const tripKey = (t) => JSON.stringify([t.depart, t.return_day, !!t.pause]);
   function newDraft() { const d = addDays(today, 7); return { id: null, depart: d, return_day: addDays(d, 7), visits: [], pause: true }; }
   function openTrip(arg) {
     let t = null;
     if (arg && arg !== "uusi") { t = trips.find((x) => x.id === arg); if (!t) return go("#/kalenteri", { replace: true }); }
     else if (!arg) t = upcomingTrip(null);
-    draft = t ? { ...t, visits: [...(t.visits || [])] } : newDraft();
+    draft = t ? { ...t, visits: [] } : newDraft();
     tripSaved = t ? tripKey(t) : null;
     renderTrip(); show("tripView");
   }
   function tripPlan(t) {
     if (!t.depart || !t.return_day || t.return_day <= t.depart) return null;
     const others = trips.filter((x) => x.id !== t.id), all = [...others, t];
-    const G = { pre: [], dry: [], visit: [], ok: [], nohist: [], ret: [] };
+    const G = { pre: [], dry: [], ok: [], nohist: [], ret: [] };
     for (const p of active()) {
       const s = stat.get(p.id);
       if (!s || !s.water_due) { G.nohist.push({ p }); continue; }
       const evs = forecast(p, t.return_day, all), inT = evs.filter((e) => e.day >= t.depart && e.kind !== "due");
-      const pre = inT.find((e) => e.kind === "pre"), dry = inT.filter((e) => e.kind === "dry"), vis = inT.filter((e) => e.kind === "visit"), ret = inT.find((e) => e.kind === "ret");
+      const pre = inT.find((e) => e.kind === "pre"), dry = inT.find((e) => e.kind === "dry"), ret = inT.find((e) => e.kind === "ret");
       if (pre) G.pre.push({ p, e: pre });
-      if (dry.length) G.dry.push({ p, evs: dry });
-      if (vis.length) G.visit.push({ p, evs: vis });
-      if (ret) G.ret.push({ p, e: ret, dry: dry.length > 0 });
-      if (!pre && !dry.length && !vis.length) {
+      if (dry) G.dry.push({ p, e: dry, ...helpFor(p, t, dry.dry, all) });
+      if (ret) G.ret.push({ p, e: ret, dry: !!dry });
+      if (!pre && !dry) {
         const before = evs.filter((e) => e.kind === "due" && e.day < t.depart).pop();
         const nxt = forecast(p, addDays(t.return_day, 200), all).find((e) => e.day >= t.depart);
         G.ok.push({ p, before: before?.day, next: nxt?.day });
       }
     }
-    const firstDry = G.dry.flatMap((g) => g.evs.map((e) => e.day)).sort()[0] || null;
-    return { G, groups: G, firstDry };
+    return { G, groups: G };
   }
-  function sitterText(G) {
-    const by = new Map();
-    for (const g of G.visit) for (const e of g.evs) { if (!by.has(e.day)) by.set(e.day, []); by.get(e.day).push(g.p); }
-    const days = [...by.keys()].sort();
-    if (!days.length) return "";
-    const L = [days.length === 1 ? `Hei! Voisitko käydä kastelemassa kasvit ${dayShort(days[0])}?`
-      : `Hei! Voisitko käydä kastelemassa kasvit näinä päivinä: ${listFi(days.map(dayShort))}?`, ""];
-    for (const d of days) {
-      if (days.length > 1) L.push(cap(dayShort(d)) + ":");
-      for (const p of by.get(d).sort((a, b) => (a.room || "").localeCompare(b.room || "", "fi") || a.name.localeCompare(b.name, "fi")))
-        L.push(`- ${p.name}${p.room || p.spot ? ` (${[p.room, p.spot].filter(Boolean).join(", ")})` : ""}${p.water_tip ? `: ${p.water_tip}` : ""}`);
-      L.push("");
+  // Loman ajaksi pois patterin läheltä ja ikkunalaudalta: kasteluväli pitenee (sama kaava kuin muistutuksissa)
+  const movedPlant = (p) => ({ ...p, near_heat: false, window_dist: p.window_dist === "ikkunalla" ? "lähellä" : p.window_dist });
+  // Kasvikohtaiset keinot, kun multa ehtisi kuivua ennen paluuta: { iv, tips: [teksti] }
+  function helpFor(p, t, dryDays, all) {
+    const mo = monthOf(t.depart), iv = intervalOf(p, mo), mp = movedPlant(p), iv2 = intervalOf(mp, mo), tips = [];
+    let left = dryDays;
+    if (iv2 > iv) {
+      const d2 = forecast(mp, t.return_day, all).find((e) => e.kind === "dry" && e.day >= t.depart)?.dry || 0;
+      const where = [p.near_heat && HEATING.includes(mo) ? "patterin läheltä" : "",
+        p.window_dist === "ikkunalla" && ["etelä", "länsi"].includes(p.window_dir) && mo >= 4 && mo <= 8 ? "ikkunalaudalta" : ""].filter(Boolean).join(" ja ");
+      tips.push(`Siirrä ${where} viileämpään, valoisaan paikkaan: kasteluväli pitenee ${iv} → ${iv2} pv${d2 ? `, kuivana vielä ${d2} pv` : ", ja kasvi pärjää paluuseen"}.`);
+      left = d2;
     }
-    L.push("Kastele reilusti ja kaada suojaruukkuun valunut vesi pois. Muita kasveja ei tarvitse kastella. Kiitos!");
-    return L.join("\n");
+    if (left === 1) tips.push("Yksi päivä yli kasteluvälin ei yleensä haittaa, kun kastelet lähtöaamuna reilusti.");
+    else if (left > 1) tips.push("Lisäksi kosteutta: pienelle kasville läpinäkyvä muovipussi löyhästi kasvin päälle, isommalle vesilanka (villalangan toinen pää vesiastiaan, toinen multaan) tai vesipullo suu alaspäin multaan. Kokeile etukäteen, että vesi kulkee.");
+    return { iv, tips, left };
   }
   function renderTrip() {
     const t = draft, valid = t.depart && t.return_day && t.return_day > t.depart && diffDays(t.return_day, t.depart) <= 120;
     const pl = valid ? tripPlan(t) : null, G = pl && pl.G;
-    const badVisit = (t.visits || []).some((v) => v && !(v > t.depart && v < t.return_day));
     const changed = !t.id || tripKey(t) !== tripSaved;
     const row = (p, note, check) => `${check ? `<label class="trow"><input type="checkbox">` : `<div class="trow">`}<span><b>${esc(p.name)}</b><small>${esc([p.room, note].filter(Boolean).join(" · "))}</small></span>${check ? "</label>" : "</div>"}`;
     const hasLamp = active().some((p) => /kasvivalo/i.test(p.spot || ""));
@@ -1281,26 +1265,17 @@
     if (G) {
       const preRows = [...G.pre.map(({ p, e }) => row(p, (e.orig === t.depart ? "vuoro lähtöpäivänä" : `vuoro olisi ${dayShort(e.orig)}`) + (e.fert ? " · lannoitevedellä" : ""), true)),
         ...G.nohist.map(({ p }) => row(p, "ei kastelumerkintää: tunnustele multaa ja kastele tarvittaessa", true))];
-      const helpN = G.dry.length, visN = G.visit.length, msg = sitterText(G);
+      const helpN = G.dry.length;
       body = `
       <div class="ttiles"><div><b style="color:var(--accent)">${preRows.length}</b><span>kastele lähtöaamuna</span></div>
         <div><b style="color:var(--leaf)">${G.ok.length}</b><span>pärjää, älä kastele etukäteen</span></div>
-        <div><b style="color:${helpN ? "var(--danger)" : "var(--water)"}">${helpN || visN}</b><span>${helpN ? "tarvitsee apua" : "kastelija hoitaa"}</span></div></div>
+        <div><b style="color:${helpN ? "var(--danger)" : "var(--leaf)"}">${helpN}</b><span>tarvitsee apua</span></div></div>
       ${preRows.length ? `<div class="card tgrp"><h4><span class="dk" style="background:var(--accent)"></span>Ennen lähtöä ${esc(dayShort(t.depart))} aamulla</h4>
         <p class="sub">Kastele reilusti, kunnes vettä valuu ruukun pohjasta, ja kaada suojaruukkuun jäänyt vesi pois. Jos multa on vielä märkä, älä kastele.</p>${preRows.join("")}</div>` : ""}
       ${helpN ? `<div class="card tgrp help"><h4><span class="dk" style="background:var(--danger);border-radius:3px"></span>Tarvitsevat apua</h4>
-        <p class="sub">Multa ehtii kuivua ennen kuin joku kastelee.</p>
-        ${G.dry.map(({ p, evs }) => row(p, evs.map((e) => `vuoro ${dayShort(e.day)}, ${e.dry} pv ilman vettä`).join("; "))).join("")}
-        <div class="trow" style="display:block"><b>Keinot, joilla multa kuivuu hitaammin</b><ul class="ttips">
-          ${G.dry.some(({ p }) => p.near_heat || p.window_dist === "ikkunalla") ? "<li>Siirrä pois patterin läheltä ja ikkunalaudalta viileämpään, valoisaan paikkaan.</li>" : ""}
-          <li>Läpinäkyvä muovipussi löyhästi kasvin päälle pitää kosteuden ruukussa.</li>
-          <li>Vesilanka: villalangan toinen pää vesiastiaan, toinen multaan. Kokeile etukäteen, että vesi kulkee.</li>
-          <li>Varmin keino: joku käy kastelemassa.</li></ul>
-          ${pl.firstDry ? `<button type="button" data-act="vsugg" style="margin-top:6px">Lisää käynti ${esc(dayShort(pl.firstDry))}</button>` : ""}</div></div>` : ""}
-      ${visN ? `<div class="card tgrp"><h4><span class="dk" style="background:var(--leaf)"></span>Kastelija hoitaa</h4>
-        ${G.visit.map(({ p, evs }) => row(p, "kastele " + listFi(evs.map((e) => dayShort(e.day))) + (evs.some((e) => e.fert) ? " (lannoitevedellä)" : ""))).join("")}
-        ${msg ? `<div class="tmsg" id="tMsg">${esc(msg)}</div>
-        <div class="actions" style="margin-top:10px">${navigator.share ? `<button type="button" class="primary" data-act="tshare">Jaa viesti…</button>` : ""}<button type="button" data-act="tcopy">Kopioi viesti</button></div>` : ""}</div>` : ""}
+        <p class="sub">Lähtöaamun kastelusta huolimatta multa ehtii kuivua ennen paluuta. Kukaan ei käy kastelemassa, joten näin ne pärjäävät:</p>
+        ${G.dry.map(({ p, e, iv, tips }) => `<div class="trow"><span><b>${esc(p.name)}</b><small>${esc([p.room, `pärjää ${iv} pv, loma ${nights} ${nights === 1 ? "yö" : "yötä"}: kuivana ${e.dry} pv ennen paluuta`].filter(Boolean).join(" · "))}</small>
+          <ul class="ttips">${tips.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></span></div>`).join("")}</div>` : ""}
       ${G.ok.length ? `<div class="card tgrp"><h4><span class="dk" style="background:var(--leaf)"></span>Pärjäävät: älä kastele etukäteen</h4>
         ${G.ok.map(({ p, before, next }) => row(p, before ? `kastele normaalisti ${dayShort(before)}, sen jälkeen pärjää` : next ? `seuraava vuoro ${dayShort(next)}` : "pärjää")).join("")}</div>` : ""}
       ${G.ret.length ? `<div class="card tgrp"><h4><span class="dk" style="border:2px solid var(--water);box-sizing:border-box"></span>Paluupäivänä ${esc(dayShort(t.return_day))}</h4>
@@ -1309,6 +1284,7 @@
       <div class="card tgrp"><h4>Muista myös</h4>
         ${hasLamp ? `<label class="trow"><input type="checkbox"><span><b>Kasvivalot ajastimelle</b><small>Valo tulee lomankin ajan</small></span></label>` : ""}
         <label class="trow"><input type="checkbox"><span><b>Tyhjennä suojaruukut kastelun jälkeen</b><small>Päiväkausia seisova vesi mädättää juuret</small></span></label>
+        <label class="trow"><input type="checkbox"><span><b>Kasvit lähekkäin</b><small>Ryhmässä ilma pysyy kasvien ympärillä kosteampana</small></span></label>
         <label class="trow"><input type="checkbox"><span><b>Jos lämpöä lasketaan, vähintään 15 °C</b><small>Viileä huone hidastaa kuivumista, mutta trooppiset kasvit eivät siedä kylmää</small></span></label></div>`;
     }
     $("trip").innerHTML = `
@@ -1316,16 +1292,11 @@
       <div class="tdates"><div><label for="tDep">Lähtö</label><input id="tDep" type="date" value="${esc(t.depart)}"></div>
         <div><label for="tRet">Paluu</label><input id="tRet" type="date" value="${esc(t.return_day)}"></div></div>
       <p class="tlen${valid ? "" : " err"}">${valid ? `${esc(cap(tripRange(t)))} · ${nights} ${nights === 1 ? "yö" : "yötä"} poissa` : "Paluun pitää olla lähdön jälkeen (enintään 120 päivää)."}</p>
-      <label>Käykö joku kastelemassa?</label>
-      <div class="visits">${(t.visits || []).map((v, i) => `<div class="vrow"><input type="date" data-vi="${i}" value="${esc(v)}" aria-label="Käynti ${i + 1}"
-        min="${esc(addDays(t.depart, 1))}" max="${esc(addDays(t.return_day, -1))}"><button type="button" data-vdel="${i}" aria-label="Poista käynti">✕</button></div>`).join("")}
-        ${badVisit ? `<p class="tlen err" style="margin:0">Käynnin pitää olla lähdön ja paluun välissä.</p>` : ""}
-        <div><button type="button" data-act="vadd">+ ${t.visits && t.visits.length ? "Toinen käynti" : "Joku käy kastelemassa"}</button></div></div>
-      ${pl && pl.firstDry ? `<p class="tsugg hint">Ensimmäinen kasvi kuivuisi ${esc(dayShort(pl.firstDry))}: käynti viimeistään silloin.</p>` : ""}
+      <p class="hint" style="margin-top:4px">Lähtökohta: kukaan ei käy kastelemassa loman aikana.</p>
       ${body}
       <div class="card tgrp"><label class="check" style="margin:0"><input type="checkbox" id="tPause"${t.pause ? " checked" : ""}> Keskeytä kastelumuistutukset loman ajaksi</label>
         <p class="sub" style="margin-top:4px">Lomapäivinä Tänään-listalla näkyy vain tieto lomasta. Lähtöpäivänä listalla ovat myös etukäteen kasteltavat.</p></div>
-      ${canEdit ? `<div class="actions"><button type="button" class="primary" data-act="tsave"${!changed || !valid || badVisit ? " disabled" : ""}>${!t.id ? "Tallenna loma" : changed ? "Tallenna muutokset" : "Tallennettu"}</button>
+      ${canEdit ? `<div class="actions"><button type="button" class="primary" data-act="tsave"${!changed || !valid ? " disabled" : ""}>${!t.id ? "Tallenna loma" : changed ? "Tallenna muutokset" : "Tallennettu"}</button>
         ${t.id ? `<button type="button" class="danger" data-act="tdel">Poista loma</button>` : ""}</div>
         <p class="hint">Tallennettu loma näkyy koko perheelle kalenterissa ja Tänään-listalla.</p>` : `<p class="hint">Vain muokkaaja voi tallentaa loman.</p>`}`;
   }
@@ -1334,27 +1305,14 @@
     if (el.id === "tDep" && el.value) { const n = draft.return_day > draft.depart ? diffDays(draft.return_day, draft.depart) : 7;
       draft.depart = el.value; if (draft.return_day <= draft.depart) draft.return_day = addDays(draft.depart, n); }
     else if (el.id === "tRet" && el.value) draft.return_day = el.value;
-    else if (el.dataset.vi != null) draft.visits[Number(el.dataset.vi)] = el.value;
     else if (el.id === "tPause") draft.pause = el.checked;
     else return;
     renderTrip();
   });
   let tDelArm = null;
   $("trip").onclick = async (e) => {
-    const vd = e.target.closest("[data-vdel]"); if (vd) { draft.visits.splice(Number(vd.dataset.vdel), 1); return renderTrip(); }
     const a = e.target.closest("[data-act]")?.dataset.act; if (!a) return;
     const btn = e.target.closest("button");
-    if (a === "vadd" || a === "vsugg") {
-      const pl = tripPlan(draft), mid = addDays(draft.depart, Math.max(1, Math.floor(diffDays(draft.return_day, draft.depart) / 2)));
-      draft.visits = [...(draft.visits || []), (pl && pl.firstDry) || mid].filter((v, i, arr) => arr.indexOf(v) === i).sort();
-      return renderTrip();
-    }
-    if (a === "tshare" || a === "tcopy") {
-      const text = sitterText(tripPlan(draft).G);
-      if (a === "tshare" && navigator.share) { navigator.share({ text }).catch(() => {}); return; }
-      try { await navigator.clipboard.writeText(text); toast("Viesti kopioitu."); } catch { toast("Kopiointi ei onnistunut.", true); }
-      return;
-    }
     if (a === "tsave") return saveTrip(btn);
     if (a === "tdel") {
       if (tDelArm !== draft.id) { tDelArm = draft.id; btn.classList.add("armed"); btn.textContent = "Vahvista: poista loma"; setTimeout(() => { tDelArm = null; if (currentView === "tripView") renderTrip(); }, 5000); return; }
@@ -1362,17 +1320,16 @@
     }
   };
   async function saveTrip(btn) {
-    const t = draft, vs = [...new Set((t.visits || []).filter(Boolean))].sort();
+    const t = draft;
     if (!(t.return_day > t.depart)) return toast("Paluun pitää olla lähdön jälkeen.", true);
-    if (vs.some((v) => !(v > t.depart && v < t.return_day))) return toast("Käynnin pitää olla lähdön ja paluun välissä.", true);
-    const row = { depart: t.depart, return_day: t.return_day, visits: vs, pause: !!t.pause };
+    const row = { depart: t.depart, return_day: t.return_day, visits: [], pause: !!t.pause };
     btn.disabled = true;
     const q = t.id ? sb.from("plant_trips").update(row).eq("id", t.id) : sb.from("plant_trips").insert(row);
     const { data, error } = await q.select().single();
     btn.disabled = false;
     if (error) return toast("Tallennus epäonnistui: " + error.message, true, 5000);
     trips = t.id ? trips.map((x) => (x.id === data.id ? data : x)) : [...trips, data];
-    draft = { ...data, visits: [...(data.visits || [])] }; tripSaved = tripKey(data);
+    draft = { ...data, visits: [] }; tripSaved = tripKey(data);
     if (!t.id) history.replaceState(history.state, "", `#/loma/${data.id}`);
     renderTrip();
     toast("Loma tallennettu. Se näkyy kalenterissa ja Tänään-listalla.");
@@ -1386,7 +1343,7 @@
     trips = trips.filter((x) => x.id !== t.id);
     go("#/kalenteri", { replace: true });
     toast("Loma poistettu.", false, UNDO_MS, async () => {
-      const { data, error: e2 } = await sb.from("plant_trips").insert({ id: t.id, depart: t.depart, return_day: t.return_day, visits: t.visits, pause: t.pause }).select().single();
+      const { data, error: e2 } = await sb.from("plant_trips").insert({ id: t.id, depart: t.depart, return_day: t.return_day, pause: t.pause }).select().single();
       if (e2) return toast("Palautus epäonnistui: " + e2.message, true, 5000);
       trips = [...trips, data]; rerender();
     });
