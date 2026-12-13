@@ -71,7 +71,8 @@ sovellusta, tietokantaa tai sääntöjä.** Vastaa käyttäjälle suomeksi.
     päätös 11/2026; Riittää-sivulla saman päivän päivällisen voi valita itse). **La ja su päivällinen ovat omia ruokiaan**
     (la pääherkkupäivä ja viikon työläin illallinen, su iso satsi seuraavalle viikolle), joten tähteitä ei laiteta niille
     automaattisesti. **Perjantain päivällinen on tavallinen arkipäivällinen**: sille voi tulla tähteitä (käyttäjän päätös 11/2026,
-    esim. torstain lounaan tähteet → pe päivällinen); jos se on tyhjä, sille ehdotetaan tavallista arkiruokaa.
+    esim. torstain lounaan tähteet → pe päivällinen); jos se on tyhjä, sille ehdotetaan arkiruokaa tai nopeaa viikonloppuherkkua
+    (ks. Ruokaehdotukset).
     **Siirto raahaamalla** (käyttäjän toive 11/2026): ruokaa tai ehdotusta pidetään hetki sormella ja raahataan toiselle aterialle;
     jos siellä on jo ruoka tai ehdotus, paikat vaihtuvat. **Tähteet seuraavat siirrettyä ruokaa** (käyttäjän päätös 18.11.2026, myös
     muokkaussivun Päivä/Ateria-siirrossa): tähde pysyy paikallaan, jos se on yhä valmistusta seuraavana päivänä tai myöhemmin ja
@@ -131,8 +132,10 @@ sovellusta, tietokantaa tai sääntöjä.** Vastaa käyttäjälle suomeksi.
     "✓ Hyväksy kaikki". **Reseptin voi katsoa ennen hyväksyntää** (käyttäjän toive 15.11.2026): ehdotuksen nimen tai 📖-napin
     napautus avaa reseptin ehdotetulla annosmäärällä, ja sen yläosassa on ehdotuspalkki (päivä, ateriat, tähteet, ✓ Hyväksy,
     ↻ Toinen = seuraava ehdotus samaan paikkaan suoraan reseptinä, "Säädä annoksia ja tähteitä ›" = Riittää-sivu).
-    **Perjantaina tavallista arkiruokaa; lauantai on pääherkkupäivä ja viikon työläin illallinen**
-    (viikonloppuherkkuja vain la–su päivälliselle); lounaiksi kevyttä ja nopeaa (myös viikonloppuna; ei työlästä lounasta ja
+    **Perjantaina arkiruokaa tai nopea herkku; lauantai on pääherkkupäivä ja viikon työläin illallinen**
+    (viikonloppuherkkuja la–su päivälliselle; **perjantain päivälliselle myös nopeita viikonloppuherkkuja**, käyttäjän pyyntö
+    13.12.2026: illallinen tai pasta, valmistusaika enintään 30 min, esim. pizza tai nopea pasta, painotus ×2 arkiruokaan nähden;
+    hitaat herkut ja reseptit ilman valmistusaikaa jäävät viikonlopulle); lounaiksi kevyttä ja nopeaa (myös viikonloppuna; ei työlästä lounasta ja
     päivällistä samana päivänä). **Sunnuntain päivällinen ehdotetaan 3 aterialle** isona satsina, joka riittää seuraavalle viikolle
     (tähteet maanantain ja tiistain päivällisiksi). Ehdotuksen tähteet näkyvät samalla korostusvärillä kuin ehdotus.
     Rivitasolla pyydetyn ehdotuksen tähteet tulevat heti näkyviin: hyväksytyt ruoat pysyvät paikallaan, hyväksymätön ehdotus
@@ -915,11 +918,12 @@ Jokaisella näkymällä on oma `#/`-osoite, joten iPhonen pyyhkäisy taaksepäin
     tyypin (`slotKind`: arkipäivällinen ma–pe / viikonlopun lounas) vapaaseen paikkaan (avain vaihtuu, `suggAsked` siirtyy mukana);
     viikon lopussa siirtymättä jääneet pudotetaan. Ateriat `suggMealsFor` = sunnuntain päivällinen 3, muuten `suggestMeals`.
     Valinta `chooseSuggestion`: joukko `suggPool` (pääruoat: ei `NOT_MAIN` = kastike/marinadi/lisuke/alkuruoka/makeat;
-    arkiruoka + la–su päivälliselle viikonloppuherkkujen illallinen/pasta; `grilli`-tagilliset vain touko–syyskuussa `grillSeason(day)`
+    arkiruoka + la–su päivälliselle viikonloppuherkkujen illallinen/pasta (`fancyMain`) + pe päivälliselle niistä nopeat
+    (`isFridayDinner`, `prep_minutes` ≤ `FRIDAY_TREAT_MAX` 30, puuttuva aika ei kelpaa); `grilli`-tagilliset vain touko–syyskuussa `grillSeason(day)`
     (`GRILL_MONTHS`), ja kaudella myös Grillin omat (`catOf` = grilli)), pois hylätyt, muiden paikkojen valinnat ja ±14 päivän
     sisällä suunnitellut (jos ei löydy, sallitaan muut kuin saman viikon). Painotettu arvonta `suggScore`: lounas kevyt ja nopea
     (≤ 20 min ×1,5, ≤ 30 ×1, keitto/kasvis/helppo/pasta ×1,3, uuni/pata ×0,5; jos saman päivän päivällinen ≥ 60 min, lounas ≤ 20 min),
-    arkipäivällinen (myös pe) ≤ 45 min, la pääherkku ja työläs (≥ 90 min ×2,5, ≥ 60 ×1,6, viikonloppuherkut ×4), su iso satsi
+    arkipäivällinen (myös pe) ≤ 45 min (pe viikonloppuherkku ×`FRIDAY_TREAT_W` 2), la pääherkku ja työläs (≥ 90 min ×2,5, ≥ 60 ×1,6, viikonloppuherkut ×4), su iso satsi
     (≥ 6 annosta ×3, pata/keitto/uuni/linssi ×2, muut ×0,3, viikonloppuherkut ×0,3), Top ×2, pääaines (`proteinOf`: kala/poro/liha/kana/kasvis) ei samaa viereisinä päivinä (×0,15), ≥ 2 kertaa viikossa ×0,4,
     puuttuva kala tai kasvis ×1,8, lopuksi sesonki `seasonOf(r, päivä).w`: `SEASON` = [nimi, regex, kuukaudet, kerroin kauden ulkopuolella],
     `seasonHits(r)` (ainesrivit pienaakkosina ilman väliotsikoita ja `NOT_FRESH`-rivejä: murska, pyree, sose, kastike, säilyke, purkki, tölkki/tlk,

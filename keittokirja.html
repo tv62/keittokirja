@@ -6271,8 +6271,13 @@
   const PROTEIN = [["kala", ["kala", "katkarapu"]], ["poro", ["poro"]], ["liha", ["nauta", "lammas", "liha"]], ["kana", ["kana"]],
     ["kasvis", ["kasvis", "linssi", "papu"]]];
   const proteinOf = (r) => (PROTEIN.find(([, ts]) => ts.some((t) => (r.tags || []).includes(t))) || ["muu"])[0];
-  // Viikonloppuherkut vain la–su päivälliselle; perjantaina tehdään tavallista arkiruokaa (käyttäjän päätös 11/2026).
+  // Viikonloppuherkut la–su päivälliselle. Perjantain päivällinen on arkipäivällinen (käyttäjän päätös 11/2026), mutta sille
+  // ehdotetaan myös nopeita viikonloppuherkkuja (≤ FRIDAY_TREAT_MAX min, esim. pizza tai nopea pasta) painolla FRIDAY_TREAT_W
+  // (käyttäjän pyyntö 13.12.2026). Hitaat herkut (esim. haudutetut) jäävät lauantaille ja sunnuntaille.
   const isWeekendDinner = (day, meal) => meal === "paivallinen" && [6, 0].includes(dateOf(day).getDay()); // la, su
+  const isFridayDinner = (day, meal) => meal === "paivallinen" && dateOf(day).getDay() === 5;
+  const FRIDAY_TREAT_MAX = 30, FRIDAY_TREAT_W = 2;
+  const fancyMain = (t) => t.includes("viikonloppuherkut") && (t.includes("illallinen") || t.includes("pasta"));
   const isSundayDinner = (day, meal) => meal === "paivallinen" && dateOf(day).getDay() === 0;
   // Sunnuntaina tehdään ruokaa myös alkuviikolle: päivällinen 3 aterialle (tähteet ma ja ti päivällisiksi).
   const suggMealsFor = (r, day, meal) => isSundayDinner(day, meal) ? 3 : suggestMeals(r);
@@ -6321,13 +6326,14 @@
     if (t.includes("keitto") || t.includes("pata")) w *= [11, 12, 1, 2, 3].includes(mo) ? 1.15 : [6, 7, 8].includes(mo) ? 0.85 : 1;
     return { w, label: on.slice(0, 2).map((s) => s[0]).join(", ") };
   }
-  // Ehdotettavat: arkiruoan pääruoat (kaudella myös Grillin omat); la–su päivälliselle myös viikonloppuherkkujen illalliset ja pastat.
+  // Ehdotettavat: arkiruoan pääruoat (kaudella myös Grillin omat); la–su päivälliselle myös viikonloppuherkkujen illalliset ja pastat,
+  // perjantain päivälliselle niistä nopeat (valmistusaika ≤ FRIDAY_TREAT_MAX; ilman aikaa ei nopeaksi).
   function suggPool(day, meal) {
-    const weekend = isWeekendDinner(day, meal), grill = grillSeason(day);
+    const weekend = isWeekendDinner(day, meal), friday = isFridayDinner(day, meal), grill = grillSeason(day);
     return recipes.filter((r) => { const t = r.tags || [];
       if (t.includes("grilli") && !grill) return false;
       return !NOT_MAIN.some((x) => t.includes(x)) && (t.includes("arkiruoka") || (grill && catOf(r) === "grilli") ||
-        (weekend && t.includes("viikonloppuherkut") && (t.includes("illallinen") || t.includes("pasta")))); });
+        (weekend && fancyMain(t)) || (friday && fancyMain(t) && (r.prep_minutes || 999) <= FRIDAY_TREAT_MAX)); });
   }
   // Pääainekset lähipäivinä (suunnitellut + valitut ehdotukset + ehdotusten tähteet) ja määrät viikolla.
   // dinnerPrep = saman päivän päivällisen valmistusaika (ei työlästä lounasta ja päivällistä samana päivänä).
@@ -6371,7 +6377,10 @@
       if (!big && !batch) w *= 0.3;
       if (fancy) w *= 0.3;
       if (p > 180) w *= 0.5;
-    } else w *= p <= 45 ? 1 : p <= 75 ? 0.35 : 0.1;                  // arkipäivällinen (myös pe) noin 45 min
+    } else {
+      w *= p <= 45 ? 1 : p <= 75 ? 0.35 : 0.1;                        // arkipäivällinen (myös pe) noin 45 min
+      if (dow === 5 && fancy) w *= FRIDAY_TREAT_W;                    // pe: nopea herkku hieman useammin
+    }
     if (has("top")) w *= 2;
     const g = proteinOf(r), n = ctx.count[g] || 0;
     if (g !== "muu") {
