@@ -70,7 +70,7 @@ kasvin sivulla) sekä `mark()`in välittömässä päivityksessä. Jos muutat s�
   (`can_see('kasvit')` ja kind ∈ kastelu, lannoitus, kostea) = koko perhe merkitsee ja perii; update vain `can_edit()`.
   Migraatiot `plants` ja `plants_moist_check` (13.12.2026). Testattu SQL-lohkolla (muokkaaja, lukija, piilotettu).
 - **Storage:** sama yksityinen bucket `recipe-images`, kansio `kasvit/`: kuva 960×1200 (4:5 pystykuva, keskeltä rajattu) ja
-  `-pk.jpg` 240×300. Lukusääntö "family read recipe images": `kasvit/`-polut vain `can_see('kasvit')`. Kuvat lisää muokkaaja
+  `-pk.jpg` 240×300. Metatiedot (sijainti, laite, aika) jäävät pois, koska kuva tallennetaan canvasilta uutena JPEGinä (testattu 13.12.2026). Lukusääntö "family read recipe images": `kasvit/`-polut vain `can_see('kasvit')`. Kuvat lisää muokkaaja
   sivulla (Claude ei voi ladata Storageen).
 - **Varmuuskopio:** `plants` ja `plant_events` ovat `varmuuskopioi.py`:n `TABLES`issa (13.12.2026); kuvat tulevat bucketin mukana.
 

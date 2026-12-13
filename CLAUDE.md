@@ -783,6 +783,9 @@ Jokaisella näkymällä on oma `#/`-osoite, joten iPhonen pyyhkäisy taaksepäin
   Tallennus: `applyPic()` ennen rivin tallennusta, `finishPic()` sen jälkeen (vanha kuva poistetaan vasta onnistuneen
   tallennuksen jälkeen; epäonnistunut tallennus poistaa juuri ladatut). Rivin poisto poistaa myös kuvat.
   Tila `pic.kind`: `none` / `keep` / `new` / `removed` (Peru palauttaa edellisen). Kuvan valinta tekee lomakkeesta muutetun.
+  **Kuvien metatiedot eivät tallennu** (käyttäjän toive 13.12.2026, tarkistettu testillä: kuva, jossa GPS-sijainti, laite ja aika → tallennetuissa
+  JPEGeissä ei EXIF-lohkoa): kuva piirretään canvasille ja tallennetaan uutena JPEGinä (`toBlob`). **Älä koskaan lataa alkuperäistä tiedostoa
+  sellaisenaan** Storageen (koskee myös kasvit.html:ää ja tulevia sivuja).
 - **Reseptilomake:** tagit valitaan napautettavista chipeistä (`editTags`). Valitun kategorian päärajaukset ensin,
   sitten muut käytössä olevat tagit aakkosjärjestyksessä. Uuden tagin voi kirjoittaa (pilkulla useita) ja lisätä
   "Lisää"-napilla tai Enterillä. Ruudut ⭐ Top-listalla (`f_top`), Uusi (`f_new`, uudella reseptillä valittuna) ja 🍼 Näytä myös vauvan ruoissa (`f_baby`); kun jälkimmäinen on valittu,
