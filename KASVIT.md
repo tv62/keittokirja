@@ -107,9 +107,11 @@ kasvin sivulla) sekä `mark()`in välittömässä päivityksessä. Jos muutat s�
   Georgia-kursiivilla, "Muut" viimeisenä). Muokkaajalle "+ Lisää kasvi" ja vihje Claudesta. **Poistuneet kasvit** `<details>`.
 - `mark(pid, kinds, btn, day)`: insert → `doneToday`, välitön tilan päivitys (samat säännöt) ja `hist`, ilmoitus + Kumoa
   (`removeEvents`), sitten `refresh(true)`. Kumoa-ilmoitus `toast(teksti, virhe, ms, undo)` kuten keittokirjassa (`UNDO_MS` 8 s).
-- **Kasvin sivu** `renderPlant(p)`: kuva (4:5, max 360 px; iPadilla vasemmalla), nimi, laji · *latin*, paikka, myrkyllisyys
+- **Kasvin sivu** `renderPlant(p)`: kuva (4:5, max 360 px; iPadilla vasemmalla), nimi, laji · *latin*, paikka `.pplace` (huone · paikka
+  omalla rivillään, alla harmaana ikkuna, etäisyys ja patteri; rivittyy, ei `nowrap`ia: 13.12.2026 pitkä paikka levensi sivun iPhonessa), myrkyllisyys
   (`TOX_TXT`), kortti Kastelu (tila, viimeksi, "Väli nyt 11 pv (talviväli, patterin lähellä tiheämmin) · kesällä 7, talvella 14",
-  napit Kastelin tänään / Lannoitevedellä (kaudella) / Multa vielä kostea (kun kasteltava) / Muu päivä… = `#odDate` + `#odFert`) ja
+  napit Kastelin tänään / Lannoitevedellä (kaudella), alla omalla rivillään `.tlinks` Multa vielä kostea (kun kasteltava) / Muu päivä… =
+  `#odDate` + `#odFert`) ja
   Lannoitus, hoito-ohje ja muistiinpanot (`richText`: kappaleet ja `- `-luettelot), **Hoitohistoria** (`EV` = kuvake ja nimi lajeittain;
   ✕ = poisto + Kumoa, perheelle vain kastelu/lannoitus/kostea), muokkaajalle "+ Merkintä" (`newEv`: huomio / mullanvaihto / ongelma,
   päivä, teksti), ohje "Voiko kasvi huonosti? Kerro Claudelle…", Muokkaa kasvia. Poistuneella kasvilla palkki + Palauta.
@@ -119,6 +121,8 @@ kasvin sivulla) sekä `mark()`in välittömässä päivityksessä. Jos muutat s�
   Tallenna-palkki alareunassa; tallentamattomat muutokset kysytään (Peruuta, takaisin-ele: `formState`/`edSnap`). Muokkauksen
   jälkeen `back()` kasvin sivulle, uuden jälkeen kasvin sivu korvaa lomakkeen. Alaosassa "Kasvi poistui" (`archived_on`, Kumoa) ja
   "Poista kasvi ja sen historia" (toinen napautus vahvistaa 5 s sisällä).
+- **Pitkät tekstit:** `body { overflow-wrap: break-word }` ja chipeissä `max-width: 100%; overflow-wrap: anywhere`, jotta pitkä nimi, huone,
+  sana tai osoite ei levennä sivua. Älä käytä `white-space: nowrap` käyttäjän kirjoittamalle tekstille.
 - Kuvakkeet: oma pieni `ICONS` (kasvi, pisara, taimi, kostea, ruukku, muistio, varoitus, neuvo, kuva, ok, aurinko, lumi) samalla
   `ico()`-mallilla ja tyylillä B kuin keittokirjassa. Värit samat CSS-muuttujat; lisäksi `--leaf`, `--water`, `--warn`.
 
@@ -132,3 +136,8 @@ kasvin sivulla) sekä `mark()`in välittömässä päivityksessä. Jos muutat s�
   kasvi kuvineen (960×1200), muokkauksen peruutus kysyy, arkistointi + Kumoa, poisto, lukija (kastelu kyllä, muokkaus ei), piilotettu
   osio (ei hakuja), kirjautumaton, keittokirjasta tultaessa `#kkLink`. Keittokirjan kortti: korvike, jonka tuntemattomat ketjumetodit
   ohitetaan (Proxy), `#plantCard` ja Hallinnan chippi.
+- **Mahtuminen näytölle** (13.12.2026): jokainen näkymä (etusivu, kasvit, poistunut, lomake, uusi, Muu päivä ja uusi merkintä auki,
+  lukija, kirjautuminen, ei pääsyä) leveyksillä 320, 375, 390, 430 (myös tumma) ja iPad 820/1180 fixtuurilla, jossa on oikea
+  pitkä paikka ja ääripitkät tekstit (60 merkin yhdyssananimi, pitkä huone, pitkä osoite hoito-ohjeessa ja merkinnässä). Tarkistus:
+  `document.documentElement.scrollWidth <= clientWidth` ja ettei mikään näkyvä elementti (paitsi `#toast`) ulotu reunan yli
+  (`getBoundingClientRect`), sekä Kumoa-ilmoitus näytön sisällä.

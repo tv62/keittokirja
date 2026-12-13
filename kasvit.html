@@ -26,7 +26,7 @@
   * { box-sizing: border-box; }
   html, body { margin: 0; }
   body { background: var(--bg); color: var(--ink); font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
+    padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); overflow-wrap: break-word; } /* pitkä sana tai osoite ei levennä sivua */
   .wrap { max-width: 760px; margin: 0 auto; padding: 16px; }
   header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 10px 0 10px; min-height: 44px; }
   h1 { font-family: Georgia, "Times New Roman", serif; font-size: 1.7rem; margin: 0; font-weight: 600; flex: none; }
@@ -57,7 +57,7 @@
   .row > * { flex: 1; min-width: 0; }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; }
   .chip { background: var(--chip); border: 1px solid transparent; border-radius: 999px; padding: 4px 13px; font-size: .9rem; cursor: pointer;
-    color: var(--ink); min-height: 44px; display: inline-flex; align-items: center; gap: 6px; }
+    color: var(--ink); min-height: 44px; display: inline-flex; align-items: center; gap: 6px; max-width: 100%; overflow-wrap: anywhere; text-align: left; }
   .chip.on { background: var(--accent); color: var(--accent-ink); }
   .list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
   .muted { color: var(--muted); }
@@ -143,8 +143,8 @@
   .pimg { display: block; width: 100%; max-width: 360px; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 14px; margin: 0 auto 14px; }
   .psub { color: var(--muted); margin: 0; }
   .psub i { font-family: Georgia, serif; }
-  .pplace { font-size: .92rem; margin: 6px 0 0; display: flex; flex-wrap: wrap; gap: 2px 12px; }
-  .pplace span { white-space: nowrap; }
+  .pplace { font-size: .92rem; margin: 6px 0 0; } /* rivittyy: paikka omalla rivillään, ikkuna ja patteri harmaana alla */
+  .pplace .pl2 { color: var(--muted); }
   .tox { display: inline-flex; align-items: center; gap: 6px; margin: 10px 0 0; padding: 5px 12px; border-radius: 10px; font-size: .9rem; font-weight: 600; }
   .tox.t2 { color: var(--danger); background: color-mix(in srgb, var(--danger) 12%, transparent); }
   .tox.t1 { color: var(--warn); background: var(--warnbg); }
@@ -157,6 +157,7 @@
   .scard .sm { font-size: .88rem; color: var(--muted); margin-top: 2px; }
   .scard .sec2 { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
   .scard .tbtns .primary { flex: 0 1 auto; }
+  .tlinks { flex: 1 0 100%; display: flex; flex-wrap: wrap; gap: 0 10px; margin-left: -6px; } /* tekstinapit omalla rivillään, tasattu kortin reunaan */
   .otherday { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
   .otherday input[type=date] { width: auto; flex: 1 1 150px; min-height: 44px; }
   .otherday label.check { margin: 0; }
@@ -814,12 +815,13 @@
   }
   function renderPlant(p) {
     const st = stateOf(p), s = st?.s, mo = monthOf(today), h = hist.get(p.id);
-    const place = [p.room, p.spot].filter(Boolean).map(esc).join(" · ");
-    const win = [p.window_dir ? `${p.window_dir}-ikkuna` : "", p.window_dist === "ikkunalla" ? "ikkunalla" : p.window_dist === "lähellä" ? "1–2 m ikkunasta" : p.window_dist === "kaukana" ? "kaukana ikkunasta" : ""].filter(Boolean).join(", ");
+    const place = [p.room, p.spot].filter(Boolean).join(" · ");
+    const win = [p.window_dir ? `${p.window_dir}-ikkuna` : "", p.window_dist === "ikkunalla" ? "ikkunalla" : p.window_dist === "lähellä" ? "1–2 m ikkunasta" : p.window_dist === "kaukana" ? "kaukana ikkunasta" : "",
+      p.near_heat ? "patterin lähellä" : ""].filter(Boolean).join(", ");
     const tox = TOX_TXT[p.toxic];
     let water = "", fert = "";
     if (st) {
-      const lastW = s.last_water ? `Viimeksi kasteltu ${shortDate(s.last_water)} (${whenTxt(s.last_water)})` : "Ei vielä kastelumerkintöjä";
+      const lastW = s.last_water ? `Viimeksi kasteltu ${shortDate(s.last_water)} (${whenTxt(s.last_water)})` : "Kun merkitset kastelun, sivu laskee seuraavan kastelupäivän.";
       water = `<div class="big${st.late ? " late" : ""}">${esc(statusTxt(st))}${st.fert && st.now ? " lannoitevedellä" : ""}</div>
         <div class="sm">${esc(lastW)}${s.last_moist ? ` · multa oli kostea ${esc(whenTxt(s.last_moist))}` : ""}</div>
         <div class="sm">Väli nyt ${s.water_every} pv (${esc(adjNotes(p, mo).join(", "))}) · kesällä ${p.water_summer} pv, talvella ${p.water_winter} pv</div>
@@ -827,8 +829,8 @@
         <div class="tbtns">
           <button type="button" class="primary" data-water="${p.id}" data-fert="0">${ico("ok")} Kastelin tänään</button>
           ${s.fert_due ? `<button type="button" class="sec" data-water="${p.id}" data-fert="1">Lannoitevedellä</button>` : ""}
-          ${st.now ? `<button type="button" class="link" data-moist="${p.id}">Multa vielä kostea</button>` : ""}
-          <button type="button" class="link" data-act="other">${otherDay ? "Sulje" : "Muu päivä…"}</button>
+          <div class="tlinks">${st.now ? `<button type="button" class="link" data-moist="${p.id}">Multa vielä kostea</button>` : ""}
+          <button type="button" class="link" data-act="other">${otherDay ? "Sulje" : "Muu päivä…"}</button></div>
         </div>
         ${otherDay ? `<div class="otherday"><input type="date" id="odDate" max="${today}" value="${addDays(today, -1)}" aria-label="Päivä">
           ${p.fert_days ? `<label class="check"><input type="checkbox" id="odFert"> lannoitevedellä</label>` : ""}
@@ -860,7 +862,7 @@
       <div class="pwrap"><div>${u ? `<img class="pimg" src="${esc(u)}" alt="${esc(p.name)}">` : ""}</div><div>
       <h2>${esc(p.name)}</h2>
       ${p.species || p.latin ? `<p class="psub">${esc(p.species && p.species !== p.name ? p.species : "")}${p.species && p.species !== p.name && p.latin ? " · " : ""}${p.latin ? `<i>${esc(p.latin)}</i>` : ""}</p>` : ""}
-      ${place || win || p.near_heat ? `<div class="pplace">${place ? `<span>${place}</span>` : ""}${win ? `<span>${esc(win)}</span>` : ""}${p.near_heat ? "<span>patterin lähellä</span>" : ""}</div>` : ""}
+      ${place || win ? `<div class="pplace">${place ? `<div>${esc(place)}</div>` : ""}${win ? `<div class="pl2">${esc(win)}</div>` : ""}</div>` : ""}
       ${tox ? `<div class="tox ${tox[0]}">${tox[0] === "t0" ? "" : ico("varoitus")}${esc(tox[1])}</div>` : ""}
       ${st ? `<div class="card scard"><h3>${ico("pisara")} Kastelu</h3>${water}
         <div class="sec2"><h3>${ico("taimi")} Lannoitus</h3>${fert}</div></div>` : ""}
