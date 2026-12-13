@@ -1,0 +1,1095 @@
+<!doctype html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kasvit">
+<meta name="theme-color" content="#f6f1e9">
+<title>Kasvit</title>
+<link rel="apple-touch-icon" href="kasvit-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="kasvit-192.png">
+<link rel="icon" type="image/png" sizes="32x32" href="kasvit-32.png">
+<style>
+  /* Värit ja perustyylit kuten keittokirjassa (keittokirja.html), jotta sivut tuntuvat samalta sovellukselta */
+  :root {
+    --bg: #f6f1e9; --card: #fffdf9; --ink: #2b2420; --muted: #7a6d63; --line: #e6ddd0; --accent: #b5502f; --accent-ink: #ffffff;
+    --chip: #efe5d7; --danger: #a3261b; --dash: #cdbda6; --leaf: #3f6b2b; --leafbg: #e6f0dc; --water: #2c6a9e; --waterbg: #e5f0f9;
+    --warn: #8a5a00; --warnbg: #fbeecb;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #1b1816; --card: #252120; --ink: #f1e9df; --muted: #a8998c; --line: #3a3330; --accent: #e07a55; --accent-ink: #1b1816;
+      --chip: #332d29; --danger: #ef6b5e; --dash: #5c514a; --leaf: #a9d18e; --leafbg: #223019; --water: #9ccaf0; --waterbg: #1d2a36;
+      --warn: #f0c35a; --warnbg: #3a2f14; }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { background: var(--bg); color: var(--ink); font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 16px; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 10px 0 10px; min-height: 44px; }
+  h1 { font-family: Georgia, "Times New Roman", serif; font-size: 1.7rem; margin: 0; font-weight: 600; flex: none; }
+  h1 button { font: inherit; color: inherit; background: none; border: none; padding: 0; cursor: pointer; text-align: left; white-space: nowrap; }
+  h1 .logo { height: 1.2em; width: auto; vertical-align: -0.22em; margin-right: .3em; }
+  #hBack { white-space: nowrap; min-height: 44px; padding: 4px 6px 4px 0; font-size: 1rem; }
+  body.sub h1 .ttl { display: none; }
+  body.sub h1 .logo { height: 1.3em; margin-right: 0; }
+  body.sub header { flex-direction: row; }
+  .kklink { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; border-radius: 999px; font-size: .9rem;
+    color: var(--muted); text-decoration: none; border: 1px solid var(--line); background: var(--card); white-space: nowrap; }
+  .kklink img { height: 1.1em; width: auto; }
+  h2 { font-family: Georgia, serif; font-size: 1.5rem; margin: 0 0 4px; }
+  h3 { font-size: .8rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 24px 0 8px; }
+  button, .btn { font: inherit; border: 1px solid var(--line); background: var(--card); color: var(--ink); padding: 9px 14px; border-radius: 10px; cursor: pointer; }
+  button.primary, .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+  button.link { border: none; background: none; color: var(--muted); padding: 6px; }
+  button.danger { color: var(--danger); }
+  button:disabled { opacity: .6; cursor: default; }
+  input, textarea, select { font: inherit; width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--ink); }
+  select { appearance: none; -webkit-appearance: none; }
+  textarea { min-height: 90px; resize: vertical; }
+  label { display: block; font-size: .9rem; color: var(--muted); margin: 14px 0 4px; }
+  label.check { display: flex; align-items: center; gap: 10px; color: var(--ink); font-size: 1rem; min-height: 44px; margin: 8px 0 0; }
+  label.check input { width: 22px; height: 22px; margin: 0; flex: none; accent-color: var(--accent); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
+  .row { display: flex; gap: 10px; }
+  .row > * { flex: 1; min-width: 0; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { background: var(--chip); border: 1px solid transparent; border-radius: 999px; padding: 4px 13px; font-size: .9rem; cursor: pointer;
+    color: var(--ink); min-height: 44px; display: inline-flex; align-items: center; gap: 6px; }
+  .chip.on { background: var(--accent); color: var(--accent-ink); }
+  .list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .muted { color: var(--muted); }
+  .center { text-align: center; }
+  .hint { font-size: .88rem; color: var(--muted); margin: 6px 0 0; }
+  .msg { padding: 10px 12px; border-radius: 10px; background: var(--chip); margin: 12px 0; font-size: .92rem; }
+  .msg.err { color: var(--danger); }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 20px; }
+  .hidden { display: none !important; }
+  body.readonly .edit-only { display: none !important; }
+  .nw { white-space: nowrap; }
+  .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  /* Kuvakkeet: sama piirrostapa kuin keittokirjassa (24 px ruudukko, viiva + lämmin sävy) */
+  .ic { width: 1.2em; height: 1.2em; flex: none; display: inline-block; vertical-align: -.26em; }
+
+  /* Vuodenaika */
+  .season { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border-radius: 14px; background: var(--leafbg); color: var(--ink); margin: 4px 0 6px; }
+  .season .ic { color: var(--leaf); width: 1.6em; height: 1.6em; margin-top: 2px; }
+  .season b { display: block; color: var(--leaf); }
+  .season p { margin: 2px 0 0; font-size: .9rem; }
+  .season .sm2 { display: block; margin-top: 4px; font-size: .82rem; color: var(--muted); }
+
+  /* Kasvin pikkukuva tai kuvake */
+  .pth { width: 52px; height: 52px; border-radius: 12px; flex: none; object-fit: cover; display: block; }
+  .pth.ph { display: flex; align-items: center; justify-content: center; background: var(--leafbg); color: var(--leaf); }
+  .pth.ph .ic { width: 28px; height: 28px; }
+
+  /* Tänään-tehtävä */
+  .task { padding: 12px 14px; }
+  .task.late { border-left: 4px solid var(--accent); }
+  .tmain { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; border: none; background: none; padding: 0; color: inherit; }
+  .tmain .body { flex: 1; min-width: 0; }
+  .tmain .tn, .tmain .ts, .tmain .tip { display: block; }
+  .tn { font-weight: 600; font-size: 1.05rem; }
+  .tn .room { font-weight: 400; color: var(--muted); font-size: .88rem; }
+  .ts { font-size: .92rem; margin-top: 1px; }
+  .ts .ic { color: var(--water); }
+  .ts.late { color: var(--accent); font-weight: 600; }
+  .tip { font-size: .85rem; color: var(--muted); margin-top: 2px; }
+  .fpill { display: inline-flex; align-items: center; gap: 3px; padding: 1px 8px 1px 6px; border-radius: 999px; font-size: .8rem; font-weight: 600;
+    color: var(--leaf); background: var(--leafbg); white-space: nowrap; vertical-align: 1px; }
+  .fpill .ic { width: 1.05em; height: 1.05em; color: var(--leaf) !important; }
+  .tbtns { display: flex; flex-wrap: wrap; gap: 6px 8px; margin-top: 10px; align-items: center; }
+  .tbtns .primary { flex: 1 1 auto; min-height: 46px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+  .tbtns .sec { min-height: 46px; flex: 0 1 auto; font-size: .92rem; }
+  .tbtns .link { min-height: 40px; font-size: .9rem; }
+  .empty { padding: 14px 16px; color: var(--muted); }
+  .empty b { color: var(--ink); }
+
+  /* Tehty tänään */
+  .done { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); }
+  .done:first-child { border-top: none; }
+  .done .dt { flex: 1; min-width: 0; font-size: .95rem; }
+  .done .dt .ok { color: var(--leaf); }
+  .done .dt .m { display: block; font-size: .85rem; color: var(--muted); }
+  .done button { flex: none; min-height: 40px; font-size: .88rem; }
+  .donecard { padding: 4px 14px; }
+
+  /* Tulossa */
+  .soon { padding: 4px 14px; }
+  .sday { display: flex; gap: 10px; align-items: baseline; padding: 8px 0; border-top: 1px solid var(--line); }
+  .sday:first-child { border-top: none; }
+  .sday .sd { flex: none; width: 6.2em; font-weight: 600; font-size: .92rem; }
+  .sday .sp { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 4px 6px; }
+  .sday .sp button { border: none; background: none; padding: 0 2px; color: var(--ink); font-size: .95rem; min-height: 32px; text-align: left; }
+  .sday .sp button + button::before { content: "·"; color: var(--muted); margin-right: 6px; }
+
+  /* Kasvit huoneittain */
+  .room .rt { font-family: Georgia, serif; font-style: italic; font-size: 1.1rem; margin: 14px 0 8px; color: var(--ink); }
+  .prow { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 10px 12px; border-radius: 14px; }
+  .prow .body { flex: 1; min-width: 0; }
+  .prow .pn { font-weight: 600; font-size: 1.02rem; }
+  .prow .pm { font-size: .88rem; color: var(--muted); }
+  .prow .pm.late { color: var(--accent); font-weight: 600; }
+  .prow .chev { color: var(--muted); flex: none; }
+  .arch { margin-top: 18px; }
+  .arch summary { cursor: pointer; color: var(--muted); min-height: 44px; display: flex; align-items: center; }
+  .arch .prow { opacity: .75; }
+  .foot { margin: 28px 0 8px; text-align: center; }
+  .addrow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 18px; }
+
+  /* Kasvin sivu */
+  .pimg { display: block; width: 100%; max-width: 360px; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 14px; margin: 0 auto 14px; }
+  .psub { color: var(--muted); margin: 0; }
+  .psub i { font-family: Georgia, serif; }
+  .pplace { font-size: .92rem; margin: 6px 0 0; display: flex; flex-wrap: wrap; gap: 2px 12px; }
+  .pplace span { white-space: nowrap; }
+  .tox { display: inline-flex; align-items: center; gap: 6px; margin: 10px 0 0; padding: 5px 12px; border-radius: 10px; font-size: .9rem; font-weight: 600; }
+  .tox.t2 { color: var(--danger); background: color-mix(in srgb, var(--danger) 12%, transparent); }
+  .tox.t1 { color: var(--warn); background: var(--warnbg); }
+  .tox.t0 { color: var(--leaf); background: var(--leafbg); font-weight: 400; }
+  .scard { margin-top: 16px; }
+  .scard h3 { margin: 0 0 4px; display: flex; align-items: center; gap: 6px; }
+  .scard h3 .ic { width: 1.4em; height: 1.4em; }
+  .scard .big { font-size: 1.15rem; font-weight: 600; }
+  .scard .big.late { color: var(--accent); }
+  .scard .sm { font-size: .88rem; color: var(--muted); margin-top: 2px; }
+  .scard .sec2 { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+  .scard .tbtns .primary { flex: 0 1 auto; }
+  .otherday { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
+  .otherday input[type=date] { width: auto; flex: 1 1 150px; min-height: 44px; }
+  .otherday label.check { margin: 0; }
+  .rich p { margin: 0 0 8px; }
+  .rich ul { margin: 0 0 8px; padding-left: 22px; }
+  .rich li { margin: 2px 0; }
+  .rich > :last-child { margin-bottom: 0; }
+  .ask { margin-top: 16px; padding: 12px 14px; border-radius: 12px; border-left: 4px solid var(--leaf); background: var(--leafbg); font-size: .9rem; }
+  .ask b { color: var(--leaf); }
+  .ev { display: flex; gap: 10px; align-items: flex-start; padding: 9px 0; border-top: 1px solid var(--line); }
+  .ev:first-child { border-top: none; }
+  .ev > .ic { margin-top: 3px; color: var(--muted); }
+  .ev.k-kastelu > .ic { color: var(--water); }
+  .ev.k-lannoitus > .ic { color: var(--leaf); }
+  .ev.k-ongelma > .ic { color: var(--danger); }
+  .ev.k-neuvo > .ic { color: var(--warn); }
+  .ev .eb { flex: 1; min-width: 0; }
+  .ev .eh { font-size: .95rem; }
+  .ev .eh b { font-weight: 600; }
+  .ev .eh .d { color: var(--muted); }
+  .ev .en { font-size: .92rem; margin-top: 3px; }
+  .ev button.x { flex: none; min-width: 40px; min-height: 40px; padding: 0; color: var(--muted); border: none; background: none; font-size: 1.1rem; }
+  .ev.k-neuvo .en { background: var(--warnbg); border-radius: 10px; padding: 8px 10px; }
+  .hist { padding: 4px 14px; }
+  .newev { margin-top: 10px; padding: 12px 14px; }
+  .newev textarea { min-height: 70px; }
+  .archbar { margin: 0 0 14px; padding: 10px 14px; border-radius: 12px; background: var(--chip); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+
+  /* Lomake */
+  .savebar { position: sticky; bottom: 0; z-index: 5; margin: 22px -16px 0; padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+    background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    border-top: 1px solid var(--line); display: flex; gap: 8px; }
+  .savebar .primary { flex: 1; min-height: 46px; }
+  .savebar button { min-height: 46px; }
+  .fsec { margin-top: 22px; }
+  .fsec > h3 { margin: 0 0 2px; }
+  .numrow { display: flex; gap: 10px; }
+  .numrow > div { flex: 1; min-width: 0; }
+  .numrow input { text-align: center; }
+  .imgbox { display: flex; gap: 14px; align-items: center; margin-top: 8px; }
+  .imgbox .prev { width: 88px; height: 110px; border-radius: 12px; object-fit: cover; flex: none; background: var(--leafbg);
+    display: flex; align-items: center; justify-content: center; color: var(--leaf); }
+  .imgbox .prev .ic { width: 36px; height: 36px; }
+  .imgbox .ib { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+  .imgbox label.btn { margin: 0; color: var(--ink); font-size: 1rem; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
+  .roomchips { margin-top: 8px; }
+  .roomchips .chip { min-height: 38px; font-size: .85rem; }
+  .danger-zone { margin-top: 30px; padding-top: 16px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+  .danger-zone button { min-height: 44px; }
+  .danger-zone .armed { background: var(--danger); color: #fff; border-color: var(--danger); font-weight: 600; }
+
+  .toast { position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 70;
+    width: max-content; max-width: 92vw; padding: 10px 16px; border-radius: 12px; background: var(--ink); color: var(--bg);
+    font-size: .92rem; box-shadow: 0 6px 20px rgba(0,0,0,.25); pointer-events: none; }
+  .toast.err { background: var(--danger); color: #fff; }
+  .toast.act { pointer-events: auto; display: flex; align-items: center; gap: 12px; padding: 6px 8px 6px 16px; }
+  .toast.act > span { flex: 1; min-width: 0; }
+  .tundo { flex: none; min-height: 40px; margin: 0; padding: 6px 14px; border-radius: 10px; font-weight: 700; color: inherit;
+    background: transparent; border: 1.5px solid color-mix(in srgb, currentColor 55%, transparent); }
+  body.editing .toast { bottom: calc(84px + env(safe-area-inset-bottom)); }
+
+  @media (min-width: 760px) {
+    .wrap { max-width: 900px; }
+    .plist { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .tlist { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+    .pwrap { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 24px; align-items: start; }
+    .pwrap .pimg { margin: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <button id="hBack" class="link hidden" type="button"></button>
+    <h1><button id="titleBtn" type="button" aria-label="Kasvit – etusivulle"><img class="logo" src="kasvi.svg" alt="" width="24" height="32"><span class="ttl">Kasvit</span></button></h1>
+    <a id="kkLink" class="kklink hidden" href="keittokirja.html"><img src="pata.svg" alt="" width="40" height="22">Keittokirja</a>
+  </header>
+
+  <section id="loadView">
+    <p class="muted center">Ladataan…</p>
+  </section>
+
+  <!-- Kirjautuminen: sama tunnus kuin keittokirjassa -->
+  <section id="authView" class="card hidden">
+    <h2 id="authTitle">Kirjaudu sisään</h2>
+    <p class="muted">Kirjaudu samalla tunnuksella kuin keittokirjaan.</p>
+    <form id="authForm">
+      <label for="email">Sähköposti</label>
+      <input id="email" type="email" autocomplete="email" required>
+      <label for="password">Salasana</label>
+      <input id="password" type="password" autocomplete="current-password" minlength="8" required>
+      <div class="actions">
+        <button class="primary" type="submit" id="authSubmit">Kirjaudu</button>
+        <button class="link" type="button" id="authToggle">Ensimmäinen kerta? Luo tunnus</button>
+      </div>
+    </form>
+    <div id="authMsg" class="msg hidden"></div>
+  </section>
+
+  <section id="noAccessView" class="hidden">
+    <div class="msg">Kasvit-osiota ei ole avattu sinulle. Ylläpitäjä voi avata sen keittokirjan Hallinta-sivulla.</div>
+    <p class="foot"><button class="link" data-logout="1">Kirjaudu ulos</button></p>
+  </section>
+
+  <!-- Etusivu: Tänään, tehty tänään, tulossa, kasvit huoneittain -->
+  <section id="homeView" class="hidden">
+    <div id="homeMsg" class="msg hidden"></div>
+    <div id="season"></div>
+    <h3>Tänään</h3>
+    <div id="todayList" class="list tlist"></div>
+    <div id="doneWrap"></div>
+    <div id="soonWrap"></div>
+    <div id="plantsWrap"></div>
+    <div class="addrow edit-only">
+      <button class="primary" id="newBtn" type="button">+ Lisää kasvi</button>
+    </div>
+    <p class="hint edit-only">Helpoimmin uuden kasvin lisää Claude: lähetä kuva kasvista keittokirjan Claude-projektissa ja kerro, missä se on.
+      Claude tunnistaa lajin, kirjoittaa hoito-ohjeen ja lisää kasvin tänne.</p>
+    <div id="archWrap"></div>
+    <p class="foot"><button class="link" data-logout="1">Kirjaudu ulos</button></p>
+  </section>
+
+  <!-- Kasvin sivu -->
+  <section id="plantView" class="hidden">
+    <div id="plant"></div>
+  </section>
+
+  <!-- Kasvin lisäys ja muokkaus (vain muokkaajat) -->
+  <section id="editView" class="hidden">
+    <h2 id="editTitle">Uusi kasvi</h2>
+    <form id="editForm" novalidate>
+      <div class="imgbox">
+        <div class="prev" id="pf_prev"></div>
+        <div class="ib">
+          <label class="btn" for="pf_file" id="pf_pick"></label>
+          <input id="pf_file" type="file" accept="image/*" class="vh">
+          <button type="button" class="link" id="pf_imgdel">Poista kuva</button>
+        </div>
+      </div>
+      <label for="pf_name">Nimi *</label>
+      <input id="pf_name" maxlength="60" required placeholder="esim. Peikonlehti tai Mummon rahapuu" autocomplete="off">
+      <div class="row">
+        <div><label for="pf_species">Laji suomeksi</label><input id="pf_species" maxlength="100" autocomplete="off"></div>
+        <div><label for="pf_latin">Tieteellinen nimi</label><input id="pf_latin" maxlength="100" autocomplete="off"></div>
+      </div>
+
+      <div class="fsec">
+        <h3>Paikka</h3>
+        <label for="pf_room">Huone</label>
+        <input id="pf_room" maxlength="40" autocomplete="off" placeholder="esim. Olohuone">
+        <div class="chips roomchips" id="roomChips"></div>
+        <label for="pf_spot">Paikka huoneessa</label>
+        <input id="pf_spot" maxlength="80" autocomplete="off" placeholder="esim. ikkunalauta, kirjahyllyn päällä">
+        <label>Lähin ikkuna</label>
+        <div class="chips" id="dirChips"></div>
+        <label>Etäisyys ikkunasta</label>
+        <div class="chips" id="distChips"></div>
+        <label class="check"><input type="checkbox" id="pf_heat"> Patterin, takan tai lattialämmityksen lähellä</label>
+      </div>
+
+      <div class="fsec">
+        <h3>Kastelu</h3>
+        <p class="hint">Väli päivinä. Keväällä ja syksyllä sivu laskee välin näiden väliltä ja huomioi paikan.</p>
+        <div class="numrow">
+          <div><label for="pf_wsum">Kesällä joka</label><input id="pf_wsum" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3"></div>
+          <div><label for="pf_wwin">Talvella joka</label><input id="pf_wwin" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3"></div>
+        </div>
+        <label for="pf_tip">Kasteluvinkki</label>
+        <input id="pf_tip" maxlength="160" autocomplete="off" placeholder="esim. Kun pinta on 2 cm kuiva. Kaada ylimääräinen vesi pois.">
+      </div>
+
+      <div class="fsec">
+        <h3>Lannoitus</h3>
+        <label class="check"><input type="checkbox" id="pf_fert"> Lannoitetaan</label>
+        <div id="fertBox">
+          <div class="numrow">
+            <div><label for="pf_fdays">Joka (päivää)</label><input id="pf_fdays" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3"></div>
+            <div><label for="pf_ffrom">Alkaen</label><select id="pf_ffrom"></select></div>
+            <div><label for="pf_fto">Asti</label><select id="pf_fto"></select></div>
+          </div>
+          <label for="pf_fnote">Lannoite ja annos</label>
+          <input id="pf_fnote" maxlength="200" autocomplete="off" placeholder="esim. Viherkasvilannoite, puolikas annos">
+        </div>
+      </div>
+
+      <div class="fsec">
+        <h3>Myrkyllisyys</h3>
+        <div class="chips" id="toxChips"></div>
+      </div>
+
+      <div class="fsec">
+        <h3>Hoito</h3>
+        <label for="pf_care">Hoito-ohje</label>
+        <textarea id="pf_care" maxlength="4000" placeholder="Valo, kastelu, mullanvaihto… Rivi, joka alkaa viivalla (-), näkyy luettelona."></textarea>
+        <label for="pf_notes">Omat muistiinpanot</label>
+        <textarea id="pf_notes" maxlength="1000"></textarea>
+        <label for="pf_acq">Hankittu</label>
+        <input id="pf_acq" type="date">
+      </div>
+
+      <div id="editMsg" class="msg hidden"></div>
+      <div class="danger-zone" id="dangerZone">
+        <button type="button" id="archBtn">Kasvi poistui (kuoli tai annettiin pois)</button>
+        <button type="button" class="danger" id="delBtn">Poista kasvi ja sen historia</button>
+      </div>
+      <div class="savebar">
+        <button class="primary" type="submit" id="saveBtn">Tallenna</button>
+        <button type="button" id="cancelBtn">Peruuta</button>
+      </div>
+    </form>
+  </section>
+</div>
+<div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+  // Kasvit (13.12.2026): huonekasvien kastelu ja lannoitus. Sama Supabase-projekti, kirjautuminen ja jäsenet kuin keittokirjassa;
+  // osio "kasvit" (admin voi piilottaa sen keittokirjan Hallinta-sivulla). Kuvaus: KASVIT.md.
+  const SUPABASE_URL = "https://uzeaweqwthoofbmodutf.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_B9rpC9YrWJjWS1CeNF9nBg_V0utR7sg";
+  const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  // ---------- Kuvakkeet (sama data- ja tyylimalli kuin keittokirjan ICONS, tyyli B: viiva + lämmin sävy) ----------
+  const ICONS = {
+    "kasvi":{"p":[["M7 13.5h10l-1.3 6.3a1.5 1.5 0 0 1-1.5 1.2H9.8a1.5 1.5 0 0 1-1.5-1.2Z","orange"],["M12 11.5c0-3.4-2.4-5.4-6.2-5.4 0 3.4 2.4 5.4 6.2 5.4Z","green"],["M12 9.8c0-3.8 2.4-6.3 6.6-6.3 0 4.2-2.4 6.3-6.6 6.3Z","green"]],"l":["M6 13.5h12","M12 13.5V9.8"]},
+    "pisara":{"p":[["M12 3.5c-3 4-5.5 7.2-5.5 10.2a5.5 5.5 0 0 0 11 0C17.5 10.7 15 7.5 12 3.5Z","blue"]],"l":["M9.3 14.2a2.8 2.8 0 0 0 2.4 2.6"]},
+    "taimi":{"p":[["M12 13.5c0-3.5-2.5-5.5-6.5-5.5 0 3.5 2.5 5.5 6.5 5.5Z","green"],["M12 11c0-4 2.5-6.5 7-6.5 0 4.5-2.5 6.5-7 6.5Z","green"]],"l":["M12 20.5V11","M7 20.5h10"]},
+    "kostea":{"p":[["M12 3.5c-3 4-5.5 7.2-5.5 10.2a5.5 5.5 0 0 0 11 0C17.5 10.7 15 7.5 12 3.5Z","blue"]],"l":["M8.5 14h7"]},
+    "ruukku":{"p":[["M6 10h12l-1.6 9.4a1.6 1.6 0 0 1-1.6 1.3H9.2a1.6 1.6 0 0 1-1.6-1.3Z","orange"],["M4.5 7h15v3h-15Z","wood"]],"d":[[9.5,13.5],[13,14.5],[11,16.5]]},
+    "muistio":{"p":[["M6 3.5h8l4.5 4.5v11.5a1.5 1.5 0 0 1-1.5 1.5H6a1.5 1.5 0 0 1-1.5-1.5V5A1.5 1.5 0 0 1 6 3.5Z","cream"]],"l":["M14 3.5V8h4.5","M8 12h8","M8 15h8","M8 18h5"]},
+    "varoitus":{"p":[["M10.3 4.4a2 2 0 0 1 3.4 0l7.4 12.8a2 2 0 0 1-1.7 3H4.6a2 2 0 0 1-1.7-3Z","gold"]],"l":["M12 9.5v4.5"],"d":[[12,17]]},
+    "neuvo":{"p":[["M9 17c0-1.5-.5-2.5-1.5-3.5a6 6 0 1 1 9 0c-1 1-1.5 2-1.5 3.5Z","gold"]],"l":["M9.5 19.5h5","M10.5 21.5h3"]},
+    "kuva":{"p":[["M3 8.5a2 2 0 0 1 2-2h2.5L9 4.5h6l1.5 2H19a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z","steel"]],"c":[[12,13,3.6]]},
+    "ok":{"l":["M5 12.5l4.5 4.5L19 7.5"]},
+    "aurinko":{"p":[["M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0Z","gold"]],"l":["M12 3v2","M12 19v2","M3 12h2","M19 12h2","M5.6 5.6l1.4 1.4","M17 17l1.4 1.4","M5.6 18.4 7 17","M17 7l1.4-1.4"]},
+    "lumi":{"l":["M12 3v18","M4.2 7.5l15.6 9","M4.2 16.5l15.6-9","M9.5 4.5 12 6.5l2.5-2","M9.5 19.5 12 17.5l2.5 2"]},
+  };
+  const IC_TINT = new Set(["gold", "wood", "orange", "blue", "green", "red"]);
+  function ico(k, cls) {
+    const d = ICONS[k]; if (!d) return "";
+    let s = "";
+    for (const [p, r] of d.p || []) s += `<path d="${p}"${IC_TINT.has(r) ? ' style="fill:var(--accent)" fill-opacity=".22"' : ""}/>`;
+    for (const l of d.l || []) s += `<path d="${l}"/>`;
+    for (const [x, y] of d.d || []) s += `<path d="M${x} ${y}h.01" stroke-width="2.3"/>`;
+    for (const [x, y, r] of d.c || []) s += `<circle cx="${x}" cy="${y}" r="${r}"/>`;
+    return `<svg class="ic${cls ? " " + cls : ""}" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${s}</svg>`;
+  }
+
+  // ---------- Päivät (paikalliset YYYY-MM-DD-merkkijonot) ----------
+  const z2 = (n) => String(n).padStart(2, "0");
+  const isoOf = (d) => `${d.getFullYear()}-${z2(d.getMonth() + 1)}-${z2(d.getDate())}`;
+  const todayIso = () => isoOf(new Date());
+  const dateOf = (iso) => { const [y, m, d] = String(iso).slice(0, 10).split("-").map(Number); return new Date(y, m - 1, d); };
+  const addDays = (iso, n) => { const d = dateOf(iso); d.setDate(d.getDate() + n); return isoOf(d); };
+  const diffDays = (a, b) => Math.round((dateOf(a) - dateOf(b)) / 864e5); // a − b päivinä
+  const WD = ["su", "ma", "ti", "ke", "to", "pe", "la"];
+  const dayShort = (iso) => { const d = dateOf(iso); return `${WD[d.getDay()]} ${d.getDate()}.${d.getMonth() + 1}.`; };
+  const fiDate = (iso) => { const d = dateOf(iso); return `${d.getDate()}.${d.getMonth() + 1}.${d.getFullYear()}`; };
+  const shortDate = (iso) => { const d = dateOf(iso); return d.getFullYear() === dateOf(today).getFullYear() ? `${d.getDate()}.${d.getMonth() + 1}.` : fiDate(iso); };
+  // Tuleva päivä: "tänään", "huomenna", "ke 16.12. (3 pv)"; mennyt: "eilen", "5 pv sitten", "3 viikkoa sitten"
+  function whenTxt(iso) {
+    const n = diffDays(iso, today);
+    if (n === 0) return "tänään";
+    if (n === 1) return "huomenna";
+    if (n > 1) return `${dayShort(iso)} (${n} pv)`;
+    if (n === -1) return "eilen";
+    if (n > -14) return `${-n} pv sitten`;
+    if (n > -60) return `${Math.round(-n / 7)} viikkoa sitten`;
+    return shortDate(iso);
+  }
+  const MON = ["tammi", "helmi", "maalis", "huhti", "touko", "kesä", "heinä", "elo", "syys", "loka", "marras", "joulu"];
+  const monthOf = (iso) => dateOf(iso).getMonth() + 1;
+  const everyTxt = (n) => n === 1 ? "päivittäin" : n === 7 ? "viikon välein" : n % 7 === 0 ? `${n / 7} viikon välein` : `${n} päivän välein`;
+
+  // ---------- Vuodenajat ja kasteluvälin säännöt (samat kuin tietokannan plant_status-funktiossa) ----------
+  // Talven osuus kuukausittain: 0 = kesän väli (touko–elo), 1 = talven väli (marras–helmi), välikuukaudet väliltä.
+  const WINTER_T = [null, 1, 1, 0.67, 0.33, 0, 0, 0, 0, 0.33, 0.67, 1, 1];
+  const HEATING = [10, 11, 12, 1, 2, 3, 4], DARK = [11, 12, 1, 2];
+  const SEASON_NOTE = {
+    1: ["Talvi – pimein aika", "Kasvit lepäävät: kastele harvemmin äläkä lannoita. Lämmitys kuivattaa ilmaa, joten patterin lähellä multa kuivuu silti nopeasti."],
+    2: ["Talvi – valo lisääntyy", "Kastele vielä talvirytmissä. Lannoitus alkaa maaliskuussa, kun kasvu käynnistyy."],
+    3: ["Kevät – kasvu alkaa", "Kasteluväli lyhenee ja lannoitus alkaa. Hyvää aikaa mullanvaihdolle ja leikkaamiselle."],
+    4: ["Kevät – kasvu kiihtyy", "Kastele tiheämmin ja lannoita säännöllisesti. Mullanvaihto onnistuu vielä hyvin."],
+    5: ["Kesä – kasvukausi", "Tihein kastelu ja säännöllinen lannoitus. Aurinkoisella ikkunalla multa kuivuu nopeasti."],
+    6: ["Kesä – kasvukausi", "Tihein kastelu ja säännöllinen lannoitus. Helteellä kurkista etelä- ja länsi-ikkunoiden kasveja useammin."],
+    7: ["Kesä – kasvukausi", "Tihein kastelu ja säännöllinen lannoitus. Helteellä kurkista etelä- ja länsi-ikkunoiden kasveja useammin."],
+    8: ["Kesä – loppukesä", "Kastele vielä kesärytmissä. Lannoitus jatkuu syyskuun loppuun."],
+    9: ["Syksy – valo vähenee", "Kasteluväli pitenee. Useimmat kasvit lannoitetaan viimeisen kerran syyskuussa."],
+    10: ["Syksy – lepoon", "Kastele harvemmin äläkä enää lannoita. Lämmityskausi alkaa: patterin lähellä multa kuivuu nopeammin."],
+    11: ["Talvi – pimeä kausi alkaa", "Kasvit siirtyvät talvirytmiin: kastelu harvemmin, ei lannoitusta."],
+    12: ["Talvi – pimein aika", "Kasvit lepäävät: kastele harvemmin äläkä lannoita. Lämmitys kuivattaa ilmaa, joten patterin lähellä multa kuivuu silti nopeasti."],
+  };
+  // Kasvin sivun selitys sille, mitä nykyisessä kasteluvälissä on huomioitu
+  function adjNotes(p, mo) {
+    const t = WINTER_T[mo], n = [t === 0 ? "kesäväli" : t === 1 ? "talviväli" : mo <= 6 ? "kevät: kesäväliä kohti" : "syksy: talviväliä kohti"];
+    if (p.near_heat && HEATING.includes(mo)) n.push("patterin lähellä tiheämmin");
+    if (p.window_dist === "ikkunalla" && ["etelä", "länsi"].includes(p.window_dir) && mo >= 4 && mo <= 8) n.push("aurinkoisella ikkunalla tiheämmin");
+    if ((p.window_dist === "kaukana" || p.window_dir === "pohjoinen") && DARK.includes(mo)) n.push("vähässä valossa harvemmin");
+    const a = Number(p.water_adj);
+    if (a && a !== 1) n.push(a < 1 ? "säädetty tiheämmäksi" : "säädetty harvemmaksi");
+    return n;
+  }
+  const inFert = (p, mo) => p.fert_from <= p.fert_to ? mo >= p.fert_from && mo <= p.fert_to : mo >= p.fert_from || mo <= p.fert_to;
+  const fertSeason = (p) => `${MON[p.fert_from - 1]}–${MON[p.fert_to - 1]}kuu`;
+  const moistDelay = (every) => Math.max(2, Math.round(every / 4)); // "Multa vielä kostea" siirtää muistutusta
+
+  const DIRS = [["etelä", "Etelä"], ["länsi", "Länsi"], ["itä", "Itä"], ["pohjoinen", "Pohjoinen"], ["", "Ei tiedossa"]];
+  const DISTS = [["ikkunalla", "Ikkunalla"], ["lähellä", "1–2 m päässä"], ["kaukana", "Kauempana"], ["", "Ei tiedossa"]];
+  const TOXIC = [["ei", "Myrkytön"], ["lievä", "Lievästi myrkyllinen"], ["myrkyllinen", "Myrkyllinen"], ["", "Ei tiedossa"]];
+  const TOX_TXT = { ei: ["t0", "Myrkytön"], "lievä": ["t1", "Lievästi myrkyllinen – pidä vauvan ja lemmikkien ulottumattomissa"],
+    myrkyllinen: ["t2", "Myrkyllinen – pidä vauvan ja lemmikkien ulottumattomissa"] };
+  const EV = { kastelu: ["pisara", "Kastelu"], lannoitus: ["taimi", "Lannoitus"], kostea: ["kostea", "Multa vielä kostea"],
+    multa: ["ruukku", "Mullanvaihto"], huomio: ["muistio", "Huomio"], ongelma: ["varoitus", "Ongelma"], neuvo: ["neuvo", "Clauden neuvo"],
+    kuva: ["kuva", "Kuva"] };
+  const FAMILY_KINDS = ["kastelu", "lannoitus", "kostea"]; // koko perhe saa merkitä ja perua (RLS)
+
+  // ---------- Tila ----------
+  let plants = [];             // kaikki kasvit (myös poistuneet)
+  let stat = new Map();        // kasvin id → plant_status-rivi
+  let doneToday = [];          // tämän päivän kastelut, lannoitukset ja kostea-merkinnät
+  const hist = new Map();      // kasvin id → hoitohistoria (haetaan kasvin sivulla)
+  let today = todayIso(), loadedAt = 0;
+  let canEdit = false, hidden = new Set(), ready = false, loading = false, currentView = "loadView", signupMode = false;
+  let curId = null;            // avoinna oleva kasvi
+  let otherDay = false;        // kasvin sivun "Muu päivä…" auki
+  let newEv = null;            // kasvin sivun uusi merkintä { kind } (muokkaajat)
+  let histAll = false;
+  const byId = (id) => plants.find((p) => p.id === id);
+  const active = () => plants.filter((p) => !p.archived_on);
+
+  // Keittokirjasta tultaessa yläpalkissa linkki takaisin (sivu avautuu keittokirjan etusivun Kasvit-kortista)
+  try { if (/keittokirja\.html/.test(document.referrer)) sessionStorage.setItem("kv_kk", "1"); } catch {}
+  const fromKK = () => { try { return sessionStorage.getItem("kv_kk") === "1"; } catch { return false; } };
+
+  // ---------- Kuvat (sama yksityinen bucket kuin keittokirjassa, kansio kasvit/) ----------
+  const BUCKET = "recipe-images", IMG_DIR = "kasvit/";
+  const thumbPath = (p) => p.replace(/\.jpg$/, "-pk.jpg");
+  const imgUrls = {};
+  async function signImages(list) {
+    const paths = list.flatMap((p) => (p.image_path ? [p.image_path, thumbPath(p.image_path)] : [])).filter((x) => !imgUrls[x]);
+    if (!paths.length) return;
+    try {
+      const { data, error } = await sb.storage.from(BUCKET).createSignedUrls(paths, 7 * 24 * 3600);
+      if (!error) for (const d of data || []) if (d.signedUrl && !d.error) imgUrls[d.path] = d.signedUrl;
+    } catch {}
+  }
+  const imgUrl = (p, small) => p.image_path ? imgUrls[small ? thumbPath(p.image_path) : p.image_path] || null : null;
+  const thumb = (p) => { const u = imgUrl(p, true);
+    return u ? `<img class="pth" src="${esc(u)}" alt="" loading="lazy">` : `<span class="pth ph" aria-hidden="true">${ico("kasvi")}</span>`; };
+
+  // ---------- Näkymät ja reititys (#/, #/kasvi/<id>, #/kasvi/<id>/muokkaa, #/uusi) ----------
+  const VIEWS = ["loadView", "authView", "noAccessView", "homeView", "plantView", "editView"];
+  function show(view) {
+    for (const v of VIEWS) $(v).classList.toggle("hidden", v !== view);
+    if (currentView === "editView" && view !== "editView") edSnap = null; // lomakkeelta poistuttu
+    currentView = view;
+    const sub = view === "plantView" || view === "editView";
+    document.body.classList.toggle("sub", sub);
+    document.body.classList.toggle("editing", view === "editView");
+    $("hBack").classList.toggle("hidden", !sub);
+    $("hBack").textContent = view === "editView" ? "← Peruuta" : "← Kasvit";
+    $("kkLink").classList.toggle("hidden", view !== "homeView" || !fromKK());
+  }
+  function go(hash, opt = {}) {
+    if (!opt.replace) history.replaceState({ ...(history.state || {}), y: window.scrollY }, "", location.href);
+    const d = (history.state?.d || 0) + (opt.replace ? 0 : 1);
+    if (opt.replace) history.replaceState({ d }, "", hash); else history.pushState({ d }, "", hash);
+    route();
+    window.scrollTo(0, 0);
+  }
+  function back(fallback) {
+    if ((history.state?.d || 0) > 0) history.back(); else go(fallback, { replace: true });
+  }
+  let editHash = null;
+  window.addEventListener("popstate", () => {
+    if (currentView === "editView" && location.hash !== editHash && formDirty()) {
+      if (!confirm("Hylätäänkö tallentamattomat muutokset?")) { history.pushState({ d: (history.state?.d || 0) + 1 }, "", editHash); return; }
+      edSnap = null;
+    }
+    route();
+    const y = history.state?.y;
+    if (y) requestAnimationFrame(() => window.scrollTo(0, y));
+  });
+  function route() {
+    if (!ready) return;
+    if (hidden.has("kasvit")) return show("noAccessView");
+    const parts = (location.hash.startsWith("#/") ? location.hash.slice(2) : "").split("/").filter(Boolean).map(decodeURIComponent);
+    if (!parts.length) return openHome();
+    if (parts[0] === "uusi" && canEdit) return openEdit(null);
+    if (parts[0] === "kasvi") {
+      const p = byId(parts[1]);
+      if (p && parts[2] === "muokkaa" && canEdit) return openEdit(p);
+      if (p && !parts[2]) return openPlant(p);
+    }
+    go("#/", { replace: true });
+  }
+  $("hBack").onclick = () => currentView === "editView" ? cancelEdit() : back("#/");
+  $("titleBtn").onclick = () => { if (currentView === "editView") return cancelEdit(); if (ready) go("#/"); };
+
+  // ---------- Ilmoitus (Kumoa kuten keittokirjassa) ----------
+  const UNDO_MS = 8000;
+  let toastTimer = null;
+  function toast(text, isErr, ms, undo) {
+    const t = $("toast");
+    clearTimeout(toastTimer);
+    if (!text) { t.classList.add("hidden"); return; }
+    t.textContent = ""; t.classList.toggle("err", !!isErr); t.classList.toggle("act", !!undo); t.classList.remove("hidden");
+    const sp = document.createElement("span"); sp.textContent = text; t.append(sp);
+    if (undo) {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "tundo"; b.textContent = "Kumoa";
+      b.onclick = () => { clearTimeout(toastTimer); t.classList.add("hidden"); undo(); };
+      t.append(b);
+    }
+    if (ms !== 0) toastTimer = setTimeout(() => t.classList.add("hidden"), ms || 3500);
+  }
+  function msg(el, text, isErr) {
+    el.textContent = text || ""; el.classList.toggle("hidden", !text); el.classList.toggle("err", !!isErr);
+    if (isErr && text && el.closest("form")) toast(text, true, 5000);
+  }
+
+  // ---------- Kirjautuminen (sama tunnus kuin keittokirjassa) ----------
+  $("authToggle").onclick = () => {
+    signupMode = !signupMode;
+    $("authTitle").textContent = signupMode ? "Luo tunnus" : "Kirjaudu sisään";
+    $("authSubmit").textContent = signupMode ? "Luo tunnus" : "Kirjaudu";
+    $("authToggle").textContent = signupMode ? "Onko sinulla jo tunnus? Kirjaudu" : "Ensimmäinen kerta? Luo tunnus";
+    $("password").autocomplete = signupMode ? "new-password" : "current-password";
+    msg($("authMsg"), "");
+  };
+  $("authForm").onsubmit = async (e) => {
+    e.preventDefault();
+    const email = $("email").value.trim().toLowerCase(), password = $("password").value;
+    $("authSubmit").disabled = true; msg($("authMsg"), "");
+    try {
+      if (signupMode) {
+        const { data, error } = await sb.auth.signUp({ email, password, options: { emailRedirectTo: location.origin + location.pathname } });
+        if (error) throw error;
+        if (!data.session) msg($("authMsg"), "Tunnus luotu. Vahvista sähköpostiisi tullut linkki ja kirjaudu sitten sisään.");
+      } else {
+        const { error } = await sb.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+      }
+    } catch (err) {
+      const m = err.message || "";
+      msg($("authMsg"), /invalid login/i.test(m) ? "Väärä sähköposti tai salasana." : /not confirmed/i.test(m) ? "Vahvista ensin sähköpostiisi tullut linkki."
+        : /already registered/i.test(m) ? "Tunnus on jo olemassa. Kirjaudu sisään." : "Virhe: " + m, true);
+    } finally { $("authSubmit").disabled = false; }
+  };
+  document.addEventListener("click", (e) => { if (e.target.closest("[data-logout]")) sb.auth.signOut(); });
+  sb.auth.onAuthStateChange((_evt, session) => {
+    if (session) { if (!ready && !loading) setTimeout(loadAll, 0); }
+    else { ready = false; plants = []; stat = new Map(); doneToday = []; hist.clear(); canEdit = false; hidden = new Set(); show("authView"); }
+  });
+
+  // ---------- Lataus ----------
+  async function loadAll() {
+    loading = true; show("loadView");
+    const [hs, ed] = await Promise.all([sb.rpc("my_hidden_sections"), sb.rpc("can_i_edit")]);
+    hidden = new Set(Array.isArray(hs.data) ? hs.data : []);
+    canEdit = ed.data === true;
+    document.body.classList.toggle("readonly", !canEdit);
+    let err = hs.error;
+    if (!err && !hidden.has("kasvit")) err = await loadData();
+    loading = false; ready = true;
+    route();
+    if (err) msg($("homeMsg"), "Lataus epäonnistui: " + err.message, true);
+  }
+  // Kasvit, niiden tila tänään (plant_status: kasteluväli vuodenajan ja paikan mukaan) ja tämän päivän merkinnät
+  async function loadData() {
+    today = todayIso();
+    const [p, s, d] = await Promise.all([
+      sb.from("plants").select("*").order("name"),
+      sb.rpc("plant_status", { p_today: today }),
+      sb.from("plant_events").select("id,plant_id,kind,day,created_at").eq("day", today).in("kind", FAMILY_KINDS).order("created_at"),
+    ]);
+    const err = p.error || s.error || d.error;
+    if (err) return err;
+    plants = p.data || []; stat = new Map((s.data || []).map((r) => [r.plant_id, r])); doneToday = d.data || [];
+    loadedAt = Date.now();
+    await signImages(plants);
+    return null;
+  }
+  async function refresh(force) {
+    if (!ready || loading || hidden.has("kasvit")) return;
+    if (!force && Date.now() - loadedAt < 15000 && todayIso() === today) return;
+    const err = await loadData();
+    if (err) return;
+    hist.clear();
+    if (currentView === "plantView" && curId) await loadHist(curId); // avoimen kasvin historia heti uudelleen
+    rerender();
+  }
+  function rerender() {
+    if (currentView === "homeView") renderHome();
+    else if (currentView === "plantView") { const p = byId(curId); if (p) renderPlant(p); }
+  }
+  // Muiden merkinnät näkyviin, kun sivu palaa näkyviin; päivän vaihtuessa uusi päivä
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") refresh(false); });
+  setInterval(() => { if (document.visibilityState === "visible" && todayIso() !== today) refresh(true); }, 60000);
+
+  // ---------- Kasvin tila (tänään) ----------
+  // { due: kastelupäivä tai null (ei merkintöjä), now: kastellaan tänään, late: myöhässä päivää, fert: lannoitevedellä, s }
+  function stateOf(p) {
+    const s = stat.get(p.id);
+    if (!s || p.archived_on) return null;
+    const due = s.water_due, now = !due || due <= today;
+    return { s, due, now, late: due && due < today ? diffDays(today, due) : 0, fert: !!(s.fert_due && s.fert_due <= (due && due > today ? due : today)) };
+  }
+  function statusTxt(st) {
+    if (!st.due) return "Ei vielä kastelumerkintää";
+    if (st.late) return `Kastele – myöhässä ${st.late} pv`;
+    if (st.now) return "Kastele tänään";
+    return `Seuraava kastelu ${whenTxt(st.due)}`;
+  }
+
+  // ---------- Etusivu ----------
+  function openHome() { curId = null; renderHome(); show("homeView"); refresh(false); }
+  function renderHome() {
+    const mo = monthOf(today), [st, sn] = SEASON_NOTE[mo];
+    $("season").innerHTML = `<div class="season">${ico(DARK.includes(mo) ? "lumi" : mo >= 5 && mo <= 8 ? "aurinko" : "taimi")}<div><b>${esc(st)}</b><p>${esc(sn)}
+<span class="sm2">Kasteluvälit muuttuvat itsestään kuukauden mukaan.</span></p></div></div>`;
+    const act = active(), list = act.map((p) => ({ p, st: stateOf(p) })).filter((x) => x.st);
+    // Tänään: kaikki kasteltavat, myöhässä olevat ensin. Muistutus pysyy, kunnes se merkitään tehdyksi.
+    // järjestys: eniten myöhässä ensin, sitten kasvit ilman kastelumerkintää, sitten nimi
+    const due = list.filter((x) => x.st.now).sort((a, b) => b.st.late - a.st.late || !!a.st.due - !!b.st.due || a.p.name.localeCompare(b.p.name, "fi"));
+    const next = list.filter((x) => !x.st.now && x.st.due).sort((a, b) => a.st.due.localeCompare(b.st.due));
+    $("todayList").innerHTML = due.length ? due.map(({ p, st }) => taskHtml(p, st)).join("")
+      : act.length ? `<div class="card empty"><b>Ei kasteltavaa tänään.</b>${next.length ? `<br>Seuraavaksi: ${esc(next[0].p.name)} ${esc(whenTxt(next[0].st.due))}.` : ""}</div>`
+      : `<div class="card empty">${canEdit ? "Ei vielä kasveja. Lisää kasvi alta tai lähetä kuva kasvista Claudelle." : "Ei kasveja näkyvissä. Jos tunnuksesi on uusi, pyydä, että sähköpostisi lisätään perheen listalle."}</div>`;
+    // Tehty tänään (kuka tahansa perheestä), Kumoa
+    const groups = new Map();
+    for (const e of doneToday) { const p = byId(e.plant_id); if (!p) continue; if (!groups.has(p.id)) groups.set(p.id, []); groups.get(p.id).push(e); }
+    $("doneWrap").innerHTML = groups.size ? `<h3>Tehty tänään</h3><div class="card donecard">${[...groups].map(([pid, evs]) => {
+      const p = byId(pid), k = new Set(evs.map((e) => e.kind)), s = stat.get(pid);
+      const what = k.has("kastelu") ? (k.has("lannoitus") ? "Kasteltu lannoitevedellä" : "Kasteltu") : k.has("lannoitus") ? "Lannoitettu" : "Multa vielä kostea";
+      const nxt = s?.water_due && s.water_due > today ? `seuraava kastelu ${whenTxt(s.water_due)}` : "";
+      return `<div class="done"><span class="dt"><span class="ok">${ico("ok")}</span> <b>${esc(p.name)}</b> · ${what}<span class="m">${esc(nxt)}</span></span>
+        <button type="button" data-undo="${pid}">Kumoa</button></div>`;
+    }).join("")}</div>` : "";
+    // Tulossa seuraavat 7 päivää
+    const end = addDays(today, 7), soon = next.filter((x) => x.st.due <= end), byDay = new Map();
+    for (const x of soon) { if (!byDay.has(x.st.due)) byDay.set(x.st.due, []); byDay.get(x.st.due).push(x); }
+    $("soonWrap").innerHTML = byDay.size ? `<h3>Tulossa</h3><div class="card soon">${[...byDay].map(([d, xs]) =>
+      `<div class="sday"><span class="sd">${diffDays(d, today) === 1 ? "Huomenna" : esc(dayShort(d))}</span><span class="sp">${xs.map(({ p, st }) =>
+        `<button type="button" data-open="${p.id}">${esc(p.name)}${st.fert ? ` <span class="fpill">${ico("taimi")}lannoite</span>` : ""}</button>`).join("")}</span></div>`).join("")}</div>` : "";
+    // Kasvit huoneittain
+    const rooms = new Map();
+    for (const p of act) { const r = (p.room || "").trim() || "Muut"; if (!rooms.has(r)) rooms.set(r, []); rooms.get(r).push(p); }
+    const rk = [...rooms.keys()].sort((a, b) => (a === "Muut") - (b === "Muut") || a.localeCompare(b, "fi"));
+    $("plantsWrap").innerHTML = act.length ? `<h3>Kasvit (${act.length})</h3>${rk.map((r) => `<div class="room">${rk.length > 1 ? `<div class="rt">${esc(r)}</div>` : ""}
+      <div class="list plist">${rooms.get(r).map(plantRow).join("")}</div></div>`).join("")}` : "";
+    const arch = plants.filter((p) => p.archived_on);
+    $("archWrap").innerHTML = arch.length ? `<details class="arch"><summary>Poistuneet kasvit (${arch.length})</summary><div class="list">${arch.map(plantRow).join("")}</div></details>` : "";
+  }
+  function taskHtml(p, st) {
+    const fertNote = st.fert && p.fert_note ? ` · ${esc(p.fert_note)}` : ""; // " · " + escapettu teksti
+    return `<div class="card task${st.late ? " late" : ""}" data-pid="${p.id}">
+      <button type="button" class="tmain" data-open="${p.id}">${thumb(p)}<span class="body">
+        <span class="tn">${esc(p.name)}${p.room ? ` <span class="room">· ${esc(p.room)}</span>` : ""}</span>
+        <span class="ts${st.late ? " late" : ""}">${ico("pisara")} ${esc(statusTxt(st))}${st.fert ? ` <span class="fpill">${ico("taimi")}lannoitevedellä</span>` : ""}</span>
+        ${p.water_tip || fertNote ? `<span class="tip">${p.water_tip ? esc(p.water_tip) + fertNote : fertNote.slice(3)}</span>` : ""}
+      </span></button>
+      <div class="tbtns">
+        <button type="button" class="primary" data-water="${p.id}" data-fert="${st.fert ? 1 : 0}">${ico("ok")} ${st.fert ? "Kastelin lannoitevedellä" : "Kastelin"}</button>
+        ${st.fert ? `<button type="button" class="sec" data-water="${p.id}" data-fert="0">Vain vettä</button>` : ""}
+        <button type="button" class="link" data-moist="${p.id}">Multa vielä kostea</button>
+      </div>
+    </div>`;
+  }
+  function plantRow(p) {
+    const st = stateOf(p);
+    const m = p.archived_on ? `Poistui ${shortDate(p.archived_on)}` : st ? statusTxt(st) : "";
+    return `<button type="button" class="card prow" data-open="${p.id}">${thumb(p)}<span class="body"><span class="pn">${esc(p.name)}</span>
+      ${p.species && p.species !== p.name ? `<span class="pm"> · ${esc(p.species)}</span>` : ""}<span class="pm${st?.late ? " late" : ""}" style="display:block">${esc(m)}${st?.fert && st.now ? " · lannoitevedellä" : ""}</span></span>
+      <span class="chev" aria-hidden="true">›</span></button>`;
+  }
+  $("homeView").onclick = (e) => {
+    const w = e.target.closest("[data-water]"); if (w) return mark(w.dataset.water, w.dataset.fert === "1" ? ["kastelu", "lannoitus"] : ["kastelu"], w);
+    const m = e.target.closest("[data-moist]"); if (m) return mark(m.dataset.moist, ["kostea"], m);
+    const u = e.target.closest("[data-undo]"); if (u) return undoToday(u.dataset.undo, u);
+    const o = e.target.closest("[data-open]"); if (o) return go(`#/kasvi/${o.dataset.open}`);
+  };
+  $("newBtn").onclick = () => go("#/uusi");
+
+  // ---------- Merkinnät: kastelu, lannoitus, multa vielä kostea (koko perhe) ----------
+  // Tila päivitetään heti (samat säännöt kuin plant_status), ja tietokannasta haetaan tuore tila taustalla.
+  async function mark(pid, kinds, btn, day = today) {
+    const p = byId(pid); if (!p) return;
+    if (btn) btn.disabled = true;
+    const { data, error } = await sb.from("plant_events").insert(kinds.map((kind) => ({ plant_id: pid, kind, day }))).select("id,plant_id,kind,day,created_at");
+    if (error) { if (btn) btn.disabled = false; return toast("Tallennus epäonnistui: " + error.message, true, 5000); }
+    if (day === today) doneToday.push(...data);
+    const s = stat.get(pid);
+    if (s && day === today) {
+      if (kinds.includes("kastelu")) { s.last_water = today; s.last_moist = null; s.water_due = addDays(today, s.water_every); }
+      if (kinds.includes("kostea")) { s.last_moist = today; const k = addDays(today, moistDelay(s.water_every)); s.water_due = s.water_due && s.water_due > k ? s.water_due : k; }
+      if (kinds.includes("lannoitus")) { s.last_fert = today; if (s.fert_due && p.fert_days) s.fert_due = addDays(today, p.fert_days); }
+    }
+    if (hist.has(pid)) hist.set(pid, [...data, ...hist.get(pid)].sort((a, b) => b.day.localeCompare(a.day) || (b.created_at || "").localeCompare(a.created_at || "")));
+    rerender();
+    const s2 = stat.get(pid), nxt = s2?.water_due ? ` Seuraava kastelu ${whenTxt(s2.water_due)}.` : "";
+    const what = kinds.includes("kostea") ? `${p.name}: muistutus siirtyi.` : kinds.includes("lannoitus") && kinds.includes("kastelu")
+      ? `${p.name} kasteltu lannoitevedellä.` : kinds.includes("lannoitus") ? `${p.name} lannoitettu.` : `${p.name} kasteltu.`;
+    toast(what + (day === today ? nxt : ` (${shortDate(day)})`), false, UNDO_MS, () => removeEvents(data.map((x) => x.id), pid));
+    refresh(true);
+  }
+  async function removeEvents(ids, pid) {
+    const { error } = await sb.from("plant_events").delete().in("id", ids);
+    if (error) return toast("Peruminen epäonnistui: " + error.message, true, 5000);
+    doneToday = doneToday.filter((x) => !ids.includes(x.id));
+    if (hist.has(pid)) hist.set(pid, hist.get(pid).filter((x) => !ids.includes(x.id)));
+    await refresh(true);
+    toast("Merkintä peruttu.");
+  }
+  function undoToday(pid, btn) {
+    const ids = doneToday.filter((x) => x.plant_id === pid).map((x) => x.id);
+    if (!ids.length) return;
+    btn.disabled = true;
+    removeEvents(ids, pid);
+  }
+
+  // ---------- Kasvin sivu ----------
+  async function openPlant(p) {
+    if (curId !== p.id) { otherDay = false; newEv = null; histAll = false; }
+    curId = p.id;
+    renderPlant(p); show("plantView");
+    if (!hist.has(p.id)) await loadHist(p.id);
+    if (curId === p.id && currentView === "plantView") renderPlant(p);
+  }
+  async function loadHist(pid) {
+    const { data, error } = await sb.from("plant_events").select("*").eq("plant_id", pid).order("day", { ascending: false })
+      .order("created_at", { ascending: false }).limit(300);
+    if (!error) hist.set(pid, data || []);
+  }
+  function richText(t) {
+    const out = []; let ul = null;
+    for (const raw of String(t || "").split("\n")) {
+      const l = raw.trim();
+      const m = l.match(/^[-•*]\s+(.*)$/);
+      if (m) { if (!ul) { ul = []; out.push(ul); } ul.push(m[1]); continue; }
+      ul = null;
+      if (!l) { out.push(""); continue; }
+      out.push(l);
+    }
+    let html = "", para = [];
+    const flush = () => { if (para.length) html += `<p>${para.map(esc).join("<br>")}</p>`; para = []; };
+    for (const x of out) {
+      if (Array.isArray(x)) { flush(); html += `<ul>${x.map((i) => `<li>${esc(i)}</li>`).join("")}</ul>`; }
+      else if (x === "") flush(); else para.push(x);
+    }
+    flush();
+    return `<div class="rich">${html}</div>`;
+  }
+  function renderPlant(p) {
+    const st = stateOf(p), s = st?.s, mo = monthOf(today), h = hist.get(p.id);
+    const place = [p.room, p.spot].filter(Boolean).map(esc).join(" · ");
+    const win = [p.window_dir ? `${p.window_dir}-ikkuna` : "", p.window_dist === "ikkunalla" ? "ikkunalla" : p.window_dist === "lähellä" ? "1–2 m ikkunasta" : p.window_dist === "kaukana" ? "kaukana ikkunasta" : ""].filter(Boolean).join(", ");
+    const tox = TOX_TXT[p.toxic];
+    let water = "", fert = "";
+    if (st) {
+      const lastW = s.last_water ? `Viimeksi kasteltu ${shortDate(s.last_water)} (${whenTxt(s.last_water)})` : "Ei vielä kastelumerkintöjä";
+      water = `<div class="big${st.late ? " late" : ""}">${esc(statusTxt(st))}${st.fert && st.now ? " lannoitevedellä" : ""}</div>
+        <div class="sm">${esc(lastW)}${s.last_moist ? ` · multa oli kostea ${esc(whenTxt(s.last_moist))}` : ""}</div>
+        <div class="sm">Väli nyt ${s.water_every} pv (${esc(adjNotes(p, mo).join(", "))}) · kesällä ${p.water_summer} pv, talvella ${p.water_winter} pv</div>
+        ${p.water_tip ? `<div class="sm">${esc(p.water_tip)}</div>` : ""}
+        <div class="tbtns">
+          <button type="button" class="primary" data-water="${p.id}" data-fert="0">${ico("ok")} Kastelin tänään</button>
+          ${s.fert_due ? `<button type="button" class="sec" data-water="${p.id}" data-fert="1">Lannoitevedellä</button>` : ""}
+          ${st.now ? `<button type="button" class="link" data-moist="${p.id}">Multa vielä kostea</button>` : ""}
+          <button type="button" class="link" data-act="other">${otherDay ? "Sulje" : "Muu päivä…"}</button>
+        </div>
+        ${otherDay ? `<div class="otherday"><input type="date" id="odDate" max="${today}" value="${addDays(today, -1)}" aria-label="Päivä">
+          ${p.fert_days ? `<label class="check"><input type="checkbox" id="odFert"> lannoitevedellä</label>` : ""}
+          <button type="button" data-act="odsave">Tallenna kastelu</button></div>` : ""}`;
+      if (!p.fert_days) fert = `<div class="sm">Ei lannoiteta.</div>`;
+      else {
+        const base = `${esc(fertSeason(p))}, ${everyTxt(p.fert_days)}${p.fert_note ? " · " + esc(p.fert_note) : ""}`;
+        const when = !inFert(p, mo) ? `Talvitauko – lannoitus jatkuu ${MON[p.fert_from - 1]}kuussa`
+          : s.fert_due <= today ? (st.now ? "Lannoita tänään kasteluveden mukana" : "Lannoita seuraavan kastelun yhteydessä")
+          : `Seuraava lannoitus ${whenTxt(s.fert_due)} (kastelun yhteydessä)`;
+        fert = `<div class="big" style="font-size:1rem">${esc(when)}</div><div class="sm">${base}${s.last_fert ? ` · viimeksi ${esc(shortDate(s.last_fert))}` : ""}</div>`;
+      }
+    }
+    const evs = h || [], shown = histAll ? evs : evs.slice(0, 15);
+    const evRow = (e) => {
+      const [ic, lbl] = EV[e.kind] || ["muistio", e.kind], can = canEdit || FAMILY_KINDS.includes(e.kind);
+      return `<div class="ev k-${e.kind}">${ico(ic)}<div class="eb"><div class="eh"><b>${esc(lbl)}</b> <span class="d">${esc(shortDate(e.day))}</span></div>
+        ${e.note ? `<div class="en">${richText(e.note)}</div>` : ""}</div>${can ? `<button type="button" class="x" data-evdel="${e.id}" aria-label="Poista merkintä">✕</button>` : ""}</div>`;
+    };
+    const nev = newEv ? `<div class="card newev">
+        <div class="chips">${["huomio", "multa", "ongelma"].map((k) => `<button type="button" class="chip${newEv.kind === k ? " on" : ""}" data-nek="${k}">${ico(EV[k][0])}${EV[k][1]}</button>`).join("")}</div>
+        <label for="neDate">Päivä</label><input type="date" id="neDate" max="${today}" value="${newEv.day || today}">
+        <label for="neNote">Teksti</label><textarea id="neNote" maxlength="4000" placeholder="${newEv.kind === "ongelma" ? "esim. Alalehdet kellastuvat, multa märkä" : newEv.kind === "multa" ? "esim. Isompi ruukku, viherkasvimulta" : "esim. Uusi lehti tulossa"}">${esc(newEv.note || "")}</textarea>
+        <div class="actions"><button type="button" class="primary" data-act="nesave">Tallenna merkintä</button><button type="button" data-act="necancel">Peruuta</button></div>
+      </div>` : "";
+    const u = imgUrl(p, false);
+    $("plant").innerHTML = `
+      ${p.archived_on ? `<div class="archbar"><span>Kasvi poistui ${esc(fiDate(p.archived_on))}.</span>${canEdit ? `<button type="button" data-act="restore">Palauta kasvi</button>` : ""}</div>` : ""}
+      <div class="pwrap"><div>${u ? `<img class="pimg" src="${esc(u)}" alt="${esc(p.name)}">` : ""}</div><div>
+      <h2>${esc(p.name)}</h2>
+      ${p.species || p.latin ? `<p class="psub">${esc(p.species && p.species !== p.name ? p.species : "")}${p.species && p.species !== p.name && p.latin ? " · " : ""}${p.latin ? `<i>${esc(p.latin)}</i>` : ""}</p>` : ""}
+      ${place || win || p.near_heat ? `<div class="pplace">${place ? `<span>${place}</span>` : ""}${win ? `<span>${esc(win)}</span>` : ""}${p.near_heat ? "<span>patterin lähellä</span>" : ""}</div>` : ""}
+      ${tox ? `<div class="tox ${tox[0]}">${tox[0] === "t0" ? "" : ico("varoitus")}${esc(tox[1])}</div>` : ""}
+      ${st ? `<div class="card scard"><h3>${ico("pisara")} Kastelu</h3>${water}
+        <div class="sec2"><h3>${ico("taimi")} Lannoitus</h3>${fert}</div></div>` : ""}
+      ${p.care ? `<h3>Hoito-ohje</h3>${richText(p.care)}` : ""}
+      ${p.notes ? `<h3>Omat muistiinpanot</h3>${richText(p.notes)}` : ""}
+      ${p.acquired_on ? `<p class="hint">Hankittu ${esc(fiDate(p.acquired_on))}</p>` : ""}
+      </div></div>
+      <h3>Hoitohistoria</h3>
+      ${canEdit && !newEv ? `<button type="button" data-act="newev" style="margin-bottom:10px">+ Merkintä (huomio, mullanvaihto, ongelma)</button>` : ""}
+      ${nev}
+      <div class="card hist">${h ? (shown.map(evRow).join("") || `<p class="muted">Ei vielä merkintöjä.</p>`) : `<p class="muted">Ladataan…</p>`}</div>
+      ${evs.length > shown.length ? `<button type="button" class="link" data-act="histall">Näytä kaikki (${evs.length})</button>` : ""}
+      <div class="ask"><b>Voiko kasvi huonosti?</b> Kerro Claudelle keittokirjan projektissa, esim. ”Katso ${esc(p.name)}, lehdet kellastuvat”, ja liitä kuva.
+        Claude lukee kasvin hoitohistorian ja kirjaa neuvon tänne.</div>
+      ${canEdit ? `<div class="actions"><button type="button" data-act="edit">Muokkaa kasvia</button></div>` : ""}`;
+  }
+  $("plant").onclick = async (e) => {
+    const p = byId(curId); if (!p) return;
+    const w = e.target.closest("[data-water]"); if (w) return mark(p.id, w.dataset.fert === "1" ? ["kastelu", "lannoitus"] : ["kastelu"], w);
+    const m = e.target.closest("[data-moist]"); if (m) return mark(p.id, ["kostea"], m);
+    const d = e.target.closest("[data-evdel]"); if (d) return delEvent(p, d.dataset.evdel, d);
+    const k = e.target.closest("[data-nek]");
+    if (k) { newEv = { kind: k.dataset.nek, day: $("neDate").value, note: $("neNote").value }; return renderPlant(p); }
+    const a = e.target.closest("[data-act]")?.dataset.act; if (!a) return;
+    if (a === "other") { otherDay = !otherDay; return renderPlant(p); }
+    if (a === "odsave") {
+      const day = $("odDate").value;
+      if (!day || day > today) return toast("Valitse päivä, joka ei ole tulevaisuudessa.", true);
+      otherDay = false;
+      return mark(p.id, $("odFert")?.checked ? ["kastelu", "lannoitus"] : ["kastelu"], e.target.closest("button"), day);
+    }
+    if (a === "histall") { histAll = true; return renderPlant(p); }
+    if (a === "newev") { newEv = { kind: "huomio" }; renderPlant(p); return $("neNote").focus(); }
+    if (a === "necancel") { newEv = null; return renderPlant(p); }
+    if (a === "nesave") return saveNewEvent(p, e.target.closest("button"));
+    if (a === "edit") return go(`#/kasvi/${p.id}/muokkaa`);
+    if (a === "restore") return setArchived(p, null);
+  };
+  async function saveNewEvent(p, btn) {
+    const note = $("neNote").value.trim(), day = $("neDate").value || today;
+    if (!note && newEv.kind !== "multa") return toast("Kirjoita merkinnän teksti.", true);
+    btn.disabled = true;
+    const { error } = await sb.from("plant_events").insert({ plant_id: p.id, kind: newEv.kind, day, note: note || null });
+    btn.disabled = false;
+    if (error) return toast("Tallennus epäonnistui: " + error.message, true, 5000);
+    newEv = null; await loadHist(p.id); renderPlant(p); toast("Merkintä tallennettu.");
+  }
+  async function delEvent(p, id, btn) {
+    const ev = (hist.get(p.id) || []).find((x) => x.id === id); if (!ev) return;
+    btn.disabled = true;
+    const { error } = await sb.from("plant_events").delete().eq("id", id);
+    if (error) { btn.disabled = false; return toast("Poisto epäonnistui: " + error.message, true, 5000); }
+    hist.set(p.id, (hist.get(p.id) || []).filter((x) => x.id !== id));
+    doneToday = doneToday.filter((x) => x.id !== id);
+    renderPlant(p);
+    toast(`${EV[ev.kind]?.[1] || "Merkintä"} ${shortDate(ev.day)} poistettu.`, false, UNDO_MS, async () => {
+      const row = { id: ev.id, plant_id: ev.plant_id, kind: ev.kind, day: ev.day, note: ev.note, image_path: ev.image_path };
+      const { error: e2 } = await sb.from("plant_events").insert(row);
+      if (e2) return toast("Palautus epäonnistui: " + e2.message, true, 5000);
+      await refresh(true);
+    });
+    refresh(true);
+  }
+
+  // ---------- Lomake (muokkaajat) ----------
+  let ed = null, edSnap = null;  // ed = { id, dir, dist, tox, pic: { kind: none|keep|new|removed, url, big, small } }
+  const intVal = (id) => { const v = $(id).value.trim(); return /^\d+$/.test(v) ? Number(v) : null; };
+  function chipsHtml(list, sel, attr) {
+    return list.map(([k, l]) => `<button type="button" class="chip${(sel || "") === k ? " on" : ""}" data-${attr}="${k}">${esc(l)}</button>`).join("");
+  }
+  function renderChips() {
+    $("dirChips").innerHTML = chipsHtml(DIRS, ed.dir, "dir");
+    $("distChips").innerHTML = chipsHtml(DISTS, ed.dist, "dist");
+    $("toxChips").innerHTML = chipsHtml(TOXIC, ed.tox, "tox");
+    const rooms = [...new Set(active().map((p) => (p.room || "").trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, "fi"));
+    const cur = $("pf_room").value.trim();
+    $("roomChips").innerHTML = rooms.map((r) => `<button type="button" class="chip${r === cur ? " on" : ""}" data-room="${esc(r)}">${esc(r)}</button>`).join("");
+  }
+  function renderPic() {
+    const pic = ed.pic, u = pic.kind === "new" ? pic.url : pic.kind === "keep" ? imgUrl(byId(ed.id) || {}, false) : null;
+    $("pf_prev").innerHTML = u ? "" : ico("kasvi");
+    $("pf_prev").style.background = u ? `center / cover no-repeat url("${u}")` : "";
+    $("pf_pick").innerHTML = `${ico("kuva")} ${u ? "Vaihda kuva" : "Lisää kuva"}`;
+    $("pf_imgdel").classList.toggle("hidden", !u);
+  }
+  function fillMonths(sel, v) { $(sel).innerHTML = MON.map((m, i) => `<option value="${i + 1}"${i + 1 === v ? " selected" : ""}>${m}kuu</option>`).join(""); }
+  function formState() {
+    return JSON.stringify([...["pf_name", "pf_species", "pf_latin", "pf_room", "pf_spot", "pf_wsum", "pf_wwin", "pf_tip", "pf_fdays", "pf_ffrom", "pf_fto",
+      "pf_fnote", "pf_care", "pf_notes", "pf_acq"].map((id) => $(id).value), $("pf_heat").checked, $("pf_fert").checked, ed.dir, ed.dist, ed.tox, ed.pic.kind]);
+  }
+  const formDirty = () => currentView === "editView" && edSnap !== null && ed && formState() !== edSnap;
+  function openEdit(p) {
+    curId = p?.id || null;
+    ed = { id: p?.id || null, dir: p?.window_dir || "", dist: p?.window_dist || "", tox: p?.toxic || "",
+      pic: { kind: p?.image_path ? "keep" : "none" } };
+    $("editTitle").textContent = p ? "Muokkaa kasvia" : "Uusi kasvi";
+    $("pf_name").value = p?.name || ""; $("pf_species").value = p?.species || ""; $("pf_latin").value = p?.latin || "";
+    $("pf_room").value = p?.room || ""; $("pf_spot").value = p?.spot || ""; $("pf_heat").checked = !!p?.near_heat;
+    $("pf_wsum").value = p?.water_summer ?? 7; $("pf_wwin").value = p?.water_winter ?? 14; $("pf_tip").value = p?.water_tip || "";
+    $("pf_fert").checked = p ? !!p.fert_days : true; $("pf_fdays").value = p?.fert_days ?? 14;
+    fillMonths("pf_ffrom", p?.fert_from ?? 3); fillMonths("pf_fto", p?.fert_to ?? 9);
+    $("pf_fnote").value = p?.fert_note || ""; $("pf_care").value = p?.care || ""; $("pf_notes").value = p?.notes || ""; $("pf_acq").value = p?.acquired_on || "";
+    $("pf_file").value = "";
+    $("fertBox").classList.toggle("hidden", !$("pf_fert").checked);
+    $("dangerZone").classList.toggle("hidden", !p);
+    disarm();
+    $("archBtn").textContent = p?.archived_on ? "Palauta kasvi" : "Kasvi poistui (kuoli tai annettiin pois)";
+    msg($("editMsg"), "");
+    renderChips(); renderPic();
+    editHash = location.hash;
+    show("editView");
+    for (const t of document.querySelectorAll("#editForm textarea")) grow(t);
+    edSnap = formState();
+  }
+  function grow(t) { t.style.height = "auto"; t.style.height = Math.min(Math.max(t.scrollHeight + 2, 90), 600) + "px"; }
+  $("editForm").addEventListener("input", (e) => { if (e.target.tagName === "TEXTAREA") grow(e.target); if (e.target.id === "pf_room") renderChips(); });
+  $("pf_fert").onchange = () => $("fertBox").classList.toggle("hidden", !$("pf_fert").checked);
+  $("editForm").addEventListener("click", (e) => {
+    const c = e.target.closest("[data-dir],[data-dist],[data-tox],[data-room]"); if (!c) return;
+    if ("dir" in c.dataset) ed.dir = c.dataset.dir;
+    if ("dist" in c.dataset) ed.dist = c.dataset.dist;
+    if ("tox" in c.dataset) ed.tox = c.dataset.tox;
+    if ("room" in c.dataset) $("pf_room").value = c.dataset.room;
+    renderChips();
+  });
+  function cancelEdit() {
+    if (formDirty() && !confirm("Hylätäänkö tallentamattomat muutokset?")) return;
+    edSnap = null; if (ed?.pic.kind === "new") URL.revokeObjectURL(ed.pic.url);
+    back(ed?.id ? `#/kasvi/${ed.id}` : "#/");
+  }
+  $("cancelBtn").onclick = cancelEdit;
+
+  // Kuva: pystykuva 4:5 keskeltä rajattuna, 960×1200 + pikkukuva 240×300 (JPEG) kansioon kasvit/
+  function scaleCanvas(src, sx, sy, sw, sh, w, h) {
+    if (sw > w * 2) { const mid = scaleCanvas(src, sx, sy, sw, sh, w * 2, h * 2); return scaleCanvas(mid, 0, 0, w * 2, h * 2, w, h); }
+    const c = document.createElement("canvas"); c.width = w; c.height = h;
+    const x = c.getContext("2d"); x.imageSmoothingQuality = "high"; x.drawImage(src, sx, sy, sw, sh, 0, 0, w, h);
+    return c;
+  }
+  const toJpeg = (c, q) => new Promise((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error("Kuvan muunto epäonnistui"))), "image/jpeg", q));
+  const newId = () => (crypto.randomUUID ? crypto.randomUUID()
+    : "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (ch) => { const r = (Math.random() * 16) | 0; return (ch === "x" ? r : (r & 3) | 8).toString(16); }));
+  function loadImg(file) {
+    return new Promise((res, rej) => { const u = URL.createObjectURL(file), im = new Image();
+      im.onload = () => { URL.revokeObjectURL(u); res(im); }; im.onerror = () => { URL.revokeObjectURL(u); rej(new Error("Kuvaa ei voitu avata")); }; im.src = u; });
+  }
+  $("pf_file").onchange = async () => {
+    const f = $("pf_file").files[0]; if (!f) return;
+    try {
+      const im = await loadImg(f), w = im.naturalWidth, h = im.naturalHeight, A = 4 / 5;
+      let sw = w, sh = h;
+      if (w / h > A) sw = h * A; else sh = w / A;
+      const big = scaleCanvas(im, (w - sw) / 2, (h - sh) / 2, sw, sh, 960, 1200), small = scaleCanvas(big, 0, 0, 960, 1200, 240, 300);
+      if (ed.pic.kind === "new") URL.revokeObjectURL(ed.pic.url);
+      const blob = await toJpeg(big, 0.85);
+      ed.pic = { kind: "new", big, small, url: URL.createObjectURL(blob), blob };
+      renderPic();
+    } catch (err) { toast(err.message, true); }
+    $("pf_file").value = "";
+  };
+  $("pf_imgdel").onclick = () => { if (ed.pic.kind === "new") URL.revokeObjectURL(ed.pic.url); ed.pic = { kind: ed.id && byId(ed.id)?.image_path ? "removed" : "none" }; renderPic(); };
+  async function uploadPic(pic) {
+    const b2 = await toJpeg(pic.small, 0.8), path = `${IMG_DIR}${newId()}.jpg`, opts = { contentType: "image/jpeg", cacheControl: "31536000", upsert: false };
+    const bucket = sb.storage.from(BUCKET);
+    let r = await bucket.upload(path, pic.blob, opts); if (r.error) throw r.error;
+    r = await bucket.upload(thumbPath(path), b2, opts); if (r.error) { await removeImage(path); throw r.error; }
+    return path;
+  }
+  async function removeImage(path) { if (!path) return; try { await sb.storage.from(BUCKET).remove([path, thumbPath(path)]); } catch {} }
+
+  $("editForm").onsubmit = async (e) => {
+    e.preventDefault();
+    const name = $("pf_name").value.trim(), ws = intVal("pf_wsum"), ww = intVal("pf_wwin"), fd = intVal("pf_fdays"), fert = $("pf_fert").checked;
+    if (!name) return msg($("editMsg"), "Anna kasville nimi.", true);
+    if (!ws || ws > 120 || !ww || ww > 120) return msg($("editMsg"), "Kasteluväli on 1–120 päivää.", true);
+    if (fert && (!fd || fd < 7 || fd > 180)) return msg($("editMsg"), "Lannoitusväli on 7–180 päivää.", true);
+    const old = ed.id ? byId(ed.id) : null, nul = (id) => $(id).value.trim() || null;
+    const row = { name, species: nul("pf_species"), latin: nul("pf_latin"), room: nul("pf_room"), spot: nul("pf_spot"),
+      window_dir: ed.dir || null, window_dist: ed.dist || null, near_heat: $("pf_heat").checked, water_summer: ws, water_winter: ww,
+      water_tip: nul("pf_tip"), fert_days: fert ? fd : null, fert_from: Number($("pf_ffrom").value), fert_to: Number($("pf_fto").value),
+      fert_note: nul("pf_fnote"), toxic: ed.tox || null, care: nul("pf_care"), notes: nul("pf_notes"), acquired_on: $("pf_acq").value || null };
+    const btn = $("saveBtn"); btn.disabled = true; msg($("editMsg"), "");
+    let newPath = null;
+    try {
+      if (ed.pic.kind === "new") { btn.textContent = "Tallennetaan kuvaa…"; newPath = await uploadPic(ed.pic); row.image_path = newPath; }
+      else if (ed.pic.kind === "removed") row.image_path = null;
+      btn.textContent = "Tallennetaan…";
+      const q = old ? sb.from("plants").update(row).eq("id", old.id) : sb.from("plants").insert(row);
+      const { data, error } = await q.select().single();
+      if (error) throw error;
+      if (old?.image_path && (newPath || ed.pic.kind === "removed")) removeImage(old.image_path);
+      if (ed.pic.kind === "new") URL.revokeObjectURL(ed.pic.url);
+      plants = old ? plants.map((x) => (x.id === data.id ? data : x)) : [...plants, data];
+      await signImages([data]);
+      edSnap = null;
+      await refresh(true);
+      toast(old ? "Tallennettu." : `${data.name} lisätty. Merkitse ensimmäinen kastelu, kun kastelet.`);
+      if (old) back(`#/kasvi/${data.id}`); else go(`#/kasvi/${data.id}`, { replace: true });
+    } catch (err) {
+      if (newPath) removeImage(newPath);
+      msg($("editMsg"), "Tallennus epäonnistui: " + (err.message || err), true);
+    } finally { btn.disabled = false; btn.textContent = "Tallenna"; }
+  };
+
+  // Poistunut kasvi (kuoli / annettiin pois): säilyy historiassa, palautettavissa. Kokonaan poisto vahvistetaan toisella napautuksella.
+  async function setArchived(p, day) {
+    const { error } = await sb.from("plants").update({ archived_on: day }).eq("id", p.id);
+    if (error) return toast("Tallennus epäonnistui: " + error.message, true, 5000);
+    p.archived_on = day; await refresh(true);
+    if (day) { edSnap = null; go("#/", { replace: currentView === "editView" }); toast(`${p.name} siirretty poistuneisiin.`, false, UNDO_MS, () => setArchived(p, null)); }
+    else { toast(`${p.name} palautettu.`); if (currentView === "plantView") renderPlant(p); }
+  }
+  $("archBtn").onclick = () => { const p = byId(ed.id); if (!p) return; if (p.archived_on) { edSnap = null; setArchived(p, null).then(() => go(`#/kasvi/${p.id}`, { replace: true })); } else setArchived(p, today); };
+  let armT = null;
+  function disarm() { clearTimeout(armT); $("delBtn").classList.remove("armed"); $("delBtn").textContent = "Poista kasvi ja sen historia"; }
+  $("delBtn").onclick = async () => {
+    const p = byId(ed.id); if (!p) return;
+    const b = $("delBtn");
+    if (!b.classList.contains("armed")) { b.classList.add("armed"); b.textContent = "Vahvista: poista pysyvästi"; armT = setTimeout(disarm, 5000); return; }
+    disarm(); b.disabled = true;
+    const { error } = await sb.from("plants").delete().eq("id", p.id);
+    b.disabled = false;
+    if (error) return toast("Poisto epäonnistui: " + error.message, true, 5000);
+    removeImage(p.image_path);
+    plants = plants.filter((x) => x.id !== p.id); hist.delete(p.id); edSnap = null;
+    await refresh(true);
+    go("#/", { replace: true });
+    toast(`${p.name} poistettu.`);
+  };
+</script>
+</body>
+</html>

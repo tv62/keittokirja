@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <!-- Kasvit-sivun kuvake (13.12.2026): terrakottaruukku ja vihreät lehdet valkoisella pohjalla, sama piirrostyyli kuin keittokirjan pata -->
+  <defs>
+    <linearGradient id="potH" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#8f3d20"/><stop offset=".22" stop-color="#c8622f"/><stop offset=".45" stop-color="#dc7a44"/><stop offset=".75" stop-color="#bf5a2b"/><stop offset="1" stop-color="#7f341b"/>
+    </linearGradient>
+    <linearGradient id="potV" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#000" stop-opacity=".18"/><stop offset=".25" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#3a1206" stop-opacity=".35"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#94401f"/><stop offset=".3" stop-color="#d7743f"/><stop offset=".5" stop-color="#e5874f"/><stop offset=".8" stop-color="#c3602f"/><stop offset="1" stop-color="#86391c"/>
+    </linearGradient>
+    <linearGradient id="leafA" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8ccb5a"/><stop offset=".55" stop-color="#5a9c3a"/><stop offset="1" stop-color="#346f28"/>
+    </linearGradient>
+    <linearGradient id="leafB" x1="1" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#78b84b"/><stop offset=".6" stop-color="#4a8a33"/><stop offset="1" stop-color="#2c6123"/>
+    </linearGradient>
+    <linearGradient id="leafC" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5f9f3e"/><stop offset="1" stop-color="#2a5a20"/>
+    </linearGradient>
+    <filter id="blur"><feGaussianBlur stdDeviation="16"/></filter>
+  </defs>
+  <rect width="1024" height="1024" fill="#ffffff"/>
+  <ellipse cx="512" cy="868" rx="240" ry="26" fill="#000" opacity=".16" filter="url(#blur)"/>
+  <!-- lehdet (takimmaiset ensin) -->
+  <g>
+    <path d="M512,590 C452,520 448,390 512,316 C576,390 572,520 512,590 Z" fill="url(#leafC)" transform="rotate(-78 512 590)"/>
+    <path d="M512,590 C452,520 448,390 512,316 C576,390 572,520 512,590 Z" fill="url(#leafC)" transform="rotate(76 512 590)"/>
+    <path d="M512,592 C430,500 420,320 512,232 C604,320 594,500 512,592 Z" fill="url(#leafB)" transform="rotate(-44 512 592)"/>
+    <path d="M512,592 C430,500 420,320 512,232 C604,320 594,500 512,592 Z" fill="url(#leafA)" transform="rotate(42 512 592)"/>
+    <path d="M512,596 C412,500 402,270 512,150 C622,270 612,500 512,596 Z" fill="url(#leafA)"/>
+    <!-- keskisuonet -->
+    <g fill="none" stroke="#d6efb5" stroke-linecap="round" opacity=".55">
+      <path d="M512,575 C506,450 506,300 512,182" stroke-width="11"/>
+      <path d="M512,575 C506,470 506,350 512,262" stroke-width="9" transform="rotate(-44 512 592)"/>
+      <path d="M512,575 C506,470 506,350 512,262" stroke-width="9" transform="rotate(42 512 592)"/>
+      <path d="M512,575 C508,500 508,420 512,345" stroke-width="7" transform="rotate(-78 512 590)" opacity=".7"/>
+      <path d="M512,575 C508,500 508,420 512,345" stroke-width="7" transform="rotate(76 512 590)" opacity=".7"/>
+    </g>
+  </g>
+  <!-- ruukku -->
+  <path d="M336,610 L688,610 L650,836 C646,856 632,866 612,866 L412,866 C392,866 378,856 374,836 Z" fill="url(#potH)"/>
+  <path d="M336,610 L688,610 L650,836 C646,856 632,866 612,866 L412,866 C392,866 378,856 374,836 Z" fill="url(#potV)"/>
+  <path d="M392,650 C396,720 404,790 420,836" stroke="#fff" stroke-width="16" stroke-linecap="round" fill="none" opacity=".2"/>
+  <rect x="304" y="566" width="416" height="66" rx="14" fill="url(#rim)"/>
+  <path d="M330,586 L520,586" stroke="#fff" stroke-width="10" stroke-linecap="round" opacity=".28"/>
+</svg>

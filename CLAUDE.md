@@ -30,6 +30,10 @@ sovellusta, tietokantaa tai sääntöjä.** Vastaa käyttäjälle suomeksi.
   korkki, kermanvärinen etiketti, ei taustaa (hylätty P2 = vaalea tausta, liian huomiota herättävä joka rivillä tummassa tilassa).
   Käytössä rajausnapissa, listarivin pullomäärässä ja viinin sivun Kellarissa-otsikossa (`BOTTLE_ICO`, luokka `.bico`).
 - Käyttäjä käyttää enimmäkseen iPadia ja iPhonea (Safari). Suunnittele mobiili edellä.
+- **Kasvit** (13.12.2026): oma sivu `kasvit.html` samassa repossa ja Supabase-projektissa (huonekasvien kastelu ja lannoitus,
+  koko perhe merkitsee kastelut). **Kaikki kasveja koskeva on tiedostossa `KASVIT.md`** – lue se, kun työ koskee kasveja, ja päivitä
+  se kasvimuutosten yhteydessä. Keittokirjaan kuuluu siitä vain osio `kasvit` (`SECTIONS`, Hallinta), kuvake `kasvi` ja etusivun
+  poistettava linkkilohko `KASVIT-LINKKI` (ks. Etusivu).
 
 ## Käyttäjä ja tehdyt päätökset
 
@@ -40,11 +44,11 @@ sovellusta, tietokantaa tai sääntöjä.** Vastaa käyttäjälle suomeksi.
 - **Yksityisyys:** reseptit, menut ja viinit vain perheelle (RLS). Julkinen repo on hyväksytty, koska vain koodi on julkista.
 - **Oikeudet:** uusi jäsen saa oletuksena vain lukea. Admin antaa muokkausoikeuden Hallinta-sivulla. Admin saa aina muokata.
 - **Osioiden näkyvyys (admin päättää, 11/2026):** admin voi piilottaa jäseneltä etusivun osioita (Arkiruoka, Viikonloppuherkut,
-  Grilli, Vauvan ruoat, Menut, Viinikellari, Viikkosuunnitelma, Pakastin) Hallinta-sivulla. Piilotus on täysi: kortti, osoitteet ja haku pois, ja RLS estää datan
+  Grilli, Vauvan ruoat, Menut, Viinikellari, Viikkosuunnitelma, Pakastin, Kasvit) Hallinta-sivulla. Piilotus on täysi: kortti, osoitteet ja haku pois, ja RLS estää datan
   latautumisen. Admin näkee aina kaiken. **Uusi jäsen ei näe oletuksena mitään** (käyttäjän päätös 11/2026): admin avaa osiot
   Hallinta-sivulla. Ennen muutosta lisätyt jäsenet näkevät kaiken. Grilli (30.11.2026) tuli näkyviin kaikille nykyisille jäsenille,
   joille oli avattu jokin osio. **Pakastin** (9.12.2026) on kotitalouden osio kuten viikkosuunnitelma: se piilotettiin jäseniltä, joilta
-  viikko on piilotettu, muut näkevät sen.
+  viikko on piilotettu, muut näkevät sen. **Kasvit** (13.12.2026, oma sivu `kasvit.html`) samoin kuin pakastin.
 - **Käyttäjä haluaa, että Claude tekee muutokset suoraan** (Supabase + push GitHubiin), ei tiedostojen siirtelyä.
 - **Käyttöliittymäpäätökset, joita ei muuteta kysymättä:**
   - Etusivulla ylimpänä **🗓️ Viikkosuunnitelma** (käyttäjän päätös 11/2026, leveä kortti, jossa tämän päivän lounas ja päivällinen),
@@ -573,6 +577,10 @@ Jokaisella näkymällä on oma `#/`-osoite, joten iPhonen pyyhkäisy taaksepäin
 
 ### Näkymät
 
+- **Kasvit-linkki** (13.12.2026, käyttäjän toive: helppo poistaa): lohko `// ===== KASVIT-LINKKI … loppuu =====` `$("newHomeBtn").onclick`in
+  jälkeen luo etusivun viimeiseksi leveän kortin `#plantCard` (oma `<style>` `.plsoon`-pisteelle), laskee RPC:llä `plant_status` kasvien
+  määrän ja "● Kastele tänään: …" (`#cnt_plants`, `#soon_plants`, enintään 30 s välein) ja käärii `renderHome`n. Napautus → `kasvit.html`.
+  Piilossa, jos osio `kasvit` on piilotettu. Pois päältä `PLANT_LINK = false`, kokonaan pois poistamalla lohko (muualle ei tarvitse koskea).
 - **Etusivu:** hakukenttä (`#hq`) ja kortit Arkiruoka, Viikonloppuherkut, Grilli, Vauvan ruoat (`data-cat`), Viinikellari, Menut ja Pakastin
   (`data-nav="freezer"`, `renderFreezerCard()`: `#cnt_freezer`, `#soon_freezer` `.dsoon.fzsoon`, piste keltainen, `.old` = punainen; haku löytää myös
   pakasteet, `fzSearchItem` `data-fzgo`) (`data-nav`; Viinikellarin laskuri "N pulloa kellarissa", ilman pulloja "N viiniä", alla `#soon_wines` (`.s.dsoon`) "● Juo pian: N pulloa",
@@ -818,7 +826,7 @@ Jokaisella näkymällä on oma `#/`-osoite, joten iPhonen pyyhkäisy taaksepäin
   Perheen pääsylista RPC-funktioiden kautta. Jokaisella rivillä oikeusmerkki
   (admin / saa muokata / vain luku / ei pääsyä) ja napit Salli muokkaus / Poista muokkausoikeus, Tee adminiksi /
   Poista admin, Poista pääsy. Lisäyslomakkeessa "Saa lisätä ja muokata" on oletuksena pois (admin-ruutu valitsee
-  ja lukitsee sen). "Anna lukuoikeus" listalta puuttuvalle = vain luku. Ei-admin-jäsenillä rivi "Näkyy etusivulla": 8 chippiä (`SECTIONS`)
+  ja lukitsee sen). "Anna lukuoikeus" listalta puuttuvalle = vain luku. Ei-admin-jäsenillä rivi "Näkyy etusivulla": 9 chippiä (`SECTIONS`; Kasvit = oma sivu)
   (`data-act="vis"`, päällä = näkyy, yliviivattu `.chip.off` = piilossa) → `admin_set_hidden`; tilarivillä "piilotettu: …".
 - **Vain lukuoikeus** (`canEdit` = RPC `can_i_edit`): `body.readonly` piilottaa `.edit-only`-napit (+ Uusi).
   Reseptin Top- ja Muokkaa-napit sekä viinin Muokkaa jätetään renderöimättä. Lomakkeiden osoitteet
@@ -1189,10 +1197,12 @@ Kaikissa julkisissa tauluissa on RLS. Säännöt `to authenticated`:
 - **select** ehdolla `(select private.is_family())` – kaikki perheen jäsenet näkevät. Poikkeukset (osioiden näkyvyys):
   `wines`, `wine_bottles` = `can_see('viinit')`; `menus`, `menu_pages` = `can_see('menut')`; `recipes` = is_family ja (ei kategoriatagia TAI
   `tags && my_visible_cats()` TAI menu:-tagi ja `can_see('menut')`); `meal_plan`, `meal_plan_notes`, `plan_settings`, `shop_checks` = `can_see('viikko')`;
-  `freezer_items` = `can_see('pakastin')` (9.12.2026).
-  Storage: `viinit/`-kuvat vain `can_see('viinit')`.
+  `freezer_items` = `can_see('pakastin')` (9.12.2026); `plants`, `plant_events` = `can_see('kasvit')` (13.12.2026, ks. KASVIT.md).
+  Storage: `viinit/`-kuvat vain `can_see('viinit')`, `kasvit/`-kuvat vain `can_see('kasvit')`.
 - **insert/update/delete** ehdolla `(select private.can_edit())` – vain muokkausoikeus tai admin.
   **Poikkeus:** `shop_checks` (ostoslistan rastit) kirjoitus myös ehdolla `can_see('viikko')`, eli lukijakin saa rastittaa (käyttäjän päätös 17.11.2026).
+  Samoin `plant_events` (kasvien hoitoloki): insert ja delete myös ehdolla `can_see('kasvit')` ja kind ∈ kastelu, lannoitus, kostea (koko perhe merkitsee
+  kastelut, käyttäjän päätös 13.12.2026).
 
 **Uudelle taululle samat neljä policya (lukeminen is_family, kirjoitus can_edit) + `revoke all ... from anon`.**
 Jos taulu kuuluu johonkin osioon, lukusäännöksi `can_see('<osio>')`. Uusi osio: lisää se check-rajoitteeseen, sarakkeen oletukseen ja `SECTIONS`-listaan; reseptikategoria myös `my_visible_cats()`-funktioon
@@ -1212,6 +1222,7 @@ Ilmaistasossa 1 Gt tilaa ja 5 Gt siirtoa kuukaudessa riittävät tuhansille kuvi
 | `menu_pages` | id, menu_id, kind (`menu`/`viinilista`/`muu`), title, html, width, height, sort |
 | `meal_plan` | id, day (date), meal (`lounas`/`paivallinen`), sort (järjestys aterian sisällä), title (reseptin nimi tallennushetkellä tai vapaa teksti), recipe_id (null = vapaa teksti; FK recipes, on delete set null), servings (vain alkuperäisellä reseptirivillä), leftover (bool, tähteet), leftover_of (alkuperäinen rivi; FK, on delete set null), freezer_id (ateria pakastimesta: varattu lisättäessä; FK freezer_items, on delete set null, osittainen indeksi; 9.12.2026), thawed (uuid[], pakasteet jotka on otettu sulamaan tätä ateriaa varten = sulatusmuistutus kuitattu; enintään 20), created_by, created_at, updated_at (trigger `touch_updated_at`) |
 | `meal_plan_notes` | day (date, pääavain), note (1–300 merkkiä), updated_at |
+| `plants`, `plant_events` | kasvit ja niiden hoitoloki (13.12.2026) – sarakkeet, kastelulogiikka ja RPC `plant_status(p_today)`: ks. `KASVIT.md` |
 | `plan_settings` | id (aina 1, yksi rivi), portions_per_meal (numeric, oletus 2: perhe syö aterialla noin näin monta annosta), pantry (text[], perusaineet perusmuodossa, ostoslistalla valmiiksi rastitettuina; check enintään 100) |
 | `freezer_items` | id, kind (`poro`/`liha`/`kana`/`kala`/`ruoka`/`marjat`/`leipa`/`muu`), name (1–80 merkkiä), recipe_id (pakastetun ruoan resepti tai valmisruoka; FK recipes, on delete set null, indeksi), count (pakkauksia jäljellä 0–999, oletus 1; rivi = yleensä yksi paketti; 0 = loppunut, rivi säilyy), pack_qty + pack_unit (paketin paino tai koko, `g`/`annos`/`l`/`kpl`, kg tallennetaan grammoina; molemmat tai ei kumpaakaan), drawer (laatikko 1–7, 1 = ylin), frozen_on, use_by (viimeinen käyttöpäivä, pakkauksesta tai ehdotettu; ≥ frozen_on), notes (≤ 300), created_by, created_at, updated_at (trigger `touch_updated_at`). 9.12.2026 |
 | `shop_checks` | key (pääavain `<meal_plan.id>:<rivin tunniste>` tai `…:yh`; check: muoto ja alku = plan_id), plan_id (FK meal_plan, on delete cascade, indeksi), val (rastituspäivä `YYYY-MM-DD` tai `0` = perusaineen oletusrasti poistettu; check), updated_at (trigger `touch_updated_at`) |
@@ -1220,7 +1231,7 @@ Ilmaistasossa 1 Gt tilaa ja 5 Gt siirtoa kuukaudessa riittävät tuhansille kuvi
 
 Yksityinen skeema `private` (ei API:ssa):
 - `family_members(email, is_admin, can_edit, hidden_sections text[], added_at)` – pääsylista. Vain listalla olevat sähköpostit näkevät datan.
-  `hidden_sections` ⊆ {arkiruoka, viikonloppuherkut, grilli, vauvanruoat, menut, viinit, viikko, pakastin} (check-rajoite), oletus = kaikki kahdeksan
+  `hidden_sections` ⊆ {arkiruoka, viikonloppuherkut, grilli, vauvanruoat, menut, viinit, viikko, pakastin, kasvit} (check-rajoite), oletus = kaikki yhdeksän
   (uusi jäsen `admin_add_member`-funktiolla ei näe mitään; `on conflict` ei muuta näkyvyyttä).
   `can_edit` oletus `false` (vain luku). Admin saa muokata `can_edit`-arvosta riippumatta.
 - `is_family()`, `is_admin()`, `can_edit()` (= is_admin or can_edit) – security definer -apufunktiot RLS:ää varten.
@@ -1235,6 +1246,7 @@ RPC-funktiot (public, security definer):
 - `freezer_take(p_id uuid, p_n int, p_plan uuid = null, p_mark boolean = null)` – security invoker, tarkistaa `can_edit()`; vähentää pakasteen
   `count`ia p_n:llä (negatiivinen = palautus, rajat 0–999) ja palauttaa uuden määrän; p_plan + p_mark lisää (true) tai poistaa (false) pakasteen
   aterian `thawed`-listasta (sulatusmuistutuksen kuittaus samassa kutsussa). Migraatio `freezer` (9.12.2026).
+- `plant_status(p_today date)` – security invoker; kasvien kastelu- ja lannoitustila päivänä (kasvit.html ja keittokirjan Kasvit-kortti; ks. KASVIT.md).
 - `move_bottle(p_id uuid, p_shelf int, p_slot int)` – security invoker, tarkistaa `can_edit()`; siirtää kaapissa olevan pullon
   paikkaan (null = ei paikkaa). Jos paikassa on toinen pullo, paikat vaihtuvat yhdessä transaktiossa (toinen ensin ilman paikkaa,
   koska paikan yksilöllisyysindeksi tarkistetaan heti). Paikaton pullo varattuun paikkaan → toinen jää ilman paikkaa.
@@ -1429,7 +1441,7 @@ Supabase ei varmuuskopioi ilmaistason projektia, ja tietokannan varmuuskopio ei 
   GitHub Actions (`.github/workflows/varmuuskopio.yml`) ajaa `varmuuskopioi.py`:n sunnuntaisin 01.37 UTC, käsin
   (Actions → Varmuuskopio → Run workflow) ja aina kun ohjelma tai workflow muuttuu.
   - Hakee REST-rajapinnasta taulut `recipes`, `wines`, `wine_bottles`, `menus`, `menu_pages`, `meal_plan`, `meal_plan_notes`, `plan_settings`, `shop_checks`,
-    `freezer_items` (9.12.2026)
+    `freezer_items` (9.12.2026), `plants`, `plant_events` (13.12.2026)
     (→ `data/<taulu>.json`; `TABLES` = taulu → järjestyssarake, meal_plan_notes järjestetään `day`-sarakkeella, shop_checks `key`-sarakkeella), RPC:llä
     `backup_family_members()` (→ `data/family_members.json`) ja bucketin `recipe-images` kuvat (→ `kuvat/`, vain uudet;
     poistetut poistetaan, historia säilyttää). Lisäksi `viimeisin.txt`, jolloin jokainen ajo on oma committinsa.
