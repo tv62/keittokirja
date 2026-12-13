@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
-  <!-- Kasvit-sivun kuvake (13.12.2026): terrakottaruukku ja tyylitelty punainen ruusu valkoisella pohjalla, sama piirrostyyli kuin keittokirjan pata -->
+  <!-- Kasvit-sivun kuvake (13.12.2026): terrakottaruukku ja tyylitelty punainen tulppaani valkoisella pohjalla, sama piirrostyyli kuin keittokirjan pata -->
   <defs>
     <linearGradient id="potH" x1="0" y1="0" x2="1" y2="0">
       <stop offset="0" stop-color="#8f3d20"/><stop offset=".22" stop-color="#c8622f"/><stop offset=".45" stop-color="#dc7a44"/><stop offset=".75" stop-color="#bf5a2b"/><stop offset="1" stop-color="#7f341b"/>
@@ -43,23 +43,9 @@
     <path d="M512,452 C552,446 606,420 640,368 C584,352 530,384 512,452 Z" fill="url(#leafR)"/>
     <path d="M515,440 C555,420 590,398 620,374" fill="none" stroke="#d6efb5" stroke-width="7" stroke-linecap="round" opacity=".5"/>
 
-    <!-- verholehdet -->
-    <path d="M512,382 C490,380 466,368 452,350 C476,352 498,358 512,372 Z" fill="#3f7d2f"/>
-    <path d="M512,382 C534,380 558,368 572,350 C548,352 526,358 512,372 Z" fill="#356f28"/>
-    <!-- takaterälehdet -->
-    <path d="M386,252 C386,180 442,126 512,126 C582,126 638,180 638,252 C638,296 600,318 512,318 C424,318 386,296 386,252 Z" fill="url(#roseB)"/>
-    <path d="M420,196 C446,160 486,146 528,150" fill="none" stroke="#f17d88" stroke-width="8" stroke-linecap="round" opacity=".55"/>
-    <path d="M604,196 C590,176 570,162 548,156" fill="none" stroke="#f17d88" stroke-width="7" stroke-linecap="round" opacity=".4"/>
-    <path d="M404,262 C420,226 452,206 488,200" fill="none" stroke="#7a0d1c" stroke-width="7" stroke-linecap="round" opacity=".35"/>
-    <path d="M620,262 C604,226 572,206 536,200" fill="none" stroke="#7a0d1c" stroke-width="7" stroke-linecap="round" opacity=".35"/>
-    <!-- nuppu ja kierre -->
-    <path d="M446,236 C446,188 478,166 512,166 C550,166 580,192 578,232 C566,262 542,276 512,276 C480,276 456,262 446,236 Z" fill="url(#roseC)"/>
-    <path d="M512,214 C532,208 544,224 534,240 C520,258 488,252 484,230 C480,202 512,186 540,196" fill="none" stroke="#f17d88" stroke-width="9" stroke-linecap="round" opacity=".85"/>
-    <!-- etuterälehdet: malja -->
-    <path d="M388,246 C386,330 444,384 512,384 C580,384 638,330 636,246 C606,284 564,302 512,302 C460,302 418,284 388,246 Z" fill="url(#roseF)"/>
-    <path d="M388,246 C392,300 420,344 470,370 C440,336 428,300 436,262 C420,262 402,256 388,246 Z" fill="url(#roseS)" opacity=".9"/>
-    <path d="M636,246 C632,300 604,344 554,370 C584,336 596,300 588,262 C604,262 622,256 636,246 Z" fill="#b51d31" opacity=".9"/>
-    <path d="M430,300 C450,330 478,348 512,352" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" opacity=".22"/>
+    <path d="M430,200 C420,300 456,372 512,376 C568,372 604,300 594,200 C578,236 560,252 548,258 C540,214 528,178 512,150 C496,178 484,214 476,258 C464,252 446,236 430,200 Z" fill="url(#tulip)"/>
+    <path d="M476,258 C484,214 496,178 512,150 C528,178 540,214 548,258 C540,312 528,348 512,372 C496,348 484,312 476,258 Z" fill="url(#tulipF)"/>
+    <path d="M496,220 C492,260 494,300 504,336" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" opacity=".3"/>
   </g>
   <!-- ruukku -->
   <path d="M336,610 L688,610 L650,836 C646,856 632,866 612,866 L412,866 C392,866 378,856 374,836 Z" fill="url(#potH)"/>

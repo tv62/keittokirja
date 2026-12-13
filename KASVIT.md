@@ -16,9 +16,9 @@ sen tauluja tai sääntöjä.**
   `plant_status(p_today)` (kastelulogiikka on tietokannassa juuri siksi, että sitä voi käyttää muualta, myös tulevista ilmoituksista).
 - **Osio `kasvit`**: admin piilottaa/näyttää sen keittokirjan Hallinta-sivulla (chippi "Kasvit"). Kotitalouden osio kuten
   viikkosuunnitelma ja pakastin: 13.12.2026 se piilotettiin jäseniltä, joilta viikko on piilotettu; uusi jäsen ei näe sitä oletuksena.
-- **Kuvake** (oma piirros samalla tyylillä kuin keittokirjan pata): terrakottaruukku ja **tyylitelty punainen ruusu** (varsi ja kaksi
-  pyöreää lehteä). Käyttäjän pyyntö 13.12.2026: ensimmäisen version viisi suippoa lehteä muistuttivat hamppua; vaihtoehdoista
-  A ruusu (valittu), B tulppaani ja C päivänkakkara Claude valitsi ruusun käyttäjän ehdotuksen mukaan. Lähde `kasvit-kuvake.svg`
+- **Kuvake** (oma piirros samalla tyylillä kuin keittokirjan pata): terrakottaruukku ja **tyylitelty punainen tulppaani** (varsi ja
+  kaksi pyöreää lehteä). Käyttäjän pyyntö 13.12.2026: ensimmäisen version viisi suippoa lehteä muistuttivat hamppua; vaihtoehdoista
+  A ruusu, B tulppaani ja C päivänkakkara käyttäjä valitsi B:n (ruusu oli välillä käytössä samana päivänä). Lähde `kasvit-kuvake.svg`
   (valkoinen tausta) → `kasvit-touch-icon.png` (180), `kasvit-192.png`, `kasvit-32.png`; otsikon logo `kasvi.svg` (ilman taustaa ja
   varjoa, viewBox rajattu; kapea, joten otsikossa 1,45em). Uudelleen: `rsvg-convert -w 1024 -h 1024 kasvit-kuvake.svg -o k.png` ja pienennys PIL:llä (LANCZOS).
   Viivakuvake `kasvi` (ruukku + kaksi lehteä) on myös keittokirjan `ICONS`issa (etusivun kortti, Hallinnan chippi).
