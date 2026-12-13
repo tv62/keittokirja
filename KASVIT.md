@@ -29,6 +29,11 @@ sen tauluja tai sääntöjä.**
   muut merkinnät (huomio, mullanvaihto, ongelma) vain muokkaajille.
 - **Muistutus säilyy, kunnes se merkitään tehdyksi**: myöhässä oleva kastelu pysyy Tänään-listalla ("Kastele – myöhässä 4 pv",
   terrakottareunus) eikä katoa itsestään.
+- **Ei tuplamerkintöjä** (käyttäjän toive 13.12.2026, "mitä jos painan uudestaan Kastelin tänään"): kun kasvi on jo kasteltu tänään
+  (kuka tahansa perheestä), kasvin sivulla on Kastelin tänään -napin tilalla himmeä "✓ Kasteltu tänään", ja sama merkintä (kastelu,
+  lannoitus tai kostea) samalle kasville ja päivälle tallentuu vain kerran, myös Muu päivä… -kautta ja toiselta laitteelta. Ylimääräinen
+  painallus näyttää ilmoituksen "<kasvi> on jo merkitty kastelluksi tänään". Kaudella "Lannoitevedellä" jää näkyviin, kunnes lannoitus
+  on merkitty: vain vedellä kastellun voi vielä merkitä lannoitetuksi (tallentaa pelkän lannoituksen).
 - **Linkki keittokirjan etusivulle, helppo poistaa:** keittokirja.html:n lohko `KASVIT-LINKKI` (alku- ja loppumerkki kommentteina,
   `$("newHomeBtn").onclick`in jälkeen). Pois päältä `PLANT_LINK = false`; kokonaan pois poistamalla lohko. Lohko luo itse kortin,
   tyylinsä ja käärii `renderHome`n, joten muualle ei tarvitse koskea. Kasvit-osio `SECTIONS`issa ja kuvake `kasvi` jäävät.
@@ -143,12 +148,14 @@ Jos muutat sääntöjä, muuta kaikki ja tämä kuvaus.
   kastelut ›". **Lähtöpäivänä** Tänään-listalle lisätään kasvit, joiden ennusteessa on `pre` tänään ("Lähtöpäivä: kastele etukäteen
   (vuoro olisi su 20.12.)", `taskHtml(p, st, pre)`). **Lomapäivinä** (lähtö < tänään < paluu, `pause`) lista on `.awaybar` "Lomalla,
   paluu su 27.12. · Kastelumuistutukset ovat tauolla" (+ "Kastelija käy tänään") ja `data-showaway` "Näytä kastelut (N)" (`showAway`).
-- `mark(pid, kinds, btn, day)`: insert → `doneToday`, välitön tilan päivitys (samat säännöt) ja `hist`, ilmoitus + Kumoa
+- `mark(pid, kinds, btn, day)`: ensin haku `plant_events` (sama kasvi, päivä ja laji) ja jo tallennetut lajit pois `kinds`istä; jos
+  mitään ei jää, ilmoitus "on jo merkitty …" + `refresh(true)` (tila toisen laitteen merkinnästä). Sitten insert → `doneToday`, välitön tilan päivitys (samat säännöt) ja `hist`, ilmoitus + Kumoa
   (`removeEvents`), sitten `refresh(true)`. Kumoa-ilmoitus `toast(teksti, virhe, ms, undo)` kuten keittokirjassa (`UNDO_MS` 8 s).
 - **Kasvin sivu** `renderPlant(p)`: kuva (4:5, max 360 px; iPadilla vasemmalla), nimi, laji · *latin*, paikka `.pplace` (huone · paikka
   omalla rivillään, alla harmaana ikkuna, etäisyys ja patteri; rivittyy, ei `nowrap`ia: 13.12.2026 pitkä paikka levensi sivun iPhonessa), myrkyllisyys
   (`TOX_TXT`), kortti Kastelu (tila, viimeksi, "Väli nyt 11 pv (talviväli, patterin lähellä tiheämmin) · kesällä 7, talvella 14",
-  napit Kastelin tänään / Lannoitevedellä (kaudella), alla omalla rivillään `.tlinks` Multa vielä kostea (kun kasteltava) / Muu päivä… =
+  napit Kastelin tänään / Lannoitevedellä (kaudella; piilossa, kun lannoitettu tänään), kasteltuna (`wToday` = `last_water` tänään
+  tai `doneToday`ssa kastelu) Kastelin tänään -napin tilalla `button.sec.wdone[disabled]` "✓ Kasteltu tänään", alla omalla rivillään `.tlinks` Multa vielä kostea (kun kasteltava) / Muu päivä… =
   `#odDate` + `#odFert`) ja
   Lannoitus, hoito-ohje ja muistiinpanot (`richText`: kappaleet ja `- `-luettelot), **Hoitohistoria** (`EV` = kuvake ja nimi lajeittain;
   ✕ = poisto + Kumoa, perheelle vain kastelu/lannoitus/kostea), muokkaajalle "+ Merkintä" (`newEv`: huomio / mullanvaihto / ongelma,
@@ -197,6 +204,11 @@ Jos muutat sääntöjä, muuta kaikki ja tämä kuvaus.
   kasvi kuvineen (960×1200), muokkauksen peruutus kysyy, arkistointi + Kumoa, poisto, lukija (kastelu kyllä, muokkaus ei), piilotettu
   osio (ei hakuja), kirjautumaton, keittokirjasta tultaessa `#kkLink`. Keittokirjan kortti: korvike, jonka tuntemattomat ketjumetodit
   ohitetaan (Proxy), `#plantCard` ja Hallinnan chippi.
+- **Tuplamerkinnät** (13.12.2026): kasvi, joka on kasteltu tänään → `.wdone` himmeänä eikä `.primary[data-water]`ia; `mark()` suoraan
+  `page.evaluate` → ei uutta riviä ja ilmoitus; kastelu → nappi vaihtuu, Kumoa palauttaa; Muu päivä aiemman kastelun päivälle estyy; toisen
+  laitteen merkintä (`__DB.plant_events.push(…)` sivun ollessa auki) → etusivun Kastelin ei tuplaa ja lista päivittyy; kaudella vain vettä →
+  Lannoitevedellä tallentaa pelkän lannoituksen (fixtuurissa `fert_from` 11, `fert_to` 2, jotta joulukuu on kautta). Stubin select tarvitsee
+  `eq().eq().in()`.
 - **Mahtuminen näytölle** (13.12.2026): jokainen näkymä (etusivu, kasvit, poistunut, lomake, uusi, Muu päivä ja uusi merkintä auki,
   lukija, kirjautuminen, ei pääsyä) leveyksillä 320, 375, 390, 430 (myös tumma) ja iPad 820/1180 fixtuurilla, jossa on oikea
   pitkä paikka ja ääripitkät tekstit (60 merkin yhdyssananimi, pitkä huone, pitkä osoite hoito-ohjeessa ja merkinnässä). Tarkistus:

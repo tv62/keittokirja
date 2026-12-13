@@ -162,6 +162,7 @@
   .scard .sm { font-size: .88rem; color: var(--muted); margin-top: 2px; }
   .scard .sec2 { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
   .scard .tbtns .primary { flex: 0 1 auto; }
+  .tbtns .wdone { display: inline-flex; align-items: center; gap: 6px; } /* "Kasteltu tänään" himmeänä (button:disabled) */
   .tlinks { flex: 1 0 100%; display: flex; flex-wrap: wrap; gap: 0 10px; margin-left: -6px; } /* tekstinapit omalla rivillään, tasattu kortin reunaan */
   .otherday { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
   .otherday input[type=date] { width: auto; flex: 1 1 150px; min-height: 44px; }
@@ -873,6 +874,17 @@
   async function mark(pid, kinds, btn, day = today) {
     const p = byId(pid); if (!p) return;
     if (btn) btn.disabled = true;
+    // Ei tuplamerkintöjä (käyttäjän toive 13.12.2026): sama merkintä samalle kasville ja päivälle tallennetaan vain kerran.
+    // Tarkistus tietokannasta, koska toinen perheenjäsen on voinut merkitä kastelun toisella laitteella.
+    const ex = await sb.from("plant_events").select("kind").eq("plant_id", pid).eq("day", day).in("kind", kinds);
+    const had = new Set((ex.data || []).map((x) => x.kind));
+    kinds = kinds.filter((k) => !had.has(k));
+    if (!kinds.length) {
+      if (btn) btn.disabled = false;
+      const d = day === today ? "tänään" : shortDate(day);
+      toast(had.has("kastelu") ? `${p.name} on jo merkitty kastelluksi ${d}.` : had.has("lannoitus") ? `${p.name} on jo lannoitettu ${d}.` : `Multa vielä kostea on jo merkitty ${d}.`);
+      return refresh(true);
+    }
     const { data, error } = await sb.from("plant_events").insert(kinds.map((kind) => ({ plant_id: pid, kind, day }))).select("id,plant_id,kind,day,created_at");
     if (error) { if (btn) btn.disabled = false; return toast("Tallennus epäonnistui: " + error.message, true, 5000); }
     if (day === today) doneToday.push(...data);
@@ -945,14 +957,18 @@
     const tox = TOX_TXT[p.toxic];
     let water = "", fert = "";
     if (st) {
+      // Kasteltu tänään (kuka tahansa perheestä): nappi himmeänä, ettei samaa kastelua merkitä kahdesti
+      const doneK = (k) => doneToday.some((e) => e.plant_id === p.id && e.kind === k);
+      const wToday = s.last_water === today || doneK("kastelu"), fToday = s.last_fert === today || doneK("lannoitus");
       const lastW = s.last_water ? `Viimeksi kasteltu ${shortDate(s.last_water)} (${whenTxt(s.last_water)})` : "Kun merkitset kastelun, sivu laskee seuraavan kastelupäivän.";
       water = `<div class="big${st.late ? " late" : ""}">${esc(statusTxt(st))}${st.fert && st.now ? " lannoitevedellä" : ""}</div>
         <div class="sm">${esc(lastW)}${s.last_moist ? ` · multa oli kostea ${esc(whenTxt(s.last_moist))}` : ""}</div>
         <div class="sm">Väli nyt ${s.water_every} pv (${esc(adjNotes(p, mo).join(", "))}) · kesällä ${p.water_summer} pv, talvella ${p.water_winter} pv</div>
         ${p.water_tip ? `<div class="sm">${esc(p.water_tip)}</div>` : ""}
         <div class="tbtns">
-          <button type="button" class="primary" data-water="${p.id}" data-fert="0">${ico("ok")} Kastelin tänään</button>
-          ${s.fert_due ? `<button type="button" class="sec" data-water="${p.id}" data-fert="1">Lannoitevedellä</button>` : ""}
+          ${wToday ? `<button type="button" class="sec wdone" disabled>${ico("ok")} Kasteltu tänään</button>`
+            : `<button type="button" class="primary" data-water="${p.id}" data-fert="0">${ico("ok")} Kastelin tänään</button>`}
+          ${s.fert_due && !fToday ? `<button type="button" class="sec" data-water="${p.id}" data-fert="1">Lannoitevedellä</button>` : ""}
           <div class="tlinks">${st.now ? `<button type="button" class="link" data-moist="${p.id}">Multa vielä kostea</button>` : ""}
           <button type="button" class="link" data-act="other">${otherDay ? "Sulje" : "Muu päivä…"}</button></div>
         </div>
