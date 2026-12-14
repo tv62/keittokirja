@@ -177,7 +177,9 @@ sovellusta, tietokantaa tai sääntöjä.** Vastaa käyttäjälle suomeksi.
   - **Viimeksi syöty** (käyttäjän pyyntö 30.11.2026): reseptisivun metarivillä "Viimeksi syöty 21.11. (9 pv sitten) · 2 kertaa"
     (tähteetkin ovat syömistä; kerrat = valmistuskerrat ilman tähteitä; vuosi näkyy, jos eri kuin tämä vuosi) ja "Viikkosuunnitelmassa
     la 5.12." / "tänään" / "huomenna", jos resepti on tulossa. Vain, jos viikkosuunnitelma näkyy käyttäjälle. Historia alkaa
-    viikkosuunnitelman käyttöönotosta 11.11.2026. **Syöntihistoria säilytetään kokonaan** tietokannassa (meal_plan-rivejä ei poisteta),
+    viikkosuunnitelman käyttöönotosta 11.11.2026. **Syöntipäivä lisätään jälkikäteen viikkosuunnitelman kautta** (mennyt päivä → + Lisää,
+    Riittää 1 ateriaan; käyttäjän päätös 14.12.2026: ei erillistä nappia reseptisivulle eikä Merkitse kokeilluksi -kysymykseen, harvinainen
+    tapaus). **Syöntihistoria säilytetään kokonaan** tietokannassa (meal_plan-rivejä ei poisteta),
     myöhempiä tilastoja varten; poistetun reseptin rivit jäävät nimellä (`recipe_id` → null, `title` säilyy).
   - **Top-listaehdokkaat** (käyttäjän valinta 1.12.2026): Top-listan ryhmässä/rajauksessa (arkiruoka, viikonloppuherkut, grilli, vauvan
     ruoat) listan alla muokkaajalle osio "Usein tehdyt, ei Top-listalla": saman kategorian reseptit, jotka on tehty vähintään 3 kertaa
@@ -188,7 +190,8 @@ sovellusta, tietokantaa tai sääntöjä.** Vastaa käyttäjälle suomeksi.
     reseptiä · uutta reseptiä kokeiltu (historian aikana keittokirjaan lisätty ja tehty) · aterioista tähteitä %; **Mistä ateriat tulevat**
     (9.12.2026: taulukko Lounaat / Päivälliset / Kaikki, osuudet riveittäin Resepti · Tähteet · Valmisruoka · Oma merkintä · Syöty muualla;
     jokainen lounas ja päivällinen historian alusta eiliseen, **tyhjä ateria = syöty muualla**, koska käyttäjä ei merkitse ulkona syötyjä;
-    taulukko alkaa aikaisintaan 11.11.2026 (viikkosuunnitelman käyttöönotto), vaikka sitä aiempia aterioita lisättäisiin jälkikäteen, 14.12.2026);
+    taulukko alkaa aikaisintaan 11.11.2026 (viikkosuunnitelman käyttöönotto), vaikka sitä aiempia aterioita lisättäisiin jälkikäteen;
+    käyttäjän päätös 14.12.2026: sitä aiempi historia ei ole tyhjien aterioiden osalta eheä);
     Eniten tehdyt (10, valmistuskerrat; valmisruoat tavallisina riveinä merkillä "valmisruoka", omat merkinnät harmaina; reseptin nimi avaa
     reseptin), Pääraaka-aineet (kala, kana, liha, poro, kasvis, muu tagien mukaan; valmisruoat mukana), Kuukausittain-taulukko (ateriat,
     valmisruoat jos niitä on, pääraaka-aineet; uusin ensin) ja päivällisten keskimääräinen valmistusaika arkena / viikonloppuna (ei valmisruokia).
