@@ -34,6 +34,9 @@ sovellusta, tietokantaa tai sääntöjä.** Vastaa käyttäjälle suomeksi.
   koko perhe merkitsee kastelut). **Kaikki kasveja koskeva on tiedostossa `KASVIT.md`** – lue se, kun työ koskee kasveja, ja päivitä
   se kasvimuutosten yhteydessä. Keittokirjaan kuuluu siitä vain osio `kasvit` (`SECTIONS`, Hallinta), kuvake `kasvi` ja etusivun
   poistettava linkkilohko `KASVIT-LINKKI` (ks. Etusivu; lohko näyttää loman aikana "muistutukset tauolla").
+  **Kasvien muistutukset** (14.12.2026): push-ilmoitukset, numero kuvakkeessa ja tilattava kalenteri. Supabase Edge Function `kasvit`
+  (`supabase/functions/kasvit/`), pg_cron-tehtävä `kasvit-muistutus` (10 min välein), taulu `push_subs` ja `private.kasvit_cfg`,
+  `sw.js` ja `kasvit.webmanifest` repon juuressa: ks. `KASVIT.md` → Muistutukset.
 
 ## Käyttäjä ja tehdyt päätökset
 
@@ -1234,6 +1237,7 @@ Ilmaistasossa 1 Gt tilaa ja 5 Gt siirtoa kuukaudessa riittävät tuhansille kuvi
 | `meal_plan` | id, day (date), meal (`lounas`/`paivallinen`), sort (järjestys aterian sisällä), title (reseptin nimi tallennushetkellä tai vapaa teksti), recipe_id (null = vapaa teksti; FK recipes, on delete set null), servings (vain alkuperäisellä reseptirivillä), leftover (bool, tähteet), leftover_of (alkuperäinen rivi; FK, on delete set null), freezer_id (ateria pakastimesta: varattu lisättäessä; FK freezer_items, on delete set null, osittainen indeksi; 9.12.2026), thawed (uuid[], pakasteet jotka on otettu sulamaan tätä ateriaa varten = sulatusmuistutus kuitattu; enintään 20), created_by, created_at, updated_at (trigger `touch_updated_at`) |
 | `meal_plan_notes` | day (date, pääavain), note (1–300 merkkiä), updated_at |
 | `plants`, `plant_events`, `plant_trips` | kasvit, niiden hoitoloki ja lomat (13.12.2026) – sarakkeet, kastelulogiikka, ennuste ja RPC `plant_status(p_today)`: ks. `KASVIT.md` |
+| `push_subs` | kasvien push-ilmoitusten laitetilaukset (14.12.2026; RLS ilman sääntöjä, vain RPC:t ja Edge Function) – ks. `KASVIT.md` → Muistutukset |
 | `plan_settings` | id (aina 1, yksi rivi), portions_per_meal (numeric, oletus 2: perhe syö aterialla noin näin monta annosta), pantry (text[], perusaineet perusmuodossa, ostoslistalla valmiiksi rastitettuina; check enintään 100) |
 | `freezer_items` | id, kind (`poro`/`liha`/`kana`/`kala`/`ruoka`/`marjat`/`leipa`/`muu`), name (1–80 merkkiä), recipe_id (pakastetun ruoan resepti tai valmisruoka; FK recipes, on delete set null, indeksi), count (pakkauksia jäljellä 0–999, oletus 1; rivi = yleensä yksi paketti; 0 = loppunut, rivi säilyy), pack_qty + pack_unit (paketin paino tai koko, `g`/`annos`/`l`/`kpl`, kg tallennetaan grammoina; molemmat tai ei kumpaakaan), drawer (laatikko 1–7, 1 = ylin), frozen_on, use_by (viimeinen käyttöpäivä, pakkauksesta tai ehdotettu; ≥ frozen_on), notes (≤ 300), created_by, created_at, updated_at (trigger `touch_updated_at`). 9.12.2026 |
 | `shop_checks` | key (pääavain `<meal_plan.id>:<rivin tunniste>` tai `…:yh`; check: muoto ja alku = plan_id), plan_id (FK meal_plan, on delete cascade, indeksi), val (rastituspäivä `YYYY-MM-DD` tai `0` = perusaineen oletusrasti poistettu; check), updated_at (trigger `touch_updated_at`) |
@@ -1258,6 +1262,8 @@ RPC-funktiot (public, security definer):
   `count`ia p_n:llä (negatiivinen = palautus, rajat 0–999) ja palauttaa uuden määrän; p_plan + p_mark lisää (true) tai poistaa (false) pakasteen
   aterian `thawed`-listasta (sulatusmuistutuksen kuittaus samassa kutsussa). Migraatio `freezer` (9.12.2026).
 - `plant_status(p_today date)` – security invoker; kasvien kastelu- ja lannoitustila päivänä (kasvit.html ja keittokirjan Kasvit-kortti; ks. KASVIT.md).
+- Kasvien muistutukset: `push_subscribe`, `push_get`, `push_settings`, `push_unsubscribe`, `kasvit_vapid`, `kasvit_cal_token`, `kasvit_cal_reset`
+  (admin) ja vain service_role: `kasvit_server`, `kasvit_set_vapid`, `kasvit_push_targets` (14.12.2026, ks. KASVIT.md). pg_net on skeemassa `extensions`.
 - `move_bottle(p_id uuid, p_shelf int, p_slot int)` – security invoker, tarkistaa `can_edit()`; siirtää kaapissa olevan pullon
   paikkaan (null = ei paikkaa). Jos paikassa on toinen pullo, paikat vaihtuvat yhdessä transaktiossa (toinen ensin ilman paikkaa,
   koska paikan yksilöllisyysindeksi tarkistetaan heti). Paikaton pullo varattuun paikkaan → toinen jää ilman paikkaa.

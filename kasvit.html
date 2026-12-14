@@ -11,6 +11,7 @@
 <link rel="apple-touch-icon" href="kasvit-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="kasvit-192.png">
 <link rel="icon" type="image/png" sizes="32x32" href="kasvit-32.png">
+<link rel="manifest" href="kasvit.webmanifest">
 <style>
   /* Värit ja perustyylit kuten keittokirjassa (keittokirja.html), jotta sivut tuntuvat samalta sovellukselta */
   :root {
@@ -301,6 +302,24 @@
   .trow .ttips { font-size: .88rem; margin-top: 4px; }
   .awaybar { padding: 12px 14px; border-radius: 14px; background: var(--warnbg); }
   .awaybar b { display: block; }
+  /* Muistutukset (ilmoitukset tähän laitteeseen ja tilattava kalenteri) */
+  .nsec { margin-top: 12px; }
+  .nsec h4 { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font-size: 1.02rem; }
+  .nsec h4 .ic { width: 1.3em; height: 1.3em; }
+  .nsec .sub { color: var(--muted); font-size: .92rem; margin: 0 0 10px; }
+  .nsec ol, .nsec ul { margin: 6px 0 10px; padding-left: 22px; font-size: .95rem; }
+  .nsec li { margin: 5px 0; }
+  .nset { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; margin: 12px 0 0; }
+  .nset label { margin: 0; color: var(--ink); font-size: .98rem; }
+  .nset small { grid-column: 1 / -1; color: var(--muted); font-size: .84rem; margin-top: -2px; }
+  .nset select { width: auto; min-width: 9.5em; min-height: 44px; }
+  .nset input[type=checkbox] { width: 26px; height: 26px; margin: 0 8px; accent-color: var(--accent); }
+  .nbtns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .nbtns button { min-height: 44px; }
+  .nbtns .primary { display: inline-flex; align-items: center; gap: 6px; }
+  .nstat { font-size: .86rem; color: var(--muted); margin: 10px 0 0; }
+  .nstat.err { color: var(--danger); }
+  .non { display: inline-flex; align-items: center; gap: 6px; color: var(--leaf); font-weight: 600; margin: 0 0 4px; }
 
   @media (min-width: 760px) {
     .wrap { max-width: 900px; }
@@ -356,6 +375,7 @@
     <div id="doneWrap"></div>
     <div id="soonWrap"></div>
     <div id="tripLink"></div>
+    <div id="notifyLink"></div>
     <div id="plantsWrap"></div>
     <div class="addrow edit-only">
       <button class="primary" id="newBtn" type="button">+ Lisää kasvi</button>
@@ -375,6 +395,11 @@
   <!-- Lomasuunnittelija -->
   <section id="tripView" class="hidden">
     <div id="trip"></div>
+  </section>
+
+  <!-- Muistutukset: ilmoitukset tähän laitteeseen, kuvakkeen numero ja tilattava kalenteri -->
+  <section id="notifyView" class="hidden">
+    <div id="notify"></div>
   </section>
 
   <!-- Kasvin sivu -->
@@ -495,6 +520,7 @@
     "lumi":{"l":["M12 3v18","M4.2 7.5l15.6 9","M4.2 16.5l15.6-9","M9.5 4.5 12 6.5l2.5-2","M9.5 19.5 12 17.5l2.5 2"]},
     "laukku":{"p":[["M3.5 8.5a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2Z","wood"]],"l":["M9 6.5V5a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 5v1.5","M3.5 12h17"]},
     "kalenteri":{"p":[["M4 6.5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2V19a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z","cream"]],"l":["M4 9.5h16","M8 3v3","M16 3v3"],"d":[[8.5,13.5],[12,13.5],[15.5,13.5],[8.5,17],[12,17]]},
+    "kello":{"p":[["M6 16.5V11a6 6 0 0 1 12 0v5.5l1.6 2.2H4.4Z","gold"]],"l":["M10 21a2.2 2.2 0 0 0 4 0","M12 3.2V5"]},
   };
   const IC_TINT = new Set(["gold", "wood", "orange", "blue", "green", "red"]);
   function ico(k, cls) {
@@ -615,12 +641,12 @@
     return u ? `<img class="pth" src="${esc(u)}" alt="" loading="lazy">` : `<span class="pth ph" aria-hidden="true">${ico("kasvi")}</span>`; };
 
   // ---------- Näkymät ja reititys (#/, #/kasvi/<id>, #/kasvi/<id>/muokkaa, #/uusi) ----------
-  const VIEWS = ["loadView", "authView", "noAccessView", "homeView", "calView", "tripView", "plantView", "editView"];
+  const VIEWS = ["loadView", "authView", "noAccessView", "homeView", "calView", "tripView", "notifyView", "plantView", "editView"];
   function show(view) {
     for (const v of VIEWS) $(v).classList.toggle("hidden", v !== view);
     if (currentView === "editView" && view !== "editView") edSnap = null; // lomakkeelta poistuttu
     currentView = view;
-    const sub = view === "plantView" || view === "editView" || view === "tripView";
+    const sub = view === "plantView" || view === "editView" || view === "tripView" || view === "notifyView";
     document.body.classList.toggle("sub", sub);
     document.body.classList.toggle("editing", view === "editView");
     $("hBack").classList.toggle("hidden", !sub);
@@ -655,6 +681,7 @@
     if (parts[0] === "uusi" && canEdit) return openEdit(null);
     if (parts[0] === "kalenteri" && (!parts[1] || /^\d{4}-\d{2}$/.test(parts[1]))) return openCal(parts[1]);
     if (parts[0] === "loma") return openTrip(parts[1]);
+    if (parts[0] === "muistutukset" && !parts[1]) return openNotify();
     if (parts[0] === "kasvi") {
       const p = byId(parts[1]);
       if (p && parts[2] === "muokkaa" && canEdit) return openEdit(p);
@@ -732,6 +759,8 @@
     if (!err && !hidden.has("kasvit")) err = await loadData();
     loading = false; ready = true;
     route();
+    // Ilmoitukset sallittu (Koti-valikon Kasvit): taustaosa ajan tasalle, jotta ilmoitukset ja kuvakkeen numero toimivat
+    if (pushOk() && standalone() && Notification.permission === "granted") swReg().then((r) => { ntf.reg = r; });
     if (err) msg($("homeMsg"), "Lataus epäonnistui: " + err.message, true);
   }
   // Kasvit, niiden tila tänään (plant_status: kasteluväli vuodenajan ja paikan mukaan) ja tämän päivän merkinnät
@@ -805,6 +834,8 @@
     }
     $("homeTrip").innerHTML = tripCardHtml();
     $("tripLink").innerHTML = upcomingTrip(30) ? "" : `<button type="button" class="link triplink" data-gotrip="">${ico("laukku")} Lomalle lähdössä? Suunnittele kastelut ›</button>`;
+    $("notifyLink").innerHTML = `<button type="button" class="link triplink" data-gonotify="1">${ico("kello")} Muistutukset puhelimeen ja kalenteriin ›</button>`;
+    setBadge(badgeCount());
     if (tNow && tNow.depart < today && tNow.pause && !showAway) {
       $("todayList").innerHTML = `<div class="awaybar"><b>Lomalla, paluu ${esc(dayShort(tNow.return_day))}</b>Kastelumuistutukset ovat tauolla.
         ${due.length ? `<br><button type="button" class="link" data-showaway="1" style="padding-left:0">Näytä kastelut (${due.length})</button>` : ""}</div>`;
@@ -865,6 +896,7 @@
     const o = e.target.closest("[data-open]"); if (o) return go(`#/kasvi/${o.dataset.open}`);
     if (e.target.closest("[data-gocal]")) return go("#/kalenteri", { replace: true });
     const tr = e.target.closest("[data-gotrip]"); if (tr) return go(tr.dataset.gotrip ? `#/loma/${tr.dataset.gotrip}` : "#/loma");
+    if (e.target.closest("[data-gonotify]")) return go("#/muistutukset");
     if (e.target.closest("[data-showaway]")) { showAway = true; return renderHome(); }
   };
   $("newBtn").onclick = () => go("#/uusi");
@@ -1067,6 +1099,167 @@
     refresh(true);
   }
 
+  // ---------- Muistutukset (vaihe 3, 14.12.2026): push-ilmoitukset tähän laitteeseen, kuvakkeen numero ja tilattava kalenteri ----------
+  // Palvelinfunktio "kasvit" (supabase/functions/kasvit) lähettää ilmoitukset ja tuottaa kalenterin; laitteet tallennetaan RPC:illä push_*.
+  const FN_URL = `${SUPABASE_URL}/functions/v1/kasvit`;
+  const UA = navigator.userAgent;
+  const isIPad = /iPad/.test(UA) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const isIOS = /iPhone|iPod/.test(UA) || isIPad;
+  const standalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  const pushOk = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+  const deviceName = () => isIPad ? "iPad" : /iPhone/.test(UA) ? "iPhone" : /Android/.test(UA) ? "Android" : /Mac/.test(navigator.platform) ? "Mac" : "Tietokone";
+  const BADGE_KEY = "kasvit_numero";
+  const ntf = { loaded: false, reg: null, sub: null, set: null, vapid: null, cal: null, admin: false };
+  // Kasvit-kuvakkeen numero = Tänään-listan pituus (kuten renderHome ja aamun ilmoitus); loman tauolla tyhjä
+  function badgeCount() {
+    const list = active().map((p) => ({ p, st: stateOf(p) })).filter((x) => x.st);
+    const tNow = trips.find((t) => t.depart <= today && t.return_day > today);
+    if (tNow && tNow.depart < today && tNow.pause) return 0;
+    let n = list.filter((x) => x.st.now).length;
+    if (tNow && tNow.depart === today) n += list.filter((x) => !x.st.now && forecast(x.p, today, trips).some((e) => e.kind === "pre" && e.day === today)).length;
+    return n;
+  }
+  function setBadge(n) {
+    if (!("setAppBadge" in navigator) || !standalone() || !("Notification" in window) || Notification.permission !== "granted") return;
+    let on = true; try { on = localStorage.getItem(BADGE_KEY) !== "0"; } catch {}
+    (on && n > 0 ? navigator.setAppBadge(n) : navigator.clearAppBadge()).catch(() => {});
+  }
+  const b64uBytes = (s) => { const t = s.replace(/-/g, "+").replace(/_/g, "/"); return Uint8Array.from(atob(t + "===".slice((t.length + 3) % 4)), (c) => c.charCodeAt(0)); };
+  async function swReg() {
+    if (!("serviceWorker" in navigator)) return null;
+    try { return await navigator.serviceWorker.register("sw.js"); } catch { return null; }
+  }
+  // Ilmoituksen napautus, kun Kasvit on jo auki: taustaosa pyytää siirtymään oikeaan näkymään
+  if ("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message", (e) => {
+    const h = e.data && e.data.go;
+    if (ready && typeof h === "string" && h.startsWith("#/")) go(h);
+  });
+  async function openNotify() {
+    show("notifyView"); renderNotify();
+    const [v, c, a] = await Promise.all([sb.rpc("kasvit_vapid"), sb.rpc("kasvit_cal_token"), sb.rpc("am_i_admin")]);
+    ntf.vapid = v.data || null; ntf.cal = c.data || null; ntf.admin = a.data === true;
+    if (pushOk()) {
+      ntf.reg = ntf.reg || await swReg();
+      ntf.sub = ntf.reg ? await ntf.reg.pushManager.getSubscription().catch(() => null) : null;
+      if (ntf.sub) {
+        const g = await sb.rpc("push_get", { p_endpoint: ntf.sub.endpoint });
+        ntf.set = g.data || null;
+        if (!g.error && !ntf.set) await saveSub(ntf.sub).catch(() => {}); // palvelimelta poistunut (esim. vanhentunut): tallennetaan uudelleen
+      }
+    }
+    ntf.loaded = true;
+    if (currentView === "notifyView") renderNotify();
+  }
+  async function saveSub(sub) {
+    const j = sub.toJSON();
+    const { data, error } = await sb.rpc("push_subscribe", { p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth, p_device: deviceName() });
+    if (error) throw error;
+    ntf.set = data;
+    try { localStorage.setItem(BADGE_KEY, data && data.badge === false ? "0" : "1"); } catch {}
+  }
+  const timeOpts = (from, to, sel) => { let h = ""; for (let m = from * 60; m <= to * 60; m += 30) { const v = `${z2(Math.floor(m / 60))}:${z2(m % 60)}`;
+    h += `<option value="${v}"${v === sel ? " selected" : ""}>klo ${Math.floor(m / 60)}.${z2(m % 60)}</option>`; } return h; };
+  const calUrl = (scheme) => ntf.cal ? `${scheme}://${FN_URL.replace(/^https:\/\//, "")}?t=${ntf.cal}` : "";
+  function renderNotify() {
+    let push;
+    if (!ntf.loaded) push = `<p class="muted">Ladataan…</p>`;
+    else if (isIOS && !standalone()) push = `<p class="sub">iPhonessa ja iPadissa ilmoitukset toimivat, kun Kasvit on lisätty Koti-valikkoon:</p>
+      <ol><li>Napauta Safarin <b>Jaa</b>-painiketta (neliö, josta nuoli osoittaa ylös).</li><li>Valitse <b>Lisää Koti-valikkoon</b> ja sitten <b>Lisää</b>.</li>
+        <li>Avaa Kasvit Koti-valikon kuvakkeesta ja tule tälle sivulle: Kasvit → Muistutukset puhelimeen ja kalenteriin.</li></ol>`;
+    else if (!pushOk()) push = `<p class="sub">Tämä selain ei tue ilmoituksia. iPhonessa ja iPadissa ne vaativat iOS:n 16.4 tai uudemman ja Kasvit Koti-valikossa.</p>`;
+    else if (Notification.permission === "denied") push = `<p class="sub">Ilmoitukset on estetty tässä laitteessa. Salli ne näin:</p>
+      <ol><li>Avaa <b>Asetukset</b> → <b>Ilmoitukset</b> → <b>Kasvit</b>.</li><li>Laita <b>Salli ilmoitukset</b> päälle.</li><li>Palaa tänne.</li></ol>`;
+    else if (!ntf.sub || !ntf.set) push = `<p class="sub">Ilmoitus tulee vain, kun jotain on tehtävänä:</p>
+      <ul><li>Aamulla kello 8: päivän kastelut</li><li>Illalla kello 19: jos jotain jäi kastelematta</li>
+        <li>Lomaa edeltävänä iltana: mitä kastellaan lähtöaamuna. Loman aikana ilmoituksia ei tule, ja paluupäivänä tulevat päivän kastelut.</li></ul>
+      <p class="sub">Kasvit-kuvakkeessa näkyy lisäksi kasteltavien määrä. Ajat voit vaihtaa käyttöönoton jälkeen.</p>
+      <div class="nbtns"><button type="button" class="primary" data-nact="on" ${ntf.reg && ntf.vapid ? "" : "disabled"}>${ico("kello")} Salli ilmoitukset tähän laitteeseen</button></div>
+      ${ntf.reg && ntf.vapid ? "" : `<p class="nstat err">Ilmoituksia ei voi juuri nyt ottaa käyttöön. Avaa sivu hetken päästä uudelleen.</p>`}`;
+    else {
+      const s = ntf.set;
+      const stat = s.last_error && s.fails ? `<p class="nstat err">Edellinen ilmoitus ei mennyt perille. Lähetä testi-ilmoitus tai salli ilmoitukset uudelleen (Lopeta ja Salli).</p>`
+        : s.last_ok ? `<p class="nstat">Viimeisin ilmoitus perillä ${esc(shortDate(isoOf(new Date(s.last_ok))))} klo ${new Date(s.last_ok).getHours()}.${z2(new Date(s.last_ok).getMinutes())}.</p>` : "";
+      push = `<p class="non">${ico("ok")} Ilmoitukset ovat päällä tässä laitteessa</p>
+      <div class="nset"><label for="nMorning">Aamuilmoitus</label><select id="nMorning">${timeOpts(5, 12, s.morning)}</select>
+        <small>Päivän kastelut, jos jotain on kasteltavana.</small></div>
+      <div class="nset"><label for="nEvening">Iltamuistutus</label><select id="nEvening"><option value=""${s.evening ? "" : " selected"}>Ei iltamuistutusta</option>${timeOpts(15, 23, s.evening)}</select>
+        <small>Jos jotain jäi kastelematta, ja lomaa edeltävänä iltana.</small></div>
+      <div class="nset"><label for="nBadge">Numero Kasvit-kuvakkeessa</label><input type="checkbox" id="nBadge"${s.badge === false ? "" : " checked"}>
+        <small>Kasteltavien määrä. Päivittyy aamun ilmoituksesta ja kun avaat Kasvit.</small></div>
+      <div class="nbtns"><button type="button" class="sec" data-nact="test">Lähetä testi-ilmoitus</button>
+        <button type="button" class="link danger" data-nact="off">Lopeta ilmoitukset tässä laitteessa</button></div>${stat}`;
+    }
+    const cal = ntf.cal ? `<p class="sub">Tulevat kastelut kuuden viikon ajalta puhelimen Kalenteriin, myös loman lähtö- ja paluupäivä. Jokainen perheenjäsen tilaa kalenterin kerran omaan puhelimeensa.</p>
+      <div class="nbtns"><button type="button" class="primary" data-nact="cal">${ico("kalenteri")} Tilaa kalenteri</button>
+        <button type="button" class="sec" data-nact="copy">Kopioi osoite</button></div>
+      <p class="hint">Kalenteri päivittyy viiveellä (iPhone hakee muutokset itse muutaman tunnin välein). Merkitse kastelut aina Kasveissa. Jos tilaus ei avaudu, kopioi osoite ja lisää se: Asetukset → Kalenteri → Kalenteritilit → Lisää tili → Muu → Lisää tilattu kalenteri.</p>
+      ${ntf.admin ? `<p class="hint"><button type="button" class="link" data-nact="calreset" style="padding-left:0">Vaihda kalenterin osoite</button> Vanha osoite lakkaa toimimasta, ja kaikkien pitää tilata kalenteri uudelleen.</p>` : ""}`
+      : ntf.loaded ? `<p class="sub">Kalenterin osoitetta ei saatu ladattua.</p>` : `<p class="muted">Ladataan…</p>`;
+    $("notify").innerHTML = `<h2>Muistutukset</h2>
+      <div class="card nsec"><h4>${ico("kello")} Ilmoitukset tähän laitteeseen</h4>${push}</div>
+      <div class="card nsec"><h4>${ico("kalenteri")} Kastelut kalenteriin</h4>${cal}</div>`;
+  }
+  async function notifyAct(act, btn) {
+    if (act === "on") {
+      if (!ntf.reg || !ntf.vapid) return;
+      btn.disabled = true;
+      try {
+        // Lupa pyydetään suoraan napautuksesta (iPhone vaatii), siksi ei odotuksia ennen tätä
+        const sub = await ntf.reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64uBytes(ntf.vapid) });
+        ntf.sub = sub;
+        await saveSub(sub);
+        setBadge(badgeCount());
+        toast("Ilmoitukset tulevat nyt tähän laitteeseen.");
+      } catch (e) {
+        toast(Notification.permission === "denied" ? "Ilmoitukset on estetty. Katso ohje sivulta." : "Käyttöönotto epäonnistui: " + (e.message || e), true, 6000);
+      }
+      return renderNotify();
+    }
+    if (act === "off") {
+      const ep = ntf.sub && ntf.sub.endpoint;
+      try { await ntf.sub.unsubscribe(); } catch {}
+      if (ep) await sb.rpc("push_unsubscribe", { p_endpoint: ep });
+      ntf.sub = null; ntf.set = null;
+      if ("clearAppBadge" in navigator) navigator.clearAppBadge().catch(() => {});
+      toast("Ilmoitukset lopetettu tässä laitteessa.");
+      return renderNotify();
+    }
+    if (act === "test") {
+      btn.disabled = true;
+      try {
+        const r = await fetch(FN_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ test: ntf.sub.endpoint }) });
+        const j = await r.json().catch(() => ({}));
+        if (r.ok) toast("Testi-ilmoitus lähetetty. Jos sitä ei näy, palaa Koti-valikkoon ja odota hetki.", false, 7000);
+        else toast(j.error || `Lähetys epäonnistui (${r.status}).`, true, 6000);
+      } catch (e) { toast("Lähetys epäonnistui: " + (e.message || e), true, 5000); }
+      setTimeout(() => { btn.disabled = false; }, 15000);
+      return;
+    }
+    if (act === "cal") { location.href = calUrl("webcal"); return; }
+    if (act === "copy") {
+      try { await navigator.clipboard.writeText(calUrl("https")); toast("Osoite kopioitu."); }
+      catch { prompt("Kopioi kalenterin osoite:", calUrl("https")); }
+      return;
+    }
+    if (act === "calreset") {
+      if (!confirm("Vaihdetaanko kalenterin osoite? Vanha osoite lakkaa toimimasta, ja kaikkien pitää tilata kalenteri uudelleen.")) return;
+      const { data, error } = await sb.rpc("kasvit_cal_reset");
+      if (error) return toast("Vaihto epäonnistui: " + error.message, true, 5000);
+      ntf.cal = data; renderNotify(); toast("Kalenterin osoite vaihdettu. Tilaa kalenteri uudelleen.");
+    }
+  }
+  async function saveNotifySettings() {
+    const m = $("nMorning").value, ev = $("nEvening").value || null, b = $("nBadge").checked;
+    const { data, error } = await sb.rpc("push_settings", { p_endpoint: ntf.sub.endpoint, p_morning: m, p_evening: ev, p_badge: b });
+    if (error || !data) return toast("Tallennus epäonnistui" + (error ? ": " + error.message : ". Salli ilmoitukset uudelleen."), true, 5000);
+    ntf.set = { ...ntf.set, morning: m, evening: ev, badge: b };
+    try { localStorage.setItem(BADGE_KEY, b ? "1" : "0"); } catch {}
+    setBadge(badgeCount());
+    toast(`Tallennettu: aamulla klo ${m.replace(":", ".").replace(/^0/, "")}${ev ? `, illalla klo ${ev.replace(":", ".")}` : ", ei iltamuistutusta"}.`);
+  }
+  $("notifyView").onclick = (e) => { const b = e.target.closest("[data-nact]"); if (b && !b.disabled) notifyAct(b.dataset.nact, b); };
+  $("notifyView").onchange = (e) => { if (e.target.closest("#nMorning, #nEvening, #nBadge")) saveNotifySettings(); };
+
   // ---------- Ennuste: tulevat kastelut (kalenteri ja lomasuunnittelija) ----------
   // Kasteluväli kuukauden mukaan samalla kaavalla kuin tietokannan plant_status (kokonaisluvuilla, jotta pyöristys on sama).
   const T100 = [0, 100, 100, 67, 33, 0, 0, 0, 0, 33, 67, 100, 100];
@@ -1208,10 +1401,12 @@
       <div class="card dayp"><div class="dt">${esc(cap(dayShort(calSel)))}${tags.length ? ` · ${esc(tags.join(" · "))}` : ""}</div>
         ${sub ? `<p class="ds">${esc(sub)}</p>` : ""}${rows}</div>
       ${calMonth !== today.slice(0, 7) ? `<p class="foot"><button type="button" class="link" data-calnav="0">Takaisin tähän kuukauteen</button></p>` : ""}
-      <p class="hint">Tulevat kastelut on laskettu kasteluväleistä (vuodenaika ja paikka huomioiden). Ne siirtyvät, kun kastelu merkitään tai multa on vielä kostea.</p>`;
+      <p class="hint">Tulevat kastelut on laskettu kasteluväleistä (vuodenaika ja paikka huomioiden). Ne siirtyvät, kun kastelu merkitään tai multa on vielä kostea.</p>
+      <p><button type="button" class="link triplink" data-gonotify="1" style="padding-left:0">${ico("kalenteri")} Kastelut puhelimen kalenteriin ja ilmoituksina ›</button></p>`;
   }
   $("calView").onclick = (e) => {
     if (e.target.closest("[data-gohome]")) return go("#/", { replace: true });
+    if (e.target.closest("[data-gonotify]")) return go("#/muistutukset");
     const c = e.target.closest("[data-cday]");
     if (c) { calSel = c.dataset.cday; if (calSel.slice(0, 7) !== calMonth) return go(`#/kalenteri/${calSel.slice(0, 7)}`, { replace: true }); return renderCal(); }
     const nv = e.target.closest("[data-calnav]");

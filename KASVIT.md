@@ -38,9 +38,9 @@ sen tauluja tai sääntöjä.**
   `$("newHomeBtn").onclick`in jälkeen). Pois päältä `PLANT_LINK = false`; kokonaan pois poistamalla lohko. Lohko luo itse kortin,
   tyylinsä ja käärii `renderHome`n, joten muualle ei tarvitse koskea. Kasvit-osio `SECTIONS`issa ja kuvake `kasvi` jäävät.
 - Vaiheistus (Clauden suunnitelma, käyttäjä hyväksyi "Aloitetaan tekeminen"): **vaihe 1 tehty 13.12.2026** (tämä). Vaihe 2 =
-  kasvukuvat aikajanana, ongelmamerkinnät kuvin, kasteluvälin itsesäätö "multa kostea / rutikuiva" -palautteesta. Vaihe 3 =
-  ilmoitukset puhelimeen (iOS:n verkkosivuilmoitukset Koti-valikon sovellukselle, GitHub Actions lähettäisi aamulla) ja
-  vuodenaikojen läpikäynti Clauden ajastettuna tehtävänä. Ks. backlog.
+  kasvukuvat aikajanana, ongelmamerkinnät kuvin, kasteluvälin itsesäätö "multa kostea / rutikuiva" -palautteesta. **Vaihe 3
+  (muistutukset puhelimeen ja kalenteriin) tehty 14.12.2026**, ks. Muistutukset; lähettäjäksi tuli GitHub Actionsin sijaan Supabase
+  (pg_cron + Edge Function), koska Actionsin ajastus myöhästelee ja salainen avain olisi pitänyt viedä GitHubiin. Ks. backlog.
 
 - **Kalenteri ja lomasuunnittelija (13.12.2026):** Claude Design -luonnoksesta "Kastelukalenteri ja lomasuunnittelu – luonnos"
   (A aikajana 3 vk, B kuukausi, C lomasuunnittelija) käyttäjä valitsi **B:n (kuukausi) ja lomasuunnittelijan**. Lasketut tulevat
@@ -88,6 +88,77 @@ Jos muutat sääntöjä, muuta kaikki ja tämä kuvaus.
   / "pärjää paluuseen"). Jäljelle 1 pv → "Yksi päivä yli kasteluvälin ei yleensä haittaa…", enemmän → muovipussi / vesilanka / vesipullo.
 - Kasvit ilman kastelumerkintää eivät ole ennusteessa; lomasuunnittelijassa ne ovat "Ennen lähtöä" -listalla ("tunnustele multaa").
 
+## Muistutukset (vaihe 3, 14.12.2026)
+
+Käyttäjän kysymys: "ilmoitus mahdollisimman helposti näkyvillä puhelimessa, paras olisi kiinteä ilmoitus lukitulla näytöllä" + "kastelupäivät
+jaettavaan kalenteriin koko perheelle". Clauden spesifikaatio (kiinteää ilmoitusta verkkosivu ei voi tehdä; lähimmät keinot alla), käyttäjä:
+**"Tehdään nämä kaikki."**
+
+- **Push-ilmoitus aamulla** (oletus klo 8.00, laitekohtaisesti 5–12 puolen tunnin välein): "Kastele tänään" + kasvit (myöhässä, ei merkintää)
+  ja rivi "Lannoitevedellä: …"; lähtöpäivänä "Lähtöpäivä: kastele ennen lähtöä" (avaa lomasuunnittelijan), paluupäivänä "Tervetuloa kotiin –
+  kastele tänään". **Ei mitään, jos ei ole kasteltavaa** tai loma on käynnissä ja muistutukset tauolla (`pause`).
+- **Iltamuistutus** (oletus klo 19.00, 15–23 tai "Ei iltamuistutusta"): "Vielä kastelematta", jos jotain jäi (ei lähtöpäivänä eikä tauolla).
+  **Lomaa edeltävänä iltana** "Huomenna lomalle: kastele aamulla ennen lähtöä: …" (iltamuistutuksen mukana; jos ilta on pois, aamun mukana).
+- **Numero Kasvit-kuvakkeessa** (Badging API, ruutu laitekohtaisesti): kasteltavien määrä. Asetetaan aamun/illan ilmoituksesta (service worker)
+  ja aina, kun Kasvit avataan (`setBadge(badgeCount())` etusivulla ja muistutussivulla, sama lista kuin Tänään; tauolla 0). Toisen perheenjäsenen
+  kastelu päivittää numeron vasta, kun sovellus avataan tai tulee seuraava ilmoitus.
+- **Tilattava kalenteri** (koko perhe, kukin tilaa omaan puhelimeensa): tulevat kastelut 6 viikolta koko päivän tapahtumina "Kasvit: kastele:
+  A · B (lannoite)", lähtöpäivä "Kasvit: kastele ennen lähtöä: …", paluupäivä "Kasvit: kotiin tultua kastele: …" (lomapäivät `dry` jätetään pois).
+  Kuvaus listaa kasvit, linkki sivulle. `TRANSP:TRANSPARENT` (ei näy varattuna), `REFRESH-INTERVAL` 1 h (iPhone päättää itse, yleensä tunneittain
+  tai harvemmin). Osoitteessa salainen avain `t`; admin voi vaihtaa sen ("Vaihda kalenterin osoite"), jolloin vanhat tilaukset lakkaavat.
+- **Rajoitukset (kerrottu käyttäjälle):** iPhonessa ilmoitukset toimivat vain Koti-valikkoon lisätyssä sovelluksessa (iOS 16.4+), lupa
+  pyydetään napautuksesta; Safari ei salli näkymättömiä viestejä, joten jokainen push näyttää ilmoituksen (siksi ei "nollaa numero" -pushia).
+  Kiinteää lukitusnäytön ilmoitusta (Live Activity) verkkosivu ei voi tehdä.
+
+**Toteutus**
+
+- `kasvit.webmanifest` (name Kasvit, standalone, kuvakkeet) ja `sw.js` (repon juuressa; ei fetch-käsittelijää = ei välimuistia): `push` →
+  `showNotification(title, { body, tag, icon, data.url })` + `setAppBadge(badge)` / `clearAppBadge()` (jos `badge` on viestissä; null = numero
+  pois käytöstä laitteella); `notificationclick` → olemassa olevaan Kasvit-ikkunaan `postMessage({ go: "#/…" })` (sivu kutsuu `go`), muuten
+  `openWindow(url)`. Sama `tag` korvaa edellisen ilmoituksen (aamu ja ilta = "kasvit", loma "kasvit-loma", testi "kasvit-testi").
+- **Sivu** (kasvit.html, osio ennen "Ennuste"): `#/muistutukset` = `notifyView` (`openNotify` → `renderNotify`), linkit `data-gonotify` etusivulla
+  (`#notifyLink`, kuvake `kello`) ja kalenterin alla. Tilat: ladataan; iPhone/iPad Safarissa (ei `standalone()`) ohje "Lisää Koti-valikkoon"; ei
+  tukea; lupa estetty (ohje Asetuksiin); ei tilattu → "Salli ilmoitukset tähän laitteeseen"; tilattu → aamu `#nMorning`, ilta `#nEvening`,
+  numero `#nBadge` (tallentuvat heti, `saveNotifySettings` → RPC `push_settings`; numero-valinta myös `localStorage` `kasvit_numero`), "Lähetä
+  testi-ilmoitus" (POST `{ test: endpoint }` funktiolle) ja "Lopeta ilmoitukset tässä laitteessa". Kalenterikortti: "Tilaa kalenteri" (`webcal://`),
+  "Kopioi osoite" (https), adminille "Vaihda kalenterin osoite". `notifyAct(on/off/test/cal/copy/calreset)`. Tilaus: `swReg()` →
+  `pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: kasvit_vapid() })` → RPC `push_subscribe` (endpoint, p256dh, auth,
+  laitteen nimi `deviceName()`); `openNotify` tallentaa tilauksen uudelleen, jos se puuttuu kannasta. `loadAll`in jälkeen service worker
+  rekisteröidään, jos lupa on jo annettu (Koti-valikon sovellus).
+- **Tietokanta** (migraatiot `kasvit_muistutukset`, `kasvit_ajastus_laajennukset`, `kasvit_muistutus_ajastus`, `pg_net_extensions_skeemaan`):
+  - `public.push_subs`: id, email (tilaaja), endpoint (uniikki, https, ≤ 1000), p256dh, auth, device (≤ 80), morning (time, oletus 08:00), evening
+    (time, oletus 19:00, null = ei iltaa), badge (bool, oletus true), last_morning, last_evening (date: lähetetty tänään), last_test, last_ok, fails,
+    last_error (≤ 300), created_at, updated_at (trigger). **RLS päällä ilman sääntöjä ja kaikki oikeudet pois** anonilta ja authenticatedilta: sivu
+    käyttää vain RPC:itä, Edge Function palvelinavainta (advisorin INFO "RLS enabled no policy" on tarkoituksellinen).
+  - `private.kasvit_cfg` (yksi rivi): cal_token (kalenterin avain), cron_secret (pg_cronin otsake), vapid_public, vapid_private (JWK). **VAPID-avaimet
+    loi Edge Function itse** ensimmäisellä kutsulla (`kasvit_set_vapid` asettaa vain, jos tyhjä), joten yksityinen avain ei ole kulkenut Clauden
+    kautta. Älä tulosta näitä arvoja.
+  - RPC:t (security definer, `can_see('kasvit')`): `push_subscribe(p_endpoint, p_p256dh, p_auth, p_device)` (päivittää saman endpointin; jos
+    aamun/illan aika on jo ohi, tämä päivä merkitään lähetetyksi, ettei heti tule vanhaa muistutusta) → { morning, evening, badge };
+    `push_get(p_endpoint)`, `push_settings(p_endpoint, p_morning 05–12, p_evening null tai 15–23, p_badge)`, `push_unsubscribe(p_endpoint)`,
+    `kasvit_vapid()` (julkinen avain), `kasvit_cal_token()`, `kasvit_cal_reset()` (vain admin). Vain service_role: `kasvit_server()` (asetukset),
+    `kasvit_set_vapid(p_public, p_private)`, `kasvit_push_targets()` (tilaukset jäseniltä, joille Kasvit yhä näkyy). `private.fi_now()` = Helsingin aika.
+  - **Ajastus:** pg_cron-tehtävä `kasvit-muistutus` `*/10 * * * *` → `net.http_post` funktiolle `{ "run": "cron" }` otsakkeella `x-kasvit-cron`
+    (arvo `private.kasvit_cfg`istä). pg_net on skeemassa `extensions`, funktiot `net.*`.
+  - `push_subs` ei ole varmuuskopiossa (laitteet tilaavat uudelleen).
+- **Edge Function `kasvit`** (`supabase/functions/kasvit/`, verify_jwt **pois**: jokainen reitti tarkistaa oikeuden itse; julkaisu
+  `deploy_edge_function` kaikilla neljällä tiedostolla): `index.ts` (Deno.serve), `server.ts` `handle(req, env, fetch, now)`, `webpush.ts`
+  (Web Push ilman kirjastoja: VAPID ES256 -JWT RFC 8292, aes128gcm-salaus RFC 8291, WebCrypto), `logic.ts` (kastelulogiikka). Reitit:
+  - `GET ?t=<avain>` → kalenteri `text/calendar` (väärä avain 404).
+  - `POST { run: "cron" }` + otsake → jokaiselle tilaukselle: aamu ikkunassa [aamu, +3 h), jos `last_morning` ≠ tänään; ilta [ilta, +2 h), jos
+    `last_evening` ≠ tänään. Rivi merkitään (PATCH) ennen lähetystä, joten päällekkäinen ajo ei lähetä kahdesti; myöhästynyttä ei lähetetä
+    ikkunan jälkeen. Vastaus 404/410 → tilaus poistetaan; 2xx → `last_ok`, `fails` 0; muu → `fails` + 1 ja `last_error`. TTL 4 h, `Topic` = tag ilman viivoja.
+  - `POST { run: "preview", at? }` + otsake → samat viestit lähettämättä (tarkistukseen).
+  - `POST { test: endpoint }` → testi-ilmoitus (endpoint on tunniste; enintään kerran 15 s:ssa, tuntematon 404).
+  - Palvelinavain ympäristöstä (`SUPABASE_SECRET_KEYS` tai `SUPABASE_SERVICE_ROLE_KEY`), ei funktion omia salaisuuksia.
+- **`logic.ts` on kopio sivun logiikasta:** `intervalOf`, `stateOf`, `forecast` (loma: pre/dry/ret) ja Tänään-lista (`renderHome`: järjestys,
+  lähtöpäivän etukäteen kasteltavat, tauko) sekä lomasuunnittelijan "Ennen lähtöä". **Kun muutat näitä kasvit.html:ssä, muuta myös `logic.ts`
+  ja julkaise funktio uudelleen** (ja päinvastoin). Listan erotin " · ", koska kasvin nimessä voi olla pilkku.
+- **Tarkistus tuotannossa:** esikatselu `select net.http_post(url := '…/functions/v1/kasvit', headers := jsonb_build_object('Content-Type',
+  'application/json', 'x-kasvit-cron', (select cron_secret from private.kasvit_cfg where id = 1)), body := '{"run":"preview","at":"2026-12-15T17:05:00Z"}')`
+  → hetken päästä `select status_code, content from net._http_response where id = <id>`. Ajot: `cron.job_run_details`. Tilaukset: `push_subs`
+  (ei endpointeja käyttäjälle).
+
 ## Tietokanta
 
 | Taulu | Sarakkeet |
@@ -105,6 +176,7 @@ Jos muutat sääntöjä, muuta kaikki ja tämä kuvaus.
   `-pk.jpg` 240×300. Metatiedot (sijainti, laite, aika) jäävät pois, koska kuva tallennetaan canvasilta uutena JPEGinä (testattu 13.12.2026). Lukusääntö "family read recipe images": `kasvit/`-polut vain `can_see('kasvit')`. Kuvat lisää muokkaaja
   sivulla (Claude ei voi ladata Storageen).
 - **Varmuuskopio:** `plants`, `plant_events` ja `plant_trips` ovat `varmuuskopioi.py`:n `TABLES`issa (13.12.2026); kuvat tulevat bucketin mukana.
+- Muistutusten taulut ja RPC:t: ks. Muistutukset.
 
 ## Clauden työtavat
 
@@ -120,15 +192,16 @@ Jos muutat sääntöjä, muuta kaikki ja tämä kuvaus.
   perusteella, vastaa käyttäjälle ja **kirjaa neuvo** `plant_events`iin (`kind = 'neuvo'`, note = lyhyt neuvo omin sanoin, `- `-rivit).
   Jos neuvo muuttaa hoitoa, päivitä kasvin kentät (esim. water_winter, window_dist, care) ja kerro mitä muutit. Ongelman
   kuvauksen voi kirjata myös `kind = 'ongelma'`.
-- Ilmoitukset eivät vielä tule puhelimeen: sivu näyttää Tänään-listan, ja keittokirjan etusivun kortti kertoo tänään kasteltavat.
+- **Muistutukset:** jos käyttäjä kertoo, ettei ilmoitus tullut, katso `push_subs` (last_morning, last_ok, fails, last_error) ja
+  `cron.job_run_details` sekä esikatselu (ks. Muistutukset → Tarkistus). Älä näytä käyttäjälle tai kirjoita repoon `private.kasvit_cfg`:n arvoja.
 - **Lepokausi** (esim. amaryllis syys–marraskuussa): sovellus ei vielä keskeytä yksittäisen kasvin muistutuksia. Kun käyttäjä pyytää,
   aseta väliaikaisesti pitkä talviväli tai kerro, että "Multa vielä kostea" siirtää muistutusta; kirjaa muutos `neuvo`-merkinnäksi.
 
 ## Sivun rakenne (kasvit.html)
 
-- Näkymät `VIEWS`: `loadView`, `authView`, `noAccessView` (osio piilotettu), `homeView`, `calView`, `tripView`, `plantView`, `editView`.
+- Näkymät `VIEWS`: `loadView`, `authView`, `noAccessView` (osio piilotettu), `homeView`, `calView`, `tripView`, `notifyView`, `plantView`, `editView`.
   Osoitteet: `#/` etusivu, `#/kalenteri` ja `#/kalenteri/<YYYY-MM>` kalenteri, `#/loma` (tuleva loma tai uusi), `#/loma/uusi`,
-  `#/loma/<id>` lomasuunnittelija, `#/kasvi/<id>` kasvi, `#/kasvi/<id>/muokkaa` ja `#/uusi` lomake (vain muokkaaja; muuten etusivulle).
+  `#/loma/<id>` lomasuunnittelija, `#/muistutukset` muistutukset (ilmoitukset ja kalenteri), `#/kasvi/<id>` kasvi, `#/kasvi/<id>/muokkaa` ja `#/uusi` lomake (vain muokkaaja; muuten etusivulle).
   Etusivun ja kalenterin yläosassa `.seg` "Tänään | Kalenteri" (`data-gocal` / `data-gohome`, vaihto korvaa historiarivin).
   `go(hash, {replace})` + `back(fallback)` + `history.state.d` kuten keittokirjassa, vierityskohta `history.state.y`.
   Yläpalkki: etusivulla logo + "Kasvit" ja keittokirjasta tultaessa (`document.referrer` → `sessionStorage kv_kk`) oikealla
@@ -191,7 +264,7 @@ Jos muutat sääntöjä, muuta kaikki ja tämä kuvaus.
   ulottuivat kortin tai näytön yli. Natiivi valitsin säilyy. Älä poista tätä sääntöä, ja anna uusille päiväkentille sama tyyli.
   `.numrow` tasaa kentät alareunaan (otsikko "Joka (päivää)" rivittyy 320 px:llä) ja alle 360 px:llä kuukausivalikoissa on pienempi
   padding, jotta "maaliskuu" mahtuu.
-- Kuvakkeet: oma pieni `ICONS` (kasvi, pisara, taimi, kostea, ruukku, muistio, varoitus, neuvo, kuva, ok, aurinko, lumi, laukku, kalenteri) samalla
+- Kuvakkeet: oma pieni `ICONS` (kasvi, pisara, taimi, kostea, ruukku, muistio, varoitus, neuvo, kuva, ok, aurinko, lumi, laukku, kalenteri, kello) samalla
   `ico()`-mallilla ja tyylillä B kuin keittokirjassa. Värit samat CSS-muuttujat; lisäksi `--leaf`, `--water`, `--warn`.
 
 ## Testaus
@@ -222,6 +295,18 @@ Jos muutat sääntöjä, muuta kaikki ja tämä kuvaus.
   (fi-FI ja en-US) kentän fontilla, `box-sizing: content-box` ja min-height 20/11 × fonttikoko. Ennen korjausta mallinnus löysi
   Lähtö/Paluu-päällekkäisyyden 320–1180 px:llä; korjauksen jälkeen 0 löydöstä (leveydet 320, 375, 390, 430, 820, 1180, vaalea ja tumma).
   Mallinnus ei korvaa oikeaa iPhonea (valitsin, arvon pystytasaus).
+- **Muistutukset** (14.12.2026): Node 22 ajaa `.ts`-tiedostot suoraan (type stripping): `logic.ts` ja `server.ts` testataan Nodessa
+  (`handle` saa korvikkeen `fetch`ille: REST-kutsut muistissa olevaan dataan, push-palvelin palauttaa 201/410/500). Testattavat: salaus
+  (purku node:cryptolla ja RFC 8291:n liitteen A testivektori), VAPID-allekirjoitus ja väitteet, Tänään-lista ja ennuste = sivun (sivun
+  funktiot ajetaan Playwrightilla samalla datalla ja verrataan: talvi, lähtöpäivä, loma, kesä), viestit, kalenteri (rivien katkaisu ≤ 75 tavua,
+  pilkun escape), reitit (403, VAPID-avainten luonti, 7.55 ei mitään, 8.05 lähettää, numero pois, otsakkeet, 410 poistaa, ei kahdesti, ilta vain
+  illan tilaajille, ei myöhästynyttä, testi + 429 + 404, kalenteri 200/404, CORS). `sw.js` Nodessa korvikkeella (`self`, `registration`,
+  `clients`). Sivu Playwrightilla: init-skripti antaa `PushManager`, `Notification`, `navigator.serviceWorker`, `setAppBadge` ja
+  `navigator.standalone` (iPhonen Koti-valikko) korvikkeina; korvikkeeseen RPC:t `kasvit_vapid` (kelvollinen 65 tavun avain base64url),
+  `kasvit_cal_token`, `am_i_admin`, `push_*`, `kasvit_cal_reset`. Testattavat: tilat (Safari-välilehti, ei tukea, estetty, ei tilattu, tilattu),
+  tilaus, asetukset, testi, lopetus, ilmoituksen napautus (service workerin viesti → `go`), kalenterin osoitteet ja kopiointi, admin/lukija,
+  uudelleentallennus, numero 2 → 1 → 0 kastellessa, Safari-välilehti ei koske numeroon, mahtuminen 320/390 vaalea ja tumma. Oikeaa
+  iPhonen push-toimitusta ei voi testata työtilassa.
 - **Kalenteri ja loma** (`t_cal.py`, 13.12.2026): fixtuurina perheen 7 kasvin asetukset, kaikki kasteltu 13.12. `intervalOf` = korvikkeen
   `plant_status` kaikilla kasveilla ja kuukausilla. Kalenterin merkit (`.cday .bd` luokka + teksti), päivän lista, kuukauden vaihto,
   Kastelin kalenterista. Loma la 19.–su 27.12.: ryhmät (5 ennen lähtöä, apua 3: pilkkulehdet 2 pv → siirto patterin läheltä 6 → 7 pv,
