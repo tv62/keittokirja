@@ -17,9 +17,9 @@ Vastaa käyttäjälle suomeksi. **Päivitä tämä tiedosto samassa commitissa, 
 - **Kuvake** (oma piirros samalla tyylillä kuin keittokirjan pata ja Kasvien tulppaani): talo, punainen katto, lämpimästi valaistut ikkunat,
   savupiippu. Lähde `koti-kuvake.svg` (valkoinen tausta) → `koti-touch-icon.png` (180), `koti-192.png`, `koti-32.png`; otsikon logo `koti.svg`
   (ilman taustaa ja varjoa, viewBox rajattu). Uudelleen: `rsvg-convert -w 1024 -h 1024 koti-kuvake.svg -o k.png` ja pienennys PIL:llä (LANCZOS).
-  **Talo suurennettu 14.12.2026** (käyttäjän toive: kuvake suuremmaksi kotinäytöllä): koko piirros 1,3-kertaiseksi (`scale(1.3)` ulommassa
-  ryhmässä), täyttää noin 83 % kuvakkeesta kuten pata ja tulppaani (aiemmin 63 %). Kuvakelinkeissä ja manifestissa `?v=2`, jottei Safari käytä
-  välimuistin vanhaa kuvaa; seuraavassa muutoksessa `?v=3`. Jo tallennettu kotivalikon pikakuvake ei päivity: poista ja lisää uudelleen.
+  **Koko: talo täyttää noin 63 % kuvakkeesta** (käyttäjän valinta 14.12.2026: kokeiltu 1,3-kertaista, noin 83 % kuten pata ja tulppaani,
+  mutta se oli liian suuri; alkuperäinen palautettiin). Kuvakelinkeissä ja manifestissa versio `?v=3`, jottei Safari käytä välimuistin
+  vanhaa kuvaa; nosta numeroa, kun kuvake muuttuu. Jo tallennettu kotivalikon pikakuvake ei päivity: poista ja lisää uudelleen.
   `koti.webmanifest` (id `koti`, start_url `koti.html`, standalone).
 - **Linkit muihin sovelluksiin:** reseptit, viikko, ostoslista, pakastin ja viinit avautuvat keittokirjaan (`keittokirja.html#/…`), kastelut ja
   loma Kasveihin. Kodista tultaessa (`document.referrer` sisältää koti.html → `sessionStorage kv_koti`) keittokirjan yläpalkissa on talokuvake
