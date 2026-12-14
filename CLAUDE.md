@@ -187,7 +187,8 @@ sovellusta, tietokantaa tai sääntöjä.** Vastaa käyttäjälle suomeksi.
     jotka näkevät viikkosuunnitelman): aikaväli 12 kk / Koko historia (muistetaan laitteella); ruudut ateriaa viikkosuunnitelmassa · eri
     reseptiä · uutta reseptiä kokeiltu (historian aikana keittokirjaan lisätty ja tehty) · aterioista tähteitä %; **Mistä ateriat tulevat**
     (9.12.2026: taulukko Lounaat / Päivälliset / Kaikki, osuudet riveittäin Resepti · Tähteet · Valmisruoka · Oma merkintä · Syöty muualla;
-    jokainen lounas ja päivällinen historian alusta eiliseen, **tyhjä ateria = syöty muualla**, koska käyttäjä ei merkitse ulkona syötyjä);
+    jokainen lounas ja päivällinen historian alusta eiliseen, **tyhjä ateria = syöty muualla**, koska käyttäjä ei merkitse ulkona syötyjä;
+    taulukko alkaa aikaisintaan 11.11.2026 (viikkosuunnitelman käyttöönotto), vaikka sitä aiempia aterioita lisättäisiin jälkikäteen, 14.12.2026);
     Eniten tehdyt (10, valmistuskerrat; valmisruoat tavallisina riveinä merkillä "valmisruoka", omat merkinnät harmaina; reseptin nimi avaa
     reseptin), Pääraaka-aineet (kala, kana, liha, poro, kasvis, muu tagien mukaan; valmisruoat mukana), Kuukausittain-taulukko (ateriat,
     valmisruoat jos niitä on, pääraaka-aineet; uusin ensin) ja päivällisten keskimääräinen valmistusaika arkena / viikonloppuna (ei valmisruokia).
@@ -1039,7 +1040,7 @@ Jokaisella näkymällä on oma `#/`-osoite, joten iPhonen pyyhkäisy taaksepäin
   valmistusajat `.stlist.sttimes` (päivällinen, `prep_minutes`, ma–pe / la–su). Uudet = `added_on` ≥ max(aikavälin alku, `HISTORY_START`) ja
   valmistettu `added_on`-päivänä tai myöhemmin. `#stBack` → `back(weekHash(planWeek))`. Valmisruoat (9.12.2026): `rOf` löytää myös ne
   (`readyById`), eivät kuulu "eri reseptiä" -lukuun, Eniten tehdyissä `.rmtag`, kuukausitaulukossa sarake Valmisruoat (vain jos niitä on).
-  **Mistä ateriat tulevat** `srcTable(rows, from)` ruutujen jälkeen: päivät max(aikavälin alku, `histRows[0].day`)…eilen, jokainen lounas ja
+  **Mistä ateriat tulevat** `srcTable(rows, from)` ruutujen jälkeen: päivät max(aikavälin alku, `histRows[0].day`, `HISTORY_START`)…eilen, jokainen lounas ja
   päivällinen luokitellaan `srcOf(rivit)` (`SRC`: resepti > pakaste (9.12.2026: `freezer_id` ja ei valmisruoka) > tähteet > valmis > oma; ei rivejä =
   muualla), `table.sttab.stsrc` (osuudet %, viimeinen rivi `.sttot` = aterioiden määrä; tyhjät luokat piilossa). `loadMealHistory` hakee myös `freezer_id`.
 - **Pakastin** (osio `pakastin`, 9.12.2026; oma JS-osio ennen "Käynnistys"): tila `freezer` (freezer_items, `fzQuery()` `loadAll()`issa;

@@ -6173,8 +6173,9 @@
     return "oma";
   }
   function srcTable(rows, from) {
+    // Alku aikaisintaan HISTORY_START: jälkikäteen lisätty aiempi ateria ei saa tehdä sitä edeltävistä tyhjistä aterioista "syöty muualla".
     const first = histRows[0]?.day, end = addDays(todayIso(), -1); if (!first) return "";
-    const start = from > first ? from : first; if (start > end) return "";
+    const start = [from, first, HISTORY_START].reduce((a, b) => a > b ? a : b); if (start > end) return "";
     const bySlot = new Map();
     for (const x of rows) { const k = x.day + "|" + x.meal; if (!bySlot.has(k)) bySlot.set(k, []); bySlot.get(k).push(x); }
     const cnt = { lounas: {}, paivallinen: {} }; let days = 0;
