@@ -3,8 +3,9 @@
 //  POST {run:"cron"}  + x-kasvit-cron         → aamu- ja iltailmoitukset (pg_cron 10 min välein)
 //  POST {run:"preview", at?} + x-kasvit-cron  → samat viestit näytettäväksi, ei lähetetä (tarkistukseen)
 //  POST {test:<endpoint>}                     → testi-ilmoitus laitteelle (laitteen osoite on tunniste, enintään 1 / 15 s)
+//  POST {today:true} + käyttäjän tunnus      → Koti-sovelluksen kasvikortti (Tänään-lista käyttäjän oikeuksilla: RLS rajaa)
 // Tiedot luetaan palvelimen avaimella (service_role); salaisuudet ovat tietokannassa (private.kasvit_cfg, ks. KASVIT.md).
-import { addDays, eveningMsgs, fiNow, icsFeed, makeModel, minutesOf, morningMsgs, testMsg, type Msg } from "./logic.ts";
+import { addDays, eveningMsgs, fiNow, icsFeed, makeModel, minutesOf, morningMsgs, testMsg, todayView, type Msg } from "./logic.ts";
 import { generateVapid, sendPush, type Vapid } from "./webpush.ts";
 
 type Env = Record<string, string | undefined>;
@@ -21,6 +22,12 @@ function same(a: string, b: string) {
   return d === 0;
 }
 
+// Selaimen julkinen avain (vain, jos pyynnöstä puuttuu apikey-otsake)
+function publicKey(env: Env) {
+  try { const k = JSON.parse(env.SUPABASE_PUBLISHABLE_KEYS || "{}"); const v = Object.values(k)[0]; if (typeof v === "string" && v) return v; } catch { /* ei */ }
+  return env.SUPABASE_ANON_KEY || "";
+}
+
 function serviceKey(env: Env) {
   try { const k = JSON.parse(env.SUPABASE_SECRET_KEYS || "{}"); const v = Object.values(k)[0]; if (typeof v === "string" && v) return v; } catch { /* ei uusia avaimia */ }
   return env.SUPABASE_SERVICE_ROLE_KEY || env.SUPABASE_SECRET_KEY || "";
@@ -30,15 +37,45 @@ export async function handle(req: Request, env: Env, f: typeof fetch = fetch, no
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
   const base = env.SUPABASE_URL, key = serviceKey(env);
   if (!base || !key) return json({ error: "palvelimen asetukset puuttuvat" }, 500);
-  const H: Record<string, string> = { apikey: key, "Content-Type": "application/json" };
-  if (key.startsWith("eyJ")) H.Authorization = `Bearer ${key}`;
-  const rest = async (path: string, init: RequestInit = {}) => {
+  // REST-kutsut annetuilla otsakkeilla: palvelimen avain (ajastus, testi, kalenteri) tai käyttäjän oma tunnus (today)
+  const mkRest = (H: Record<string, string>) => async (path: string, init: RequestInit = {}) => {
     const r = await f(`${base}/rest/v1/${path}`, { ...init, headers: { ...H, ...(init.headers as Record<string, string> || {}) } });
     const t = await r.text();
-    if (!r.ok) throw new Error(`${path.split("?")[0]} ${r.status} ${t.slice(0, 200)}`);
+    if (!r.ok) throw Object.assign(new Error(`${path.split("?")[0]} ${r.status} ${t.slice(0, 200)}`), { status: r.status });
     return t ? JSON.parse(t) : null;
   };
+  const H: Record<string, string> = { apikey: key, "Content-Type": "application/json" };
+  if (key.startsWith("eyJ")) H.Authorization = `Bearer ${key}`;
+  const rest = mkRest(H);
   const rpc = (name: string, args: unknown = {}) => rest(`rpc/${name}`, { method: "POST", body: JSON.stringify(args) });
+  const modelWith = async (rs: ReturnType<typeof mkRest>, today: string) => {
+    const [plants, status, trips] = await Promise.all([
+      rs("plants?select=*&archived_on=is.null&order=name"),
+      rs("rpc/plant_status", { method: "POST", body: JSON.stringify({ p_today: today }) }),
+      rs(`plant_trips?select=id,depart,return_day,pause&return_day=gte.${addDays(today, -1)}&order=depart`),
+    ]);
+    return makeModel(plants, status, trips, today);
+  };
+
+  let body: Record<string, unknown> = {};
+  if (req.method === "POST") try { body = await req.json(); } catch { /* tyhjä */ }
+
+  // Koti-sovelluksen kasvikortti: haetaan käyttäjän omalla tunnuksella, joten näkyvyys ja oikeudet ovat samat kuin sivuilla
+  if (req.method === "POST" && body.today === true) {
+    const auth = req.headers.get("authorization") || "", ukey = req.headers.get("apikey") || publicKey(env);
+    if (!/^Bearer\s+\S+$/.test(auth) || !ukey) return json({ error: "Kirjaudu sisään." }, 401);
+    const ur = mkRest({ apikey: ukey, Authorization: auth, "Content-Type": "application/json" });
+    try {
+      const today = fiNow(now).date;
+      const [m, done] = await Promise.all([modelWith(ur, today),
+        ur(`plant_events?select=plant_id,kind&day=eq.${today}&kind=in.(kastelu,lannoitus)`)]);
+      return json(todayView(m, done));
+    } catch (e) {
+      const st = (e as { status?: number }).status;
+      if (st === 401 || st === 403) return json({ error: "Kirjaudu sisään." }, 401);
+      throw e;
+    }
+  }
   const patchSub = (id: string, patch: Record<string, unknown>) =>
     rest(`push_subs?id=eq.${id}`, { method: "PATCH", body: JSON.stringify(patch), headers: { Prefer: "return=minimal" } });
 
@@ -51,14 +88,7 @@ export async function handle(req: Request, env: Env, f: typeof fetch = fetch, no
   }
   const vapid: Vapid = { publicKey: cfg.vapid_public, privateJwk: cfg.vapid_private, sub: VAPID_SUB };
 
-  const model = async (today: string) => {
-    const [plants, status, trips] = await Promise.all([
-      rest("plants?select=*&archived_on=is.null&order=name"),
-      rpc("plant_status", { p_today: today }),
-      rest(`plant_trips?select=id,depart,return_day,pause&return_day=gte.${addDays(today, -1)}&order=depart`),
-    ]);
-    return makeModel(plants, status, trips, today);
-  };
+  const model = (today: string) => modelWith(rest, today);
   type Sub = { id: string; endpoint: string; p256dh: string; auth: string; badge: boolean; fails: number };
   const deliver = async (s: Sub, m: Msg) => {
     const data = { ...m, badge: m.badge === undefined ? undefined : s.badge ? m.badge : null };
@@ -79,8 +109,6 @@ export async function handle(req: Request, env: Env, f: typeof fetch = fetch, no
       "Content-Disposition": 'inline; filename="kasvit.ics"' } });
   }
   if (req.method !== "POST") return json({ error: "method" }, 405);
-  let body: Record<string, unknown> = {};
-  try { body = await req.json(); } catch { /* tyhjä */ }
 
   // Testi-ilmoitus laitteelle
   if (typeof body.test === "string") {

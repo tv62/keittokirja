@@ -3,7 +3,7 @@
 // Päivät ovat "YYYY-MM-DD"-merkkijonoja; laskenta UTC-päivinä, joten kesäaika ei vaikuta.
 
 export type Plant = {
-  id: string; name: string; room?: string | null; archived_on?: string | null;
+  id: string; name: string; room?: string | null; archived_on?: string | null; water_tip?: string | null;
   water_summer: number; water_winter: number; water_adj?: number | string | null;
   near_heat?: boolean | null; window_dir?: string | null; window_dist?: string | null;
   fert_days?: number | null; fert_from: number; fert_to: number;
@@ -115,7 +115,27 @@ export function makeModel(plantsIn: Plant[], status: Status[], trips: Trip[], to
     }
     return { t, pre };
   }
-  return { plants, stat, today, stateOf, forecast, todayList: today_, tripTomorrow };
+  return { plants, stat, today, trips, stateOf, forecast, todayList: today_, tripTomorrow };
+}
+
+// Koti-sovelluksen kasvikortti: Tänään-lista (sama kuin kasvit.html), tänään tehdyt ja käynnissä oleva tai seuraava loma.
+// done = tämän päivän plant_events-rivit (kastelu, lannoitus).
+export function todayView(m: Model, done: { plant_id: string; kind: string }[]) {
+  const T = m.todayList(), byId = new Map(m.plants.map((p) => [p.id, p])), dm = new Map<string, string[]>();
+  for (const e of done) {
+    if (!byId.has(e.plant_id)) continue;
+    const k = dm.get(e.plant_id) || [];
+    if (!k.includes(e.kind)) k.push(e.kind);
+    dm.set(e.plant_id, k);
+  }
+  const next = m.trips.filter((t) => t.return_day > m.today).sort((a, b) => a.depart.localeCompare(b.depart))[0] || null;
+  return {
+    today: m.today, plants: m.plants.length, paused: T.paused, departToday: T.departToday, returnToday: !!T.returnToday,
+    trip: next ? { id: next.id, depart: next.depart, return_day: next.return_day, pause: next.pause !== false } : null,
+    due: T.due.map((x) => ({ id: x.p.id, name: x.p.name, room: x.p.room || null, late: x.late, nohist: x.nohist, fert: x.fert,
+      pre: !!x.pre, tip: x.p.water_tip || null })),
+    done: [...dm].map(([id, kinds]) => ({ id, name: byId.get(id)!.name, kinds })).sort((a, b) => a.name.localeCompare(b.name, "fi")),
+  };
 }
 
 // ---------- Ilmoitusten tekstit ----------

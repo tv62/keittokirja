@@ -688,6 +688,7 @@
   .chip.ico .ic { width: 1.35em; height: 1.35em; }
   .chip:not(.ico) > .ic { margin-right: .35em; }
   header .gear .ic { width: 1.05em; height: 1.05em; display: block; }
+  header a.gear { display: inline-flex; align-items: center; justify-content: center; color: var(--muted); } /* Koti-linkki (Koti-sovelluksesta tultaessa) */
   .ticons .ic { width: 1.05em; height: 1.05em; vertical-align: -.2em; }
   .pstar .ic { width: .9em; height: .9em; vertical-align: -.1em; color: var(--muted); }
   /* Uusi = ei vielä kokeiltu (tagi "uusi") */
@@ -989,6 +990,7 @@
     <button id="hBack" class="link" type="button"></button>
     <h1><button id="titleBtn" type="button" aria-label="Keittokirja – etusivulle"><img class="logo" src="pata.svg" alt="" width="58" height="32"><span class="ttl">Keittokirja</span></button></h1>
     <div class="hbtns">
+      <a id="kotiLink" class="link gear hidden" href="koti.html" aria-label="Koti" title="Koti"><span class="ici" data-ic="koti"></span></a>
       <button id="adminBtn" class="link gear hidden" aria-label="Hallinta" title="Hallinta"><span class="ici" data-ic="asetukset"></span></button>
       <button id="logoutBtn" class="link hidden">Kirjaudu ulos</button>
     </div>
@@ -1730,6 +1732,9 @@
     return `<svg class="ic${cls ? " " + cls : ""}" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="${st === "D" ? 1.35 : 1.6}" stroke-linecap="round" stroke-linejoin="round">${s}</svg>`;
   }
   for (const el of document.querySelectorAll("[data-ic]")) el.innerHTML = ico(el.dataset.ic); // sivun kiinteät kuvakkeet
+  // Koti-sovelluksesta (koti.html) tultaessa yläpalkissa talo-linkki takaisin (14.12.2026); muistetaan istunnon ajan
+  try { if (/koti\.html/.test(document.referrer)) sessionStorage.setItem("kv_koti", "1"); } catch {}
+  try { $("kotiLink").classList.toggle("hidden", sessionStorage.getItem("kv_koti") !== "1"); } catch {}
   const CAT_ICON = { arkiruoka: "pata", viikonloppuherkut: "kuohu", grilli: "grilli", vauvanruoat: "vauva" };
   // Etusivun osiot, jotka admin voi piilottaa käyttäjältä (private.family_members.hidden_sections, RLS estää datan).
   const SECTIONS = [["arkiruoka", "pata", "Arki"], ["viikonloppuherkut", "kuohu", "Viikonloppu"], ["grilli", "grilli", "Grilli"],

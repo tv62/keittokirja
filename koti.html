@@ -1,0 +1,837 @@
+<!doctype html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Koti">
+<meta name="theme-color" content="#f6f1e9">
+<title>Koti</title>
+<link rel="apple-touch-icon" href="koti-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="koti-192.png">
+<link rel="icon" type="image/png" sizes="32x32" href="koti-32.png">
+<link rel="manifest" href="koti.webmanifest">
+<style>
+  /* Värit ja perustyylit kuten keittokirjassa ja Kasveissa, jotta sovellukset tuntuvat samalta */
+  :root {
+    --bg: #f6f1e9; --card: #fffdf9; --ink: #2b2420; --muted: #7a6d63; --line: #e6ddd0; --accent: #b5502f; --accent-ink: #ffffff;
+    --chip: #efe5d7; --danger: #a3261b; --leaf: #3f6b2b; --leafbg: #e6f0dc; --water: #2c6a9e; --waterbg: #e5f0f9;
+    --warn: #8a5a00; --warnbg: #fbeecb; --sun: #e3a21a; --briefbg: #fbf3e4;
+    --ic-red: #c8321f; --ic-red2: #a9241a; --ic-wine: #9b1f2c;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #1b1816; --card: #252120; --ink: #f1e9df; --muted: #a8998c; --line: #3a3330; --accent: #e07a55; --accent-ink: #1b1816;
+      --chip: #332d29; --danger: #ef6b5e; --leaf: #a9d18e; --leafbg: #223019; --water: #9ccaf0; --waterbg: #1d2a36;
+      --warn: #f0c35a; --warnbg: #3a2f14; --sun: #f2c14e; --briefbg: #2c2620;
+      --ic-red: #d9442d; --ic-red2: #b8331f; --ic-wine: #b52a3b; }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { background: var(--bg); color: var(--ink); font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); overflow-wrap: break-word; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 16px; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 10px 0 6px; min-height: 44px; }
+  h1 { font-family: Georgia, "Times New Roman", serif; font-size: 1.7rem; margin: 0; font-weight: 600; flex: none; }
+  h1 button { font: inherit; color: inherit; background: none; border: none; padding: 0; cursor: pointer; text-align: left; white-space: nowrap; }
+  h1 .logo { height: 1.25em; width: auto; vertical-align: -0.22em; margin-right: .3em; }
+  #hBack { white-space: nowrap; min-height: 44px; padding: 4px 6px 4px 0; font-size: 1rem; }
+  body.sub h1 .ttl { display: none; }
+  body.sub h1 .logo { margin-right: 0; }
+  header .gear { min-width: 44px; min-height: 44px; padding: 0; display: inline-flex; align-items: center; justify-content: center; color: var(--muted); }
+  header .gear .ic { width: 1.45em; height: 1.45em; }
+  h2 { font-family: Georgia, serif; font-size: 1.5rem; margin: 0 0 8px; }
+  h3 { font-size: .8rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 0 0 8px; display: flex; align-items: center; gap: 6px; }
+  h3 .ic { width: 1.35em; height: 1.35em; }
+  button, .btn { font: inherit; border: 1px solid var(--line); background: var(--card); color: var(--ink); padding: 9px 14px; border-radius: 10px; cursor: pointer; }
+  button.primary, .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+  button.link { border: none; background: none; color: var(--muted); padding: 6px; }
+  button:disabled { opacity: .6; cursor: default; }
+  input, select { font: inherit; width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--ink); }
+  label { display: block; font-size: .9rem; color: var(--muted); margin: 14px 0 4px; }
+  label.check { display: flex; align-items: center; gap: 10px; color: var(--ink); font-size: 1rem; min-height: 44px; margin: 4px 0 0; }
+  label.check input { width: 22px; height: 22px; margin: 0; flex: none; accent-color: var(--accent); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; margin: 0 0 12px; }
+  .muted { color: var(--muted); }
+  .center { text-align: center; }
+  .hint { font-size: .88rem; color: var(--muted); margin: 8px 0 0; }
+  .msg { padding: 10px 12px; border-radius: 10px; background: var(--chip); margin: 12px 0; font-size: .92rem; }
+  .msg.err { color: var(--danger); }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 20px; }
+  .hidden { display: none !important; }
+  .nw { white-space: nowrap; }
+  .ic { width: 1.2em; height: 1.2em; flex: none; display: inline-block; vertical-align: -.26em; }
+  .foot { margin: 22px 0 8px; text-align: center; font-size: .85rem; color: var(--muted); }
+  a { color: inherit; }
+  a.more { display: inline-flex; align-items: center; gap: 4px; min-height: 40px; color: var(--muted); font-size: .9rem; text-decoration: none; margin-top: 4px; }
+
+  /* Päivä ja katsaus */
+  .hday { margin: 0 0 12px; color: var(--muted); font-size: .95rem; }
+  .hday b { color: var(--ink); font-weight: 600; }
+  .brief { background: var(--briefbg); border-color: color-mix(in srgb, var(--accent) 22%, var(--line)); }
+  .brief .bh { font-family: Georgia, serif; font-size: 1.25rem; font-weight: 600; margin: 0 0 6px; }
+  .brief p { margin: 0; font-size: 1rem; line-height: 1.5; }
+  .bl { display: flex; gap: 10px; align-items: flex-start; padding: 5px 0; }
+  .bl > .ic { width: 1.4em; height: 1.4em; margin-top: 1px; color: var(--muted); }
+  .bl > span { flex: 1; min-width: 0; }
+
+  /* Sää */
+  .wnow { display: flex; align-items: center; gap: 12px; }
+  .wnow .wbig .ic { width: 58px; height: 58px; }
+  .wnow .wt { font-size: 2.6rem; font-weight: 300; line-height: 1; letter-spacing: -.02em; }
+  .wnow .wd { flex: 1; min-width: 0; }
+  .wnow .wd b { display: block; font-size: 1.05rem; }
+  .wnow .wd small { display: block; color: var(--muted); font-size: .88rem; }
+  .hours { display: flex; gap: 2px; overflow-x: auto; margin: 12px -6px 0; padding: 0 6px 4px; scrollbar-width: thin; -webkit-overflow-scrolling: touch; }
+  .hr { flex: none; width: 50px; text-align: center; padding: 6px 0; border-radius: 10px; font-size: .85rem; }
+  .hr .h { color: var(--muted); display: block; }
+  .hr .ic { width: 28px; height: 28px; display: block; margin: 2px auto; }
+  .hr .t { font-weight: 600; display: block; }
+  .hr .p { color: var(--water); font-size: .75rem; display: block; min-height: 1.1em; }
+  .days { margin-top: 10px; border-top: 1px solid var(--line); }
+  .dayr { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--line); font-size: .95rem; }
+  .dayr:last-child { border-bottom: none; }
+  .dayr .ic { width: 28px; height: 28px; }
+  .dayr .dn b { display: block; font-weight: 600; }
+  .dayr .dn small { display: block; color: var(--muted); font-size: .84rem; line-height: 1.3; }
+  .dayr .dtmp { text-align: right; white-space: nowrap; }
+  .dayr .dtmp .lo { color: var(--muted); }
+  .dayr .dtmp .pp { display: block; font-size: .75rem; color: var(--water); }
+  .wsun { display: flex; align-items: center; gap: 6px; margin: 10px 0 0; font-size: .86rem; color: var(--muted); }
+  .wsun .ic { color: var(--sun); }
+  .wsrc { font-size: .75rem; color: var(--muted); margin: 6px 0 0; }
+  .wsrc a { color: var(--muted); }
+
+  /* Ateriat */
+  .mday + .mday { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+  .mday .mdh { font-weight: 600; font-size: .95rem; margin: 0 0 4px; }
+  .mrow { display: grid; grid-template-columns: 6.6em minmax(0, 1fr); gap: 8px; padding: 4px 0; align-items: baseline; }
+  .mrow .ml { color: var(--muted); font-size: .9rem; }
+  .mrow .mi > * { display: block; }
+  .mrow .mi a { text-decoration: none; font-weight: 600; min-height: 32px; display: flex; align-items: center; gap: 6px; }
+  .mrow .mi a .chev { color: var(--muted); font-weight: 400; }
+  .mrow .mi .mt { font-weight: 600; }
+  .mrow .mi small { color: var(--muted); font-size: .84rem; margin-top: -2px; }
+  .mrow .none { color: var(--muted); }
+
+  /* Kasvit */
+  .prow { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-top: 1px solid var(--line); }
+  .prow:first-of-type { border-top: none; }
+  .prow .pb { flex: 1; min-width: 0; }
+  .prow .pn { font-weight: 600; }
+  .prow .room { color: var(--muted); font-size: .86rem; font-weight: 400; }
+  .prow small { display: block; font-size: .86rem; color: var(--muted); }
+  .prow small.late { color: var(--accent); font-weight: 600; }
+  .prow .wb { display: flex; flex-direction: column; align-items: flex-end; gap: 0; flex: none; }
+  .prow .wb .primary { min-height: 44px; display: inline-flex; align-items: center; gap: 4px; padding: 8px 12px; font-size: .95rem; }
+  .prow .wb .link { font-size: .82rem; min-height: 32px; padding: 2px 4px; }
+  .fpill { display: inline-flex; align-items: center; gap: 3px; padding: 0 8px 0 6px; border-radius: 999px; font-size: .78rem; font-weight: 600;
+    color: var(--leaf); background: var(--leafbg); white-space: nowrap; }
+  .pdone { font-size: .9rem; color: var(--muted); margin: 8px 0 0; display: flex; gap: 6px; align-items: flex-start; }
+  .pdone .ic { color: var(--leaf); margin-top: 2px; }
+  .away { padding: 10px 12px; border-radius: 12px; background: var(--warnbg); font-size: .95rem; }
+  .away b { display: block; }
+
+  /* Huomiot */
+  .note { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; border-top: 1px solid var(--line); text-decoration: none; min-height: 44px; }
+  .note:first-of-type { border-top: none; }
+  .note > .ic { margin-top: 2px; width: 1.35em; height: 1.35em; }
+  .note .nb { flex: 1; min-width: 0; }
+  .note .nb b { display: block; font-weight: 600; font-size: .95rem; }
+  .note .nb span { font-size: .9rem; color: var(--muted); }
+  .note .chev { color: var(--muted); align-self: center; }
+  .dot { display: inline-block; width: .55em; height: .55em; border-radius: 50%; margin-right: 4px; vertical-align: .05em; }
+  .dot.soon { background: var(--sun); }
+  .dot.over { background: var(--danger); }
+
+  /* Pikalinkit */
+  .links { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0 0 12px; }
+  .links a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 74px; padding: 8px 4px;
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px; text-decoration: none; font-size: .85rem; text-align: center; }
+  .links a .ic { width: 28px; height: 28px; }
+
+  /* Asetukset */
+  .locform { display: flex; gap: 8px; margin-top: 6px; }
+  .locform input { flex: 1; min-width: 0; }
+  .locform button { flex: none; }
+  .locres { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+  .locres button { text-align: left; min-height: 44px; }
+  .locres button small { color: var(--muted); }
+
+  .toast { position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 70;
+    width: max-content; max-width: 92vw; padding: 10px 16px; border-radius: 12px; background: var(--ink); color: var(--bg);
+    font-size: .92rem; box-shadow: 0 6px 20px rgba(0,0,0,.25); pointer-events: none; }
+  .toast.err { background: var(--danger); color: #fff; }
+  .toast.act { pointer-events: auto; display: flex; align-items: center; gap: 12px; padding: 6px 8px 6px 16px; }
+  .toast.act > span { flex: 1; min-width: 0; }
+  .tundo { flex: none; min-height: 40px; margin: 0; padding: 6px 14px; border-radius: 10px; font-weight: 700; color: inherit;
+    background: transparent; border: 1.5px solid color-mix(in srgb, currentColor 55%, transparent); }
+
+  @media (min-width: 760px) {
+    .wrap { max-width: 1100px; }
+    .kgrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 16px; align-items: start; }
+    .links { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <button id="hBack" class="link hidden" type="button">← Koti</button>
+    <h1><button id="titleBtn" type="button" aria-label="Koti – etusivulle"><img class="logo" src="koti.svg" alt="" width="32" height="32"><span class="ttl">Koti</span></button></h1>
+    <button id="setBtn" class="link gear hidden" type="button" aria-label="Asetukset" title="Asetukset"></button>
+  </header>
+
+  <section id="loadView">
+    <p class="muted center">Ladataan…</p>
+  </section>
+
+  <!-- Kirjautuminen: sama tunnus kuin keittokirjassa -->
+  <section id="authView" class="card hidden">
+    <h2 id="authTitle">Kirjaudu sisään</h2>
+    <p class="muted">Kirjaudu samalla tunnuksella kuin keittokirjaan.</p>
+    <form id="authForm">
+      <label for="email">Sähköposti</label>
+      <input id="email" type="email" autocomplete="email" required>
+      <label for="password">Salasana</label>
+      <input id="password" type="password" autocomplete="current-password" minlength="8" required>
+      <div class="actions">
+        <button class="primary" type="submit" id="authSubmit">Kirjaudu</button>
+        <button class="link" type="button" id="authToggle">Ensimmäinen kerta? Luo tunnus</button>
+      </div>
+    </form>
+    <div id="authMsg" class="msg hidden"></div>
+  </section>
+
+  <section id="noAccessView" class="hidden">
+    <div class="msg">Tunnuksellasi ei ole vielä pääsyä. Ylläpitäjä voi lisätä sinut keittokirjan Hallinta-sivulla.</div>
+    <p class="foot"><button class="link" data-logout="1">Kirjaudu ulos</button></p>
+  </section>
+
+  <!-- Etusivu: päivä, katsaus, sää, ateriat, kastelut, huomiot, pikalinkit -->
+  <section id="homeView" class="hidden">
+    <p id="hDay" class="hday"></p>
+    <div id="homeMsg" class="msg hidden"></div>
+    <div class="kgrid">
+      <div class="kcol">
+        <div id="brief"></div>
+        <div id="weather"></div>
+      </div>
+      <div class="kcol">
+        <div id="meals"></div>
+        <div id="plantsBox"></div>
+        <div id="notes"></div>
+        <nav id="links" class="links" aria-label="Pikalinkit"></nav>
+      </div>
+    </div>
+    <p class="foot" id="updTxt"></p>
+  </section>
+
+  <!-- Asetukset: sään paikkakunta (muokkaajat) ja tämän laitteen asetukset -->
+  <section id="setView" class="hidden">
+    <h2>Asetukset</h2>
+    <div class="card">
+      <h3>Sään paikkakunta</h3>
+      <p id="locNow" style="margin:0"></p>
+      <form id="locForm" class="locform hidden">
+        <input id="locIn" type="search" placeholder="Paikkakunta, esim. Tampere" autocomplete="off" aria-label="Paikkakunta">
+        <button class="primary" type="submit" id="locBtn">Hae</button>
+      </form>
+      <div id="locRes" class="locres"></div>
+      <p id="locHint" class="hint"></p>
+    </div>
+    <div class="card">
+      <h3>Tämä laite</h3>
+      <label class="check"><input type="checkbox" id="awake"> Pidä näyttö päällä, kun Koti on auki</label>
+      <p class="hint">Esimerkiksi keittiön iPadille. Tiedot päivittyvät itsestään 10 minuutin välein.</p>
+      <p id="awakeMsg" class="hint hidden"></p>
+    </div>
+    <p class="foot"><button class="link" data-logout="1">Kirjaudu ulos</button></p>
+  </section>
+</div>
+<div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+  // Koti (14.12.2026): kodin hallintapaneeli. Sama Supabase-projekti, kirjautuminen ja jäsenet kuin keittokirjassa ja Kasveissa.
+  // Kokoaa päivän: katsaus, sää (Open-Meteo), ateriat (viikkosuunnitelma), kastelut (Kasvit-palvelinfunktio), pakastimen ja kellarin
+  // huomiot. Jokainen osa näkyy vain, jos sen osio on käyttäjälle avattu (RLS). Kuvaus: KOTI.md.
+  const SUPABASE_URL = "https://uzeaweqwthoofbmodutf.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_B9rpC9YrWJjWS1CeNF9nBg_V0utR7sg";
+  const FN_URL = `${SUPABASE_URL}/functions/v1/kasvit`;
+  const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  // ---------- Kuvakkeet (sama data- ja piirrosmalli kuin keittokirjan ICONS, tyyli B; säällä omat sävyt) ----------
+  const CLOUD = "M6.5 18A3.5 3.5 0 1 1 7 11.04A5 5 0 1 1 17 11.04A3.5 3.5 0 1 1 17.5 18Z";        // pilvi
+  const CLOUD_HI = "M6.5 14A3.5 3.5 0 1 1 7 7.04A5 5 0 1 1 17 7.04A3.5 3.5 0 1 1 17.5 14Z";      // pilvi ylempänä (sade, lumi)
+  const CLOUD_SM = "M10.2 19.4A2.8 2.8 0 1 1 10.6 13.83A4 4 0 1 1 18.6 13.83A2.8 2.8 0 1 1 19 19.4Z"; // pieni pilvi (puolipilvinen)
+  const SUN_SM = ["M8 3.4V2", "M3.4 8H2", "M4.75 4.75 3.75 3.75", "M11.25 4.75l1-1", "M4.75 11.25l-1 1", "M12.6 8H14", "M8 12.6V14"];
+  const ICONS = {
+    "koti":{"p":[["M5.5 10.2 12 4.5l6.5 5.7v9.3a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1Z","cream"],["M10 20.5v-5.5h4v5.5","wood"]],"l":["M3.5 11.8 12 4.4l8.5 7.4"]},
+    "pata":{"p":[["M4.5 12h15v4.5a3.5 3.5 0 0 1-3.5 3.5H8a3.5 3.5 0 0 1-3.5-3.5Z","red"],["M3.8 12c.5-3 3.8-4.6 8.2-4.6s7.7 1.6 8.2 4.6Z","red2"],["M10.6 7.4v-.9a1.4 1.4 0 0 1 2.8 0v.9","steel"]],"l":["M4.5 14H2.8","M19.5 14h1.7"]},
+    "viikko":{"p":[["M3 7.5A2.5 2.5 0 0 1 5.5 5h13A2.5 2.5 0 0 1 21 7.5v11A2.5 2.5 0 0 1 18.5 21h-13A2.5 2.5 0 0 1 3 18.5Z","cream"],["M3 10V7.5A2.5 2.5 0 0 1 5.5 5h13A2.5 2.5 0 0 1 21 7.5V10Z","red"]],"l":["M8 3v4","M16 3v4"],"d":[[8,14],[12,14],[16,14],[8,17.5],[12,17.5]]},
+    "viini":{"p":[["M7 3h10c0 6-1 9.5-5 9.5S7 9 7 3Z","glass"],["M7.3 6.5h9.4c-.3 3.5-1.7 6-4.7 6s-4.4-2.5-4.7-6Z","wine"]],"l":["M12 12.5v7","M8.5 20.5h7"]},
+    "ostos":{"p":[["M6 7h14.5L18 15.5H7.5Z","orange"]],"l":["M2.5 4H5l2.5 11.5H18"],"c":[[9,19.5,1.4],[17,19.5,1.4]]},
+    "pakastin":{"p":[["M12 9.4L9.75 10.7V13.3L12 14.6L14.25 13.3V10.7Z","blue"]],"l":["M12 9.4V2.8","M9.8 4.1 12 6.4l2.2-2.3","M9.75 10.7 4 7.4","M6.26 6.14l.89 3.06-3.09.76","M9.75 13.3 4 16.6","M4.06 14.04l3.09.76-.89 3.06","M12 14.6v6.6","M9.8 19.9 12 17.6l2.2 2.3","M14.25 13.3 20 16.6","M17.74 17.86l-.89-3.06 3.09-.76","M14.25 10.7 20 7.4","M19.94 9.96l-3.09-.76.89-3.06"]},
+    "kasvi":{"p":[["M7 13.5h10l-1.3 6.3a1.5 1.5 0 0 1-1.5 1.2H9.8a1.5 1.5 0 0 1-1.5-1.2Z","orange"],["M12 11.5c0-3.4-2.4-5.4-6.2-5.4 0 3.4 2.4 5.4 6.2 5.4Z","green"],["M12 9.8c0-3.8 2.4-6.3 6.6-6.3 0 4.2-2.4 6.3-6.6 6.3Z","green"]],"l":["M6 13.5h12","M12 13.5V9.8"]},
+    "pisara":{"p":[["M12 3.5c-3 4-5.5 7.2-5.5 10.2a5.5 5.5 0 0 0 11 0C17.5 10.7 15 7.5 12 3.5Z","blue"]],"l":["M9.3 14.2a2.8 2.8 0 0 0 2.4 2.6"]},
+    "taimi":{"p":[["M12 13.5c0-3.5-2.5-5.5-6.5-5.5 0 3.5 2.5 5.5 6.5 5.5Z","green"],["M12 11c0-4 2.5-6.5 7-6.5 0 4.5-2.5 6.5-7 6.5Z","green"]],"l":["M12 20.5V11","M7 20.5h10"]},
+    "laukku":{"p":[["M3.5 8.5a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2Z","wood"]],"l":["M9 6.5V5a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 5v1.5","M3.5 12h17"]},
+    "ok":{"l":["M5 12.5l4.5 4.5L19 7.5"]},
+    "asetukset":{"p":[["M18.95 10.14L21.06 10.4L21.06 13.6L18.95 13.86L18.24 15.6L19.54 17.28L17.28 19.54L15.6 18.24L13.86 18.95L13.6 21.06L10.4 21.06L10.14 18.95L8.4 18.24L6.72 19.54L4.46 17.28L5.76 15.6L5.05 13.86L2.94 13.6L2.94 10.4L5.05 10.14L5.76 8.4L4.46 6.72L6.72 4.46L8.4 5.76L10.14 5.05L10.4 2.94L13.6 2.94L13.86 5.05L15.6 5.76L17.28 4.46L19.54 6.72L18.24 8.4Z","steel"]],"c":[[12,12,3]]},
+    "nousu":{"p":[["M7.5 15a4.5 4.5 0 0 1 9 0Z","gold"]],"l":["M3 15h18","M12 5.5v3.5","M9.8 7.3 12 5.1l2.2 2.2","M5.2 10.6l1.3.9","M18.8 10.6l-1.3.9","M6 18.5h12"]},
+    // Sää: aurinko ja kuu kullan sävyllä, pilvet viivana, sade veden sinisellä
+    "w_sun":{"p":[["M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0Z","gold"]],"l":["M12 3v2","M12 19v2","M3 12h2","M19 12h2","M5.6 5.6l1.4 1.4","M17 17l1.4 1.4","M5.6 18.4 7 17","M17 7l1.4-1.4"]},
+    "w_moon":{"p":[["M19.5 14.8A8 8 0 1 1 9.2 4.5a6.5 6.5 0 0 0 10.3 10.3Z","gold"]]},
+    "w_sunc":{"p":[["M4.8 8a3.2 3.2 0 1 0 6.4 0a3.2 3.2 0 1 0 -6.4 0Z","gold"],[CLOUD_SM,"cloud"]],"l":SUN_SM},
+    "w_moonc":{"p":[["M11.6 9.6A4.6 4.6 0 1 1 6.4 3.6a3.7 3.7 0 0 0 5.2 6Z","gold"],[CLOUD_SM,"cloud"]]},
+    "w_cloud":{"p":[[CLOUD,"cloud"]]},
+    "w_fog":{"p":[[CLOUD_HI,"cloud"]],"l":["M4.5 17.5h15","M7 20.5h10"]},
+    "w_drizzle":{"p":[[CLOUD_HI,"cloud"]],"d":[[8,18,"rain"],[12,19.5,"rain"],[16,18,"rain"]]},
+    "w_rain":{"p":[[CLOUD_HI,"cloud"]],"l":[["M8.5 17 7.5 20.5","rain"],["M12.5 17 11.5 20.5","rain"],["M16.5 17 15.5 20.5","rain"]]},
+    "w_sleet":{"p":[[CLOUD_HI,"cloud"]],"l":[["M8.5 17 7.5 20.5","rain"],["M16.5 17 15.5 20.5","rain"]],"d":[[12,17.6],[11.5,21]]},
+    "w_snow":{"p":[[CLOUD_HI,"cloud"]],"d":[[8,17.5],[12,17.5],[16,17.5],[10,20.6],[14,20.6]]},
+    "w_thunder":{"p":[[CLOUD_HI,"cloud"],["M12.6 14.5 9.6 19h3l-1.4 3.8 4.2-5.4h-3l1.6-2.9Z","gold"]]},
+  };
+  const ICON_RED = new Set(["pata", "viikko", "viini"]), IC_REDS = new Set(["red", "red2", "wine"]);
+  // Sävyt: B-tyylin korostus 22 %; sää: aurinko kullan, pilvi hento, sade sininen
+  const IC_FILL = { gold: ["var(--sun)", ".35"], cloud: ["var(--muted)", ".12"], red: ["var(--accent)", ".22"], orange: ["var(--accent)", ".22"],
+    wood: ["var(--accent)", ".22"], blue: ["var(--accent)", ".22"], green: ["var(--accent)", ".22"], wine: ["var(--accent)", ".22"] };
+  function ico(k, cls) {
+    const d = ICONS[k]; if (!d) return "";
+    let s = "";
+    const red = ICON_RED.has(k);
+    for (const [p, r] of d.p || []) {
+      const f = IC_FILL[r];
+      s += `<path d="${p}"${red && IC_REDS.has(r) ? ` style="fill:var(--ic-${r})"` : f ? ` style="fill:${f[0]}" fill-opacity="${f[1]}"` : ""}/>`;
+    }
+    for (const l of d.l || []) { const [p, r] = typeof l === "string" ? [l] : l; s += `<path d="${p}"${r === "rain" ? ' style="stroke:var(--water)"' : ""}/>`; }
+    for (const [x, y, r] of d.d || []) s += `<path d="M${x} ${y}h.01" stroke-width="2.3"${r === "rain" ? ' style="stroke:var(--water)"' : ""}/>`;
+    for (const [x, y, r] of d.c || []) s += `<circle cx="${x}" cy="${y}" r="${r}"/>`;
+    return `<svg class="ic${cls ? " " + cls : ""}" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${s}</svg>`;
+  }
+  $("setBtn").innerHTML = ico("asetukset");
+
+  // ---------- Päivät ja luvut ----------
+  const z2 = (n) => String(n).padStart(2, "0");
+  const isoOf = (d) => `${d.getFullYear()}-${z2(d.getMonth() + 1)}-${z2(d.getDate())}`;
+  const todayIso = () => isoOf(new Date());
+  const dateOf = (iso) => { const [y, m, d] = String(iso).slice(0, 10).split("-").map(Number); return new Date(y, m - 1, d); };
+  const addDays = (iso, n) => { const d = dateOf(iso); d.setDate(d.getDate() + n); return isoOf(d); };
+  const diffDays = (a, b) => Math.round((dateOf(a) - dateOf(b)) / 864e5);
+  const WD = ["su", "ma", "ti", "ke", "to", "pe", "la"];
+  const WD_LONG = ["sunnuntai", "maanantai", "tiistai", "keskiviikko", "torstai", "perjantai", "lauantai"];
+  const MON_GEN = ["tammikuuta", "helmikuuta", "maaliskuuta", "huhtikuuta", "toukokuuta", "kesäkuuta", "heinäkuuta", "elokuuta", "syyskuuta",
+    "lokakuuta", "marraskuuta", "joulukuuta"];
+  const cap = (s) => s ? s[0].toUpperCase() + s.slice(1) : s;
+  const dayShort = (iso) => { const d = dateOf(iso); return `${WD[d.getDay()]} ${d.getDate()}.${d.getMonth() + 1}.`; };
+  const dayLong = (iso) => { const d = dateOf(iso); return `${WD_LONG[d.getDay()]} ${d.getDate()}. ${MON_GEN[d.getMonth()]}`; };
+  const shortDate = (iso) => { const d = dateOf(iso); return `${d.getDate()}.${d.getMonth() + 1}.`; };
+  function isoWeek(iso) {
+    const d = dateOf(iso); d.setDate(d.getDate() + 3 - ((d.getDay() + 6) % 7));
+    const w1 = new Date(d.getFullYear(), 0, 4);
+    return 1 + Math.round(((d - w1) / 864e5 - 3 + ((w1.getDay() + 6) % 7)) / 7);
+  }
+  function whenTxt(iso) { // "tänään", "huomenna", "ke 16.12. (2 pv)"
+    const n = diffDays(iso, today);
+    return n === 0 ? "tänään" : n === 1 ? "huomenna" : n > 1 ? `${dayShort(iso)} (${n} pv)` : dayShort(iso);
+  }
+  const num = (x, dec = 0) => { const v = Number(x).toFixed(dec).replace(".", ","); return /^-0(,0+)?$/.test(v) ? v.slice(1) : v.replace("-", "−"); };
+  const deg = (t) => num(Math.round(Number(t))) + "°";
+  const hhmm = (s) => { const m = /T(\d{2}):(\d{2})/.exec(s || ""); return m ? `${+m[1]}.${m[2]}` : ""; };
+  function fmtTime(m) { // kuten keittokirjassa: alle tunnin minuutteina, muuten puolen tunnin tarkkuudella ylöspäin
+    if (!m) return "";
+    if (m < 60) return `${m} min`;
+    return num(Math.ceil(m / 30) / 2, Math.ceil(m / 30) % 2 ? 1 : 0) + " h";
+  }
+  const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+  // Nimissä voi olla pilkku ("Begonia, punainen"), joten erotin on piste kuten Kasvien ilmoituksissa
+  const listTxt = (xs, max = 3) => xs.length <= max ? xs.join(" · ") : `${xs.slice(0, max).join(" · ")} ja ${xs.length - max} muuta`;
+
+  // ---------- Tila ----------
+  let today = todayIso(), ready = false, loading = false, currentView = "loadView", signupMode = false;
+  let hidden = new Set(), canEdit = false, isFamily = false;
+  let settings = null;                       // home_settings: { place, lat, lon }
+  let meals = [], recipesById = new Map(), mealsErr = null;
+  let plantsData = null, plantsErr = null, plantsLoading = false;
+  let freezerSoon = [], winesSoon = [];
+  let wx = null, wxErr = null;               // sää: { data, at, key }
+  let loadedAt = 0;
+  const vis = (s) => !hidden.has(s);
+
+  // ---------- Näkymät ja reititys (#/, #/asetukset) ----------
+  const VIEWS = ["loadView", "authView", "noAccessView", "homeView", "setView"];
+  function show(view) {
+    for (const v of VIEWS) $(v).classList.toggle("hidden", v !== view);
+    currentView = view;
+    const sub = view === "setView";
+    document.body.classList.toggle("sub", sub);
+    $("hBack").classList.toggle("hidden", !sub);
+    $("setBtn").classList.toggle("hidden", view !== "homeView");
+  }
+  function go(hash, opt = {}) {
+    if (!opt.replace) history.replaceState({ ...(history.state || {}), y: window.scrollY }, "", location.href);
+    const d = (history.state?.d || 0) + (opt.replace ? 0 : 1);
+    if (opt.replace) history.replaceState({ d }, "", hash); else history.pushState({ d }, "", hash);
+    route();
+    window.scrollTo(0, 0);
+  }
+  function back(fallback) { if ((history.state?.d || 0) > 0) history.back(); else go(fallback, { replace: true }); }
+  window.addEventListener("popstate", () => { route(); const y = history.state?.y; if (y) requestAnimationFrame(() => window.scrollTo(0, y)); });
+  function route() {
+    if (!ready) return;
+    if (!isFamily) return show("noAccessView");
+    const h = location.hash.startsWith("#/") ? location.hash.slice(2) : "";
+    if (h === "asetukset") { show("setView"); return renderSettings(); }
+    if (h) return go("#/", { replace: true });
+    show("homeView"); renderHome();
+  }
+  $("hBack").onclick = () => back("#/");
+  $("titleBtn").onclick = () => { if (ready) go("#/"); };
+  $("setBtn").onclick = () => go("#/asetukset");
+
+  // ---------- Ilmoitus (Kumoa kuten keittokirjassa) ----------
+  const UNDO_MS = 8000;
+  let toastTimer = null;
+  function toast(text, isErr, ms, undo) {
+    const t = $("toast");
+    clearTimeout(toastTimer);
+    if (!text) { t.classList.add("hidden"); return; }
+    t.textContent = ""; t.classList.toggle("err", !!isErr); t.classList.toggle("act", !!undo); t.classList.remove("hidden");
+    const sp = document.createElement("span"); sp.textContent = text; t.append(sp);
+    if (undo) {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "tundo"; b.textContent = "Kumoa";
+      b.onclick = () => { clearTimeout(toastTimer); t.classList.add("hidden"); undo(); };
+      t.append(b);
+    }
+    if (ms !== 0) toastTimer = setTimeout(() => t.classList.add("hidden"), ms || 3500);
+  }
+  function msg(el, text, isErr) { el.textContent = text || ""; el.classList.toggle("hidden", !text); el.classList.toggle("err", !!isErr); }
+
+  // ---------- Kirjautuminen (sama tunnus kuin keittokirjassa) ----------
+  $("authToggle").onclick = () => {
+    signupMode = !signupMode;
+    $("authTitle").textContent = signupMode ? "Luo tunnus" : "Kirjaudu sisään";
+    $("authSubmit").textContent = signupMode ? "Luo tunnus" : "Kirjaudu";
+    $("authToggle").textContent = signupMode ? "Onko sinulla jo tunnus? Kirjaudu" : "Ensimmäinen kerta? Luo tunnus";
+    $("password").autocomplete = signupMode ? "new-password" : "current-password";
+    msg($("authMsg"), "");
+  };
+  $("authForm").onsubmit = async (e) => {
+    e.preventDefault();
+    const email = $("email").value.trim().toLowerCase(), password = $("password").value;
+    $("authSubmit").disabled = true; msg($("authMsg"), "");
+    try {
+      if (signupMode) {
+        const { data, error } = await sb.auth.signUp({ email, password, options: { emailRedirectTo: location.origin + location.pathname } });
+        if (error) throw error;
+        if (!data.session) msg($("authMsg"), "Tunnus luotu. Vahvista sähköpostiisi tullut linkki ja kirjaudu sitten sisään.");
+      } else {
+        const { error } = await sb.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+      }
+    } catch (err) {
+      const m = err.message || "";
+      msg($("authMsg"), /invalid login/i.test(m) ? "Väärä sähköposti tai salasana." : /not confirmed/i.test(m) ? "Vahvista ensin sähköpostiisi tullut linkki."
+        : /already registered/i.test(m) ? "Tunnus on jo olemassa. Kirjaudu sisään." : "Virhe: " + m, true);
+    } finally { $("authSubmit").disabled = false; }
+  };
+  document.addEventListener("click", (e) => { if (e.target.closest("[data-logout]")) sb.auth.signOut(); });
+  sb.auth.onAuthStateChange((_evt, session) => {
+    if (session) { if (!ready && !loading) setTimeout(loadAll, 0); }
+    else { ready = false; isFamily = false; meals = []; plantsData = null; freezerSoon = []; winesSoon = []; settings = null; show("authView"); }
+  });
+
+  // ---------- Lataus ----------
+  async function loadAll() {
+    loading = true; show("loadView");
+    const [hs, ed, st] = await Promise.all([sb.rpc("my_hidden_sections"), sb.rpc("can_i_edit"), sb.from("home_settings").select("*").eq("id", 1)]);
+    hidden = new Set(Array.isArray(hs.data) ? hs.data : []);
+    canEdit = ed.data === true;
+    isFamily = !st.error && (st.data || []).length > 0; // asetusrivi näkyy vain perheen jäsenille (RLS)
+    settings = isFamily ? st.data[0] : null;
+    if (isFamily) await loadData();
+    loading = false; ready = true;
+    route();
+    if (st.error || hs.error) msg($("homeMsg"), "Lataus epäonnistui: " + (st.error || hs.error).message, true);
+    if (isFamily) { loadPlants(); loadWeather(); }
+    keepAwake();
+  }
+  // Ateriat (tänään ja huomenna), pakastimen ja kellarin huomiot. Jokainen haku vain, jos osio on avattu.
+  async function loadData() {
+    today = todayIso();
+    const year = dateOf(today).getFullYear();
+    const [mp, fz, wb] = await Promise.all([
+      vis("viikko") ? sb.from("meal_plan").select("id,day,meal,sort,title,recipe_id,servings,leftover,freezer_id")
+        .gte("day", today).lte("day", addDays(today, 1)).order("day").order("sort") : null,
+      vis("pakastin") ? sb.from("freezer_items").select("id,kind,name,count,use_by").gt("count", 0).not("use_by", "is", null)
+        .lte("use_by", addDays(today, 30)).order("use_by") : null,
+      vis("viinit") ? sb.from("wine_bottles").select("wine_id,saved_for,wines(id,name,producer,vintage,drink_to)").eq("status", "kaapissa") : null,
+    ]);
+    mealsErr = mp?.error || null;
+    meals = mp && !mp.error ? mp.data || [] : [];
+    const ids = [...new Set(meals.map((x) => x.recipe_id).filter(Boolean))];
+    if (ids.length) {
+      const { data } = await sb.from("recipes").select("id,title,tags,prep_minutes").in("id", ids);
+      recipesById = new Map((data || []).map((r) => [r.id, r]));
+    } else recipesById = new Map();
+    // Pakastin: saman lajin ja nimen paketit yhdeksi riviksi, aikaisin käyttöpäivä ratkaisee
+    const fg = new Map();
+    for (const x of fz && !fz.error ? fz.data || [] : []) {
+      const k = x.kind + "|" + x.name.toLowerCase().replace(/\s+/g, " ").trim();
+      const g = fg.get(k) || { name: x.name, use_by: x.use_by, n: 0 };
+      g.n += x.count; if (x.use_by < g.use_by) g.use_by = x.use_by;
+      fg.set(k, g);
+    }
+    freezerSoon = [...fg.values()].sort((a, b) => a.use_by.localeCompare(b.use_by) || a.name.localeCompare(b.name, "fi"));
+    // Kellari: viinit, joiden juomaikkuna päättyy tänä vuonna tai on jo ohi (kuten keittokirjan "Juo pian")
+    const wg = new Map();
+    for (const b of wb && !wb.error ? wb.data || [] : []) {
+      const w = b.wines; if (!w || !w.drink_to || w.drink_to > year) continue;
+      const g = wg.get(w.id) || { ...w, n: 0 }; g.n++; wg.set(w.id, g);
+    }
+    winesSoon = [...wg.values()].sort((a, b) => a.drink_to - b.drink_to || a.name.localeCompare(b.name, "fi"));
+    loadedAt = Date.now();
+  }
+  // Kasvien Tänään-lista palvelinfunktiosta käyttäjän omalla tunnuksella (sama laskenta kuin Kasveissa ja ilmoituksissa)
+  async function loadPlants() {
+    if (!vis("kasvit")) { plantsData = null; return; }
+    plantsLoading = true;
+    try {
+      const { data } = await sb.auth.getSession();
+      const tok = data.session?.access_token;
+      if (!tok) throw new Error("Kirjaudu sisään.");
+      const r = await fetch(FN_URL, { method: "POST", headers: { "Content-Type": "application/json", apikey: SUPABASE_KEY, Authorization: "Bearer " + tok },
+        body: JSON.stringify({ today: true }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || "HTTP " + r.status);
+      plantsData = j; plantsErr = null;
+    } catch (e) { plantsErr = e.message || String(e); }
+    plantsLoading = false;
+    if (currentView === "homeView") renderHome();
+  }
+
+  // ---------- Sää (Open-Meteo: maksuton, ei avainta; maininta sivulla) ----------
+  const WX_TTL = 15 * 60e3, WX_KEY = "koti_saa";
+  const wxUrl = (lat, lon) => `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}` +
+    "&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,is_day" +
+    "&hourly=temperature_2m,precipitation,weather_code,is_day" +
+    "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,wind_speed_10m_max,sunrise,sunset,daylight_duration" +
+    "&timezone=Europe%2FHelsinki&wind_speed_unit=ms&forecast_days=6";
+  const posKey = () => settings && settings.lat != null ? `${Number(settings.lat).toFixed(2)},${Number(settings.lon).toFixed(2)}` : null;
+  async function loadWeather(force) {
+    const key = posKey();
+    if (!key) { wx = null; wxErr = null; if (currentView === "homeView") renderHome(); return; }
+    if (!wx || wx.key !== key) { try { const c = JSON.parse(localStorage.getItem(WX_KEY) || "null"); if (c && c.key === key) wx = c; } catch {} }
+    if (!force && wx && wx.key === key && Date.now() - wx.at < WX_TTL) { if (currentView === "homeView") renderHome(); return; }
+    try {
+      const [lat, lon] = key.split(",");
+      const r = await fetch(wxUrl(lat, lon));
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      const data = await r.json();
+      if (!data.current || !data.daily) throw new Error("Odottamaton vastaus");
+      wx = { key, at: Date.now(), data }; wxErr = null;
+      try { localStorage.setItem(WX_KEY, JSON.stringify(wx)); } catch {}
+    } catch (e) { wxErr = e.message || String(e); }
+    if (currentView === "homeView") renderHome();
+  }
+  // WMO-säätila → [kuvake, teksti]
+  function wxInfo(c, day = 1) {
+    if (c === 0) return [day ? "w_sun" : "w_moon", "Selkeää"];
+    if (c === 1) return [day ? "w_sunc" : "w_moonc", "Enimmäkseen selkeää"];
+    if (c === 2) return [day ? "w_sunc" : "w_moonc", "Puolipilvistä"];
+    if (c === 3) return ["w_cloud", "Pilvistä"];
+    if (c === 45 || c === 48) return ["w_fog", "Sumua"];
+    if (c >= 51 && c <= 55) return ["w_drizzle", "Tihkusadetta"];
+    if (c === 56 || c === 57) return ["w_sleet", "Jäätävää tihkua"];
+    if (c === 61) return ["w_rain", "Heikkoa sadetta"];
+    if (c === 63) return ["w_rain", "Sadetta"];
+    if (c === 65) return ["w_rain", "Rankkaa sadetta"];
+    if (c === 66 || c === 67) return ["w_sleet", "Jäätävää sadetta"];
+    if (c === 71) return ["w_snow", "Heikkoa lumisadetta"];
+    if (c === 73) return ["w_snow", "Lumisadetta"];
+    if (c === 75) return ["w_snow", "Runsasta lumisadetta"];
+    if (c === 77) return ["w_snow", "Lumijyväsiä"];
+    if (c === 80 || c === 81) return ["w_rain", "Sadekuuroja"];
+    if (c === 82) return ["w_rain", "Rankkoja sadekuuroja"];
+    if (c === 85 || c === 86) return ["w_snow", "Lumikuuroja"];
+    if (c === 95) return ["w_thunder", "Ukkosta"];
+    if (c === 96 || c === 99) return ["w_thunder", "Ukkosta ja rakeita"];
+    return ["w_cloud", "Ei tiedossa"];
+  }
+  const tRange = (lo, hi) => Math.round(lo) === Math.round(hi) ? num(Math.round(lo)) : `${num(Math.round(lo))}…${num(Math.round(hi))}`;
+  const durTxt = (s) => { const m = Math.round(s / 60); return `${Math.floor(m / 60)} h ${m % 60} min`; };
+
+  // ---------- Etusivu ----------
+  function renderHome() {
+    today = todayIso();
+    const now = new Date(), wk = isoWeek(today);
+    $("hDay").innerHTML = `<b>${esc(cap(dayLong(today)))}</b> · viikko ${wk}`;
+    renderBrief(); renderWeather(); renderMeals(); renderPlants(); renderNotes(); renderLinks();
+    $("updTxt").textContent = loadedAt ? `Päivitetty klo ${now.getHours()}.${z2(now.getMinutes())}` : "";
+  }
+  const evening = () => new Date().getHours() >= 18; // illalla katsotaan jo huomista (kuten keittokirjan viikkokortti)
+  function greeting() { const h = new Date().getHours(); return h < 5 ? "Hyvää yötä" : h < 10 ? "Hyvää huomenta" : h < 17 ? "Hyvää päivää" : h < 22 ? "Hyvää iltaa" : "Hyvää yötä"; }
+  const titleOf = (it) => recipesById.get(it.recipe_id)?.title || it.title || "Ruoka";
+  const slot = (day, meal) => meals.filter((x) => x.day === day && x.meal === meal);
+
+  // Päivän katsaus: aihe kerrallaan (sää, ruoka, kasvit, loma, pakastin, kellari), jokainen omalla rivillään kuvakkeen kanssa
+  function briefLines() {
+    const out = [], ev = evening(), d0 = ev ? addDays(today, 1) : today, pre = ev ? "Huomenna" : "Tänään";
+    const W = wx?.data;
+    if (W?.daily?.time) {
+      const i = W.daily.time.indexOf(d0);
+      if (i >= 0) {
+        const [wi, txt] = wxInfo(W.daily.weather_code[i]), lo = W.daily.temperature_2m_min[i], hi = W.daily.temperature_2m_max[i];
+        let s = `${pre} ${txt.toLowerCase()}, ${tRange(lo, hi)}\u00a0°C`; // sitova väli: yksikkö ei jää yksin riville
+        const p = W.daily.precipitation_sum[i], wmax = W.daily.wind_speed_10m_max[i];
+        if (p >= 1) s += `, sadetta noin ${num(Math.round(p))}\u00a0mm`;
+        s += ".";
+        if (wmax >= 10) s += ` Kovaa tuulta, jopa ${num(Math.round(wmax))}\u00a0m/s.`;
+        out.push([wi, s]);
+      }
+    }
+    if (vis("viikko") && !mealsErr) {
+      const dn = slot(d0, "paivallinen"), lu = slot(d0, "lounas"), names = (xs) => xs.map(titleOf).join(" ja "), t = [];
+      if (lu.length && (!ev || isWeekend(d0))) t.push(`${ev ? "Huomenna lounas" : "Lounas"}: ${names(lu)}.`);
+      if (dn.length) t.push(`${ev && !t.length ? "Huomenna päivällinen" : "Päivällinen"}: ${names(dn)}.`);
+      else t.push(`${ev ? "Huomiselle" : "Tälle päivälle"} ei ole vielä suunniteltu päivällistä.`);
+      out.push(["pata", t.join(" ")]);
+    }
+    if (vis("kasvit") && plantsData) {
+      const P = plantsData, names = P.due.map((x) => x.name);
+      if (P.paused && P.trip) out.push(["laukku", `Lomalla: kastelumuistutukset ovat tauolla, paluu ${dayShort(P.trip.return_day)}.`]);
+      else if (P.departToday && names.length) out.push(["pisara", `Lähtöpäivä: kastele ennen lähtöä ${plural(names.length, "kasvi", "kasvia")} (${listTxt(names)}).`]);
+      else if (names.length) out.push(["pisara", `Kasteltavana ${plural(names.length, "kasvi", "kasvia")}: ${listTxt(names)}.`]);
+      else if (P.plants) out.push(["pisara", P.done.length ? "Kasvit on kasteltu." : "Tänään ei ole kasteltavaa."]);
+      if (P.trip && !P.paused && !P.departToday) {
+        const n = diffDays(P.trip.depart, today);
+        if (n >= 1 && n <= 7) out.push(["laukku", `Loma alkaa ${n === 1 ? "huomenna" : `${WD_LONG[dateOf(P.trip.depart).getDay()]}na (${n}\u00a0pv)`}.`]);
+      }
+    }
+    const fzOver = freezerSoon.filter((g) => g.use_by < today).length, fzSoon = freezerSoon.length - fzOver;
+    if (fzOver || fzSoon) out.push(["pakastin", fzOver && fzSoon
+      ? `Pakastimessa ${plural(fzOver, "pakaste", "pakastetta")} on ohittanut käyttöpäivän ja ${fzSoon} kannattaa käyttää pian.`
+      : fzOver ? `Pakastimessa ${plural(fzOver, "pakaste", "pakastetta")} on ohittanut käyttöpäivän.`
+      : `Pakastimessa ${plural(fzSoon, "pakaste", "pakastetta")} kannattaa käyttää pian.`]);
+    if (winesSoon.length) out.push(["viini", `Kellarissa ${plural(winesSoon.length, "viini", "viiniä")} kannattaa juoda pian.`]);
+    return out;
+  }
+  const isWeekend = (iso) => [0, 6].includes(dateOf(iso).getDay());
+  function renderBrief() {
+    const lines = briefLines();
+    $("brief").innerHTML = `<div class="card brief"><p class="bh">${esc(greeting())}!</p>${lines.length
+      ? lines.map(([i, t]) => `<p class="bl">${ico(i)}<span>${esc(t)}</span></p>`).join("") : `<p class="muted">Ei vielä tietoja tälle päivälle.</p>`}</div>`;
+  }
+
+  function renderWeather() {
+    const el = $("weather");
+    if (!posKey()) {
+      el.innerHTML = `<div class="card"><h3>${ico("w_sunc")} Sää</h3><p class="muted" style="margin:0">${canEdit
+        ? 'Sään paikkakuntaa ei ole asetettu. <a href="#/asetukset">Aseta paikkakunta ›</a>' : "Sään paikkakuntaa ei ole vielä asetettu."}</p></div>`;
+      return;
+    }
+    const W = wx?.data;
+    if (!W) { el.innerHTML = `<div class="card"><h3>${ico("w_sunc")} Sää</h3><p class="muted" style="margin:0">${wxErr ? "Säätietoja ei saatu. Yritetään uudelleen pian." : "Haetaan säätä…"}</p></div>`; return; }
+    const c = W.current, [ci, ct] = wxInfo(c.weather_code, c.is_day);
+    // Tulevat tunnit: nykyisestä tunnista 12 tuntia eteenpäin
+    const H = W.hourly, nowH = (c.time || "").slice(0, 13);
+    let i0 = H.time.findIndex((t) => t.slice(0, 13) >= nowH); if (i0 < 0) i0 = 0;
+    let hours = "";
+    for (let i = i0 + 1; i < Math.min(H.time.length, i0 + 13); i++) {
+      const [hi] = wxInfo(H.weather_code[i], H.is_day[i]), p = H.precipitation[i];
+      hours += `<div class="hr"><span class="h">${+H.time[i].slice(11, 13)}</span>${ico(hi)}<span class="t">${esc(deg(H.temperature_2m[i]))}</span><span class="p">${p >= 0.1 ? esc(num(p, 1)) + " mm" : ""}</span></div>`;
+    }
+    const D = W.daily;
+    let days = "";
+    for (let i = 0; i < Math.min(D.time.length, 6); i++) {
+      const d = D.time[i], [di, dt] = wxInfo(D.weather_code[i]), p = D.precipitation_sum[i];
+      const name = d === today ? "Tänään" : d === addDays(today, 1) ? "Huomenna" : cap(dayShort(d));
+      days += `<div class="dayr">${ico(di)}<span class="dn"><b>${esc(name)}</b><small>${esc(dt)}${D.wind_speed_10m_max[i] >= 10 ? ` · tuuli ${esc(num(Math.round(D.wind_speed_10m_max[i])))} m/s` : ""}</small></span>
+        <span class="dtmp"><span class="lo">${esc(deg(D.temperature_2m_min[i]))}</span> / ${esc(deg(D.temperature_2m_max[i]))}${p >= 0.5 ? `<span class="pp">${esc(num(p, p < 10 ? 1 : 0))} mm</span>` : ""}</span></div>`;
+    }
+    const ti = D.time.indexOf(today), sun = ti >= 0 && D.sunrise[ti]
+      ? `<p class="wsun">${ico("nousu")} Aurinko nousee ${esc(hhmm(D.sunrise[ti]))} ja laskee ${esc(hhmm(D.sunset[ti]))} · päivä ${esc(durTxt(D.daylight_duration[ti]))}</p>` : "";
+    const age = Date.now() - wx.at;
+    el.innerHTML = `<div class="card"><h3>${ico(ci)} Sää · ${esc(settings.place)}</h3>
+      <div class="wnow"><span class="wbig">${ico(ci)}</span><span class="wt">${esc(deg(c.temperature_2m))}</span>
+        <span class="wd"><b>${esc(ct)}</b><small>Tuntuu kuin ${esc(deg(c.apparent_temperature))} · tuuli ${esc(num(Math.round(c.wind_speed_10m)))} m/s</small></span></div>
+      <div class="hours" aria-label="Tulevat tunnit">${hours}</div>
+      <div class="days">${days}</div>${sun}
+      <p class="wsrc">Säätiedot: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>${age > 3 * WX_TTL ? ` · päivitetty ${Math.round(age / 60e3)} min sitten` : ""}</p></div>`;
+  }
+
+  function mealItem(it) {
+    const r = recipesById.get(it.recipe_id), rm = r && (r.tags || []).includes("valmisruoka");
+    const meta = [it.freezer_id ? "pakastimesta" : it.leftover ? "tähteet" : "", rm ? "valmisruoka" : "",
+      r && !rm && !it.leftover && r.prep_minutes ? fmtTime(r.prep_minutes) : ""].filter(Boolean).join(" · ");
+    const name = esc(titleOf(it));
+    const main = r && !rm ? `<a href="keittokirja.html#/resepti/${encodeURIComponent(r.id)}">${name} <span class="chev">›</span></a>` : `<span class="mt">${name}</span>`;
+    return main + (meta ? `<small>${esc(meta)}</small>` : "");
+  }
+  function mealDay(day, title) {
+    const row = (m, label) => { const xs = slot(day, m);
+      return `<div class="mrow"><span class="ml">${label}</span><div class="mi">${xs.length ? xs.map(mealItem).join("") : '<span class="none">–</span>'}</div></div>`; };
+    return `<div class="mday">${title ? `<p class="mdh">${esc(title)}</p>` : ""}${row("lounas", "Lounas")}${row("paivallinen", "Päivällinen")}</div>`;
+  }
+  function renderMeals() {
+    const el = $("meals");
+    if (!vis("viikko")) { el.innerHTML = ""; return; }
+    if (mealsErr) { el.innerHTML = `<div class="card"><h3>${ico("pata")} Ruoka</h3><p class="muted" style="margin:0">Viikkosuunnitelmaa ei saatu.</p></div>`; return; }
+    const tmr = addDays(today, 1);
+    el.innerHTML = `<div class="card"><h3>${ico("pata")} ${evening() ? "Ruoka tänään ja huomenna" : "Tänään syödään"}</h3>
+      ${mealDay(today, evening() ? "Tänään" : "")}${evening() ? mealDay(tmr, "Huomenna, " + dayLong(tmr)) : ""}
+      <a class="more" href="keittokirja.html#/viikko">${ico("viikko")} Viikkosuunnitelma ›</a></div>`;
+  }
+
+  function renderPlants() {
+    const el = $("plantsBox");
+    if (!vis("kasvit")) { el.innerHTML = ""; return; }
+    const head = `<h3>${ico("pisara")} Kastele tänään</h3>`, more = `<a class="more" href="kasvit.html">${ico("kasvi")} Kasvit ›</a>`;
+    const P = plantsData;
+    if (!P) { el.innerHTML = `<div class="card">${head}<p class="muted" style="margin:0">${plantsErr ? "Kasvien tietoja ei saatu." : "Ladataan…"}</p>${more}</div>`; return; }
+    let body = "";
+    if (P.paused && P.trip) body = `<div class="away"><b>Lomalla, paluu ${esc(dayShort(P.trip.return_day))}</b>Kastelumuistutukset ovat tauolla.</div>`;
+    else if (!P.due.length) body = `<p class="muted" style="margin:0">${P.plants ? (P.done.length ? "Kaikki kasteltu." : "Tänään ei ole kasteltavaa.") : "Kasveja ei ole vielä lisätty."}</p>`;
+    else body = P.due.map((x) => {
+      const st = x.pre ? "Lähtöpäivä: kastele ennen lähtöä" : x.late ? `Myöhässä ${x.late} pv` : x.nohist ? "Ei vielä kastelumerkintää" : "Kastele tänään";
+      return `<div class="prow"><div class="pb"><span class="pn">${esc(x.name)}</span>${x.room ? ` <span class="room">· ${esc(x.room)}</span>` : ""}
+        <small class="${x.late || x.pre ? "late" : ""}">${esc(st)}${x.fert ? ` <span class="fpill">${ico("taimi")}lannoitevedellä</span>` : ""}</small></div>
+        <div class="wb"><button type="button" class="primary" data-water="${esc(x.id)}" data-fert="${x.fert ? 1 : 0}" aria-label="Kastelin: ${esc(x.name)}">${ico("ok")} Kastelin</button>${
+          x.fert ? `<button type="button" class="link" data-water="${esc(x.id)}" data-fert="0" aria-label="Kastelin vain vedellä: ${esc(x.name)}">vain vettä</button>` : ""}</div></div>`;
+    }).join("");
+    const done = P.done.length && !P.paused ? `<p class="pdone">${ico("ok")}<span>Kasteltu tänään: ${esc(listTxt(P.done.map((x) => x.name), 6))}</span></p>` : "";
+    el.innerHTML = `<div class="card">${head}${body}${done}${more}</div>`;
+  }
+
+  function renderNotes() {
+    const el = $("notes"), rows = [];
+    const P = plantsData;
+    if (vis("kasvit") && P?.trip && !P.paused) {
+      const t = P.trip, n = diffDays(t.depart, today);
+      if (n <= 30) rows.push(`<a class="note" href="kasvit.html#/loma/${encodeURIComponent(t.id)}">${ico("laukku")}<span class="nb"><b>Loma ${esc(dayShort(t.depart))}–${esc(dayShort(t.return_day))}</b>
+        <span>${n <= 0 ? "Lähtöpäivä tänään" : n === 1 ? "Lähtö huomenna" : `Lähtöön ${n} pv`} · lomasuunnitelma kasveille</span></span><span class="chev">›</span></a>`);
+    }
+    if (freezerSoon.length) {
+      const txt = freezerSoon.slice(0, 4).map((g) => `<span class="nw"><span class="dot ${g.use_by < today ? "over" : "soon"}"></span>${esc(g.name)} ${esc(shortDate(g.use_by))}</span>`).join(", ");
+      rows.push(`<a class="note" href="keittokirja.html#/pakastin">${ico("pakastin")}<span class="nb"><b>Pakastin: käytä pian</b><span>${txt}${freezerSoon.length > 4 ? ` ja ${freezerSoon.length - 4} muuta` : ""}</span></span><span class="chev">›</span></a>`);
+    }
+    if (winesSoon.length) {
+      const year = dateOf(today).getFullYear();
+      const txt = winesSoon.slice(0, 3).map((w) => `<span class="nw"><span class="dot ${w.drink_to < year ? "over" : "soon"}"></span>${esc(w.name)}${w.vintage ? " " + esc(w.vintage) : ""}${w.n > 1 ? ` (${w.n} pulloa)` : ""}</span>`).join(", ");
+      const href = winesSoon.length === 1 ? `keittokirja.html#/viinit/${encodeURIComponent(winesSoon[0].id)}` : "keittokirja.html#/viinit";
+      rows.push(`<a class="note" href="${href}">${ico("viini")}<span class="nb"><b>Kellari: juo pian</b><span>${txt}${winesSoon.length > 3 ? ` ja ${winesSoon.length - 3} muuta` : ""}</span></span><span class="chev">›</span></a>`);
+    }
+    el.innerHTML = rows.length ? `<div class="card"><h3>Huomiot</h3>${rows.join("")}</div>` : "";
+  }
+
+  function renderLinks() {
+    const L = [["keittokirja.html", "pata", "Keittokirja", true], ["keittokirja.html#/viikko", "viikko", "Viikko", vis("viikko")],
+      ["keittokirja.html#/viikko/ostoslista", "ostos", "Ostoslista", vis("viikko")], ["kasvit.html", "kasvi", "Kasvit", vis("kasvit")],
+      ["keittokirja.html#/pakastin", "pakastin", "Pakastin", vis("pakastin")], ["keittokirja.html#/viinit", "viini", "Viinikellari", vis("viinit")]];
+    $("links").innerHTML = L.filter((x) => x[3]).map(([h, i, t]) => `<a href="${h}">${ico(i)}<span>${esc(t)}</span></a>`).join("");
+  }
+
+  // Kastelu suoraan Kodista (sama tarkistus kuin Kasveissa: sama merkintä samalle päivälle vain kerran)
+  $("homeView").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-water]");
+    if (b) markWater(b.dataset.water, b.dataset.fert === "1" ? ["kastelu", "lannoitus"] : ["kastelu"], b);
+  });
+  async function markWater(pid, kinds, btn) {
+    const p = plantsData?.due.find((x) => x.id === pid), name = p?.name || "Kasvi", day = todayIso();
+    btn.disabled = true;
+    const ex = await sb.from("plant_events").select("kind").eq("plant_id", pid).eq("day", day).in("kind", kinds);
+    const had = new Set((ex.data || []).map((x) => x.kind));
+    kinds = kinds.filter((k) => !had.has(k));
+    if (!kinds.length) { toast(`${name} on jo merkitty kastelluksi tänään.`); return loadPlants(); }
+    const { data, error } = await sb.from("plant_events").insert(kinds.map((kind) => ({ plant_id: pid, kind, day }))).select("id");
+    if (error) { btn.disabled = false; return toast("Tallennus epäonnistui: " + error.message, true, 5000); }
+    if (plantsData) {
+      plantsData.due = plantsData.due.filter((x) => x.id !== pid);
+      plantsData.done = [...plantsData.done.filter((x) => x.id !== pid), { id: pid, name, kinds }];
+    }
+    renderHome();
+    toast(kinds.includes("lannoitus") ? `${name} kasteltu lannoitevedellä.` : `${name} kasteltu.`, false, UNDO_MS, async () => {
+      const { error: e2 } = await sb.from("plant_events").delete().in("id", (data || []).map((x) => x.id));
+      if (e2) return toast("Peruminen epäonnistui: " + e2.message, true, 5000);
+      toast("Merkintä peruttu."); loadPlants();
+    });
+    loadPlants();
+  }
+
+  // ---------- Asetukset ----------
+  function renderSettings() {
+    $("locNow").innerHTML = settings?.place ? `Nyt: <b>${esc(settings.place)}</b>` : '<span class="muted">Paikkakuntaa ei ole asetettu.</span>';
+    $("locForm").classList.toggle("hidden", !canEdit);
+    $("locHint").textContent = canEdit ? "Sijainti tallennetaan noin kilometrin tarkkuudella ja näkyy vain perheelle. Säätiedot: Open-Meteo."
+      : "Paikkakunnan voi vaihtaa jäsen, jolla on muokkausoikeus.";
+    $("locRes").innerHTML = "";
+    let on = false; try { on = localStorage.getItem("koti_valvo") === "1"; } catch {}
+    $("awake").checked = on;
+  }
+  let locResults = [];
+  $("locForm").onsubmit = async (e) => {
+    e.preventDefault();
+    const q = $("locIn").value.trim();
+    if (q.length < 2) return;
+    $("locBtn").disabled = true; $("locRes").innerHTML = '<p class="muted" style="margin:0">Haetaan…</p>';
+    try {
+      const r = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=6&language=fi&format=json`);
+      const j = await r.json();
+      locResults = j.results || [];
+      $("locRes").innerHTML = locResults.length ? locResults.map((x, i) => `<button type="button" data-loc="${i}"><b>${esc(x.name)}</b>
+        <small>${esc([x.admin1, x.country].filter(Boolean).join(", "))}</small></button>`).join("") : '<p class="muted" style="margin:0">Ei osumia. Kokeile toista kirjoitusasua.</p>';
+    } catch { $("locRes").innerHTML = '<p class="muted" style="margin:0">Haku epäonnistui. Yritä uudelleen.</p>'; }
+    $("locBtn").disabled = false;
+  };
+  $("locRes").onclick = async (e) => {
+    const b = e.target.closest("[data-loc]"); const x = b && locResults[+b.dataset.loc];
+    if (!x || !canEdit) return;
+    b.disabled = true;
+    const row = { place: (x.country_code && x.country_code !== "FI" ? `${x.name}, ${x.country}` : x.name).slice(0, 80),
+      lat: Math.round(x.latitude * 100) / 100, lon: Math.round(x.longitude * 100) / 100 };
+    const { data, error } = await sb.from("home_settings").update(row).eq("id", 1).select().single();
+    if (error) { b.disabled = false; return toast("Tallennus epäonnistui: " + error.message, true, 5000); }
+    settings = data; wx = null;
+    toast(`Sään paikkakunta: ${data.place}`);
+    back("#/");
+    loadWeather(true);
+  };
+
+  // ---------- Näyttö päällä (laitekohtainen, esim. keittiön iPad) ----------
+  let wakeLock = null;
+  async function keepAwake() {
+    let on = false; try { on = localStorage.getItem("koti_valvo") === "1"; } catch {}
+    if (!on) { if (wakeLock) { try { await wakeLock.release(); } catch {} wakeLock = null; } return true; }
+    if (!("wakeLock" in navigator) || document.visibilityState !== "visible") return false;
+    try { if (!wakeLock || wakeLock.released) wakeLock = await navigator.wakeLock.request("screen"); return true; } catch { return false; }
+  }
+  $("awake").onchange = async () => {
+    try { localStorage.setItem("koti_valvo", $("awake").checked ? "1" : "0"); } catch {}
+    const ok = await keepAwake();
+    msg($("awakeMsg"), $("awake").checked && !ok ? "Tämä selain ei pysty pitämään näyttöä päällä." : "");
+  };
+
+  // ---------- Päivitys: näkyviin palatessa, 10 min välein ja päivän vaihtuessa ----------
+  async function refresh(minAge) {
+    if (!ready || loading || !isFamily) return;
+    if (Date.now() - loadedAt < minAge && todayIso() === today) { if (currentView === "homeView") renderHome(); return; }
+    await loadData();
+    if (currentView === "homeView") renderHome();
+    loadPlants(); loadWeather();
+  }
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { refresh(60e3); keepAwake(); } });
+  setInterval(() => {
+    if (document.visibilityState !== "visible") return;
+    refresh(10 * 60e3);
+    if (ready && wx && Date.now() - wx.at >= WX_TTL) loadWeather(); // auki jätetty sivu (keittiön iPad): sää 15 min välein
+  }, 60e3);
+
+  // ---------- Käynnistys ----------
+  sb.auth.getSession().then(({ data }) => { if (!data.session) show("authView"); });
+</script>
+</body>
+</html>

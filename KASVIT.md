@@ -150,8 +150,11 @@ jaettavaan kalenteriin koko perheelle". Clauden spesifikaatio (kiinteää ilmoit
     ikkunan jälkeen. Vastaus 404/410 → tilaus poistetaan; 2xx → `last_ok`, `fails` 0; muu → `fails` + 1 ja `last_error`. TTL 4 h, `Topic` = tag ilman viivoja.
   - `POST { run: "preview", at? }` + otsake → samat viestit lähettämättä (tarkistukseen).
   - `POST { test: endpoint }` → testi-ilmoitus (endpoint on tunniste; enintään kerran 15 s:ssa, tuntematon 404).
+  - `POST { today: true }` + käyttäjän `Authorization: Bearer <access_token>` ja `apikey` (14.12.2026, Koti-sovellus) → `todayView(m, tänään
+    tehdyt)` = Tänään-lista, tehdyt, tauko, lähtö- ja paluupäivä ja käynnissä oleva tai seuraava loma. Haut tehdään **käyttäjän tunnuksella**
+    (`mkRest`), joten RLS rajaa kuten sivuilla; ilman tunnusta tai PostgRESTin 401/403 → 401. Käsitellään ennen palvelinavaimen asetuksia. Ks. KOTI.md.
   - Palvelinavain ympäristöstä (`SUPABASE_SECRET_KEYS` tai `SUPABASE_SERVICE_ROLE_KEY`), ei funktion omia salaisuuksia.
-- **`logic.ts` on kopio sivun logiikasta:** `intervalOf`, `stateOf`, `forecast` (loma: pre/dry/ret) ja Tänään-lista (`renderHome`: järjestys,
+- **`logic.ts` on kopio sivun logiikasta** (käytössä myös Koti-sovelluksen kasvikortissa `today`-reitin kautta): `intervalOf`, `stateOf`, `forecast` (loma: pre/dry/ret) ja Tänään-lista (`renderHome`: järjestys,
   lähtöpäivän etukäteen kasteltavat, tauko) sekä lomasuunnittelijan "Ennen lähtöä". **Kun muutat näitä kasvit.html:ssä, muuta myös `logic.ts`
   ja julkaise funktio uudelleen** (ja päinvastoin). Listan erotin " · ", koska kasvin nimessä voi olla pilkku.
 - **Tarkistus tuotannossa:** esikatselu `select net.http_post(url := '…/functions/v1/kasvit', headers := jsonb_build_object('Content-Type',
@@ -194,6 +197,8 @@ jaettavaan kalenteriin koko perheelle". Clauden spesifikaatio (kiinteää ilmoit
   kuvauksen voi kirjata myös `kind = 'ongelma'`.
 - **Muistutukset:** jos käyttäjä kertoo, ettei ilmoitus tullut, katso `push_subs` (last_morning, last_ok, fails, last_error) ja
   `cron.job_run_details` sekä esikatselu (ks. Muistutukset → Tarkistus). Älä näytä käyttäjälle tai kirjoita repoon `private.kasvit_cfg`:n arvoja.
+- **Koti-sovellus** (koti.html, KOTI.md) näyttää kasteltavat ja antaa kastella ✓-napilla; Kodista tultaessa yläpalkissa on "Koti"-linkki
+  (`#kotiLink`, `sessionStorage kv_koti`; Keittokirja-linkki `kv_kk`, viimeisin lähde voittaa).
 - **Lepokausi** (esim. amaryllis syys–marraskuussa): sovellus ei vielä keskeytä yksittäisen kasvin muistutuksia. Kun käyttäjä pyytää,
   aseta väliaikaisesti pitkä talviväli tai kerro, että "Multa vielä kostea" siirtää muistutusta; kirjaa muutos `neuvo`-merkinnäksi.
 
@@ -300,7 +305,8 @@ jaettavaan kalenteriin koko perheelle". Clauden spesifikaatio (kiinteää ilmoit
   (purku node:cryptolla ja RFC 8291:n liitteen A testivektori), VAPID-allekirjoitus ja väitteet, Tänään-lista ja ennuste = sivun (sivun
   funktiot ajetaan Playwrightilla samalla datalla ja verrataan: talvi, lähtöpäivä, loma, kesä), viestit, kalenteri (rivien katkaisu ≤ 75 tavua,
   pilkun escape), reitit (403, VAPID-avainten luonti, 7.55 ei mitään, 8.05 lähettää, numero pois, otsakkeet, 410 poistaa, ei kahdesti, ilta vain
-  illan tilaajille, ei myöhästynyttä, testi + 429 + 404, kalenteri 200/404, CORS). `sw.js` Nodessa korvikkeella (`self`, `registration`,
+  illan tilaajille, ei myöhästynyttä, testi + 429 + 404, kalenteri 200/404, CORS; `today`: 401 ilman tunnusta ja vanhentuneella,
+  sama lista kuin logiikalla, kaikki haut käyttäjän tunnuksella ja julkisella avaimella, piilotettu osio tyhjä, loman tauko). `sw.js` Nodessa korvikkeella (`self`, `registration`,
   `clients`). Sivu Playwrightilla: init-skripti antaa `PushManager`, `Notification`, `navigator.serviceWorker`, `setAppBadge` ja
   `navigator.standalone` (iPhonen Koti-valikko) korvikkeina; korvikkeeseen RPC:t `kasvit_vapid` (kelvollinen 65 tavun avain base64url),
   `kasvit_cal_token`, `am_i_admin`, `push_*`, `kasvit_cal_reset`. Testattavat: tilat (Safari-välilehti, ei tukea, estetty, ei tilattu, tilattu),

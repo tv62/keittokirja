@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <!-- Koti-sovelluksen kuvake (14.12.2026): talo, punainen katto ja lämpimästi valaistut ikkunat valkoisella pohjalla,
+       sama piirrostyyli kuin keittokirjan pata ja Kasvien tulppaani. Otsikon logo: koti.svg (sama ilman taustaa ja varjoa). -->
+  <defs>
+    <linearGradient id="roof" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#8f1f14"/><stop offset=".3" stop-color="#c8321f"/><stop offset=".55" stop-color="#da4630"/><stop offset=".8" stop-color="#bb2c1b"/><stop offset="1" stop-color="#7f1a11"/>
+    </linearGradient>
+    <linearGradient id="roofV" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#3a0a05" stop-opacity=".25"/>
+    </linearGradient>
+    <linearGradient id="wall" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#e3cba6"/><stop offset=".3" stop-color="#f7ead3"/><stop offset=".6" stop-color="#f4e3c6"/><stop offset="1" stop-color="#d9bd93"/>
+    </linearGradient>
+    <linearGradient id="wallV" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5a3b1c" stop-opacity=".22"/><stop offset=".22" stop-color="#5a3b1c" stop-opacity="0"/><stop offset="1" stop-color="#5a3b1c" stop-opacity=".16"/>
+    </linearGradient>
+    <linearGradient id="chim" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#7d1c12"/><stop offset=".45" stop-color="#b0301f"/><stop offset="1" stop-color="#6e170f"/>
+    </linearGradient>
+    <linearGradient id="door" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#6b4020"/><stop offset=".45" stop-color="#9c6635"/><stop offset="1" stop-color="#5e3719"/>
+    </linearGradient>
+    <radialGradient id="glow" cx=".5" cy=".45" r=".7">
+      <stop offset="0" stop-color="#fff3b8"/><stop offset=".55" stop-color="#ffd35c"/><stop offset="1" stop-color="#eba32c"/>
+    </radialGradient>
+    <linearGradient id="frame" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#e8d6b8"/></linearGradient>
+    <filter id="blur"><feGaussianBlur stdDeviation="16"/></filter>
+  </defs>
+  <rect width="1024" height="1024" fill="#ffffff"/>
+  <ellipse cx="512" cy="846" rx="290" ry="26" fill="#000" opacity=".16" filter="url(#blur)"/>
+  <g transform="translate(0 -26)">
+  <!-- savupiippu (katon takana) -->
+  <rect x="628" y="238" width="78" height="190" rx="6" fill="url(#chim)"/>
+  <rect x="616" y="222" width="102" height="34" rx="8" fill="#7a1b11"/>
+  <!-- seinä ja pääty -->
+  <path d="M262,868 L262,520 L512,318 L762,520 L762,868 Z" fill="url(#wall)"/>
+  <path d="M262,868 L262,520 L512,318 L762,520 L762,868 Z" fill="url(#wallV)"/>
+  <!-- katto -->
+  <path d="M190,548 L512,252 L834,548 C840,554 838,566 828,570 L790,586 C782,589 774,587 768,581 L512,346 L256,581 C250,587 242,589 234,586 L196,570 C186,566 184,554 190,548 Z" fill="url(#roof)"/>
+  <path d="M190,548 L512,252 L834,548 C840,554 838,566 828,570 L790,586 C782,589 774,587 768,581 L512,346 L256,581 C250,587 242,589 234,586 L196,570 C186,566 184,554 190,548 Z" fill="url(#roofV)"/>
+  <path d="M232,540 L512,284" stroke="#fff" stroke-width="12" stroke-linecap="round" opacity=".3"/>
+  <!-- pyöreä ullakkoikkuna -->
+  <circle cx="512" cy="462" r="50" fill="url(#frame)"/>
+  <circle cx="512" cy="462" r="36" fill="url(#glow)"/>
+  <path d="M512,428 V496 M478,462 H546" stroke="#f3e5cc" stroke-width="8"/>
+  <!-- ikkunat -->
+  <rect x="306" y="612" width="128" height="122" rx="12" fill="url(#frame)"/>
+  <rect x="320" y="626" width="100" height="94" rx="6" fill="url(#glow)"/>
+  <path d="M370,626 V720 M320,673 H420" stroke="#f3e5cc" stroke-width="9"/>
+  <rect x="590" y="612" width="128" height="122" rx="12" fill="url(#frame)"/>
+  <rect x="604" y="626" width="100" height="94" rx="6" fill="url(#glow)"/>
+  <path d="M654,626 V720 M604,673 H704" stroke="#f3e5cc" stroke-width="9"/>
+  <!-- ovi -->
+  <path d="M462,868 V706 C462,676 484,656 512,656 C540,656 562,676 562,706 V868 Z" fill="url(#door)"/>
+  <path d="M478,860 V712 C478,690 492,676 512,674" stroke="#fff" stroke-width="7" stroke-linecap="round" fill="none" opacity=".18"/>
+  <circle cx="544" cy="772" r="8" fill="#f2c14e"/>
+  <!-- kynnys -->
+  <rect x="440" y="860" width="144" height="16" rx="6" fill="#b79a74"/>
+  </g>
+</svg>
