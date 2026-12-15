@@ -19,14 +19,12 @@
     --chip: #efe5d7; --danger: #a3261b; --leaf: #3f6b2b; --leafbg: #e6f0dc; --water: #2c6a9e; --waterbg: #e5f0f9;
     --warn: #8a5a00; --warnbg: #fbeecb; --sun: #e3a21a; --briefbg: #fbf3e4;
     --ic-red: #c8321f; --ic-red2: #a9241a; --ic-wine: #9b1f2c;
-    --el-cheap: #4f8a3a; --el-norm: #a3aab2; --el-exp: #e3a21a; --el-vexp: #c8321f;
   }
   @media (prefers-color-scheme: dark) {
     :root { --bg: #1b1816; --card: #252120; --ink: #f1e9df; --muted: #a8998c; --line: #3a3330; --accent: #e07a55; --accent-ink: #1b1816;
       --chip: #332d29; --danger: #ef6b5e; --leaf: #a9d18e; --leafbg: #223019; --water: #9ccaf0; --waterbg: #1d2a36;
       --warn: #f0c35a; --warnbg: #3a2f14; --sun: #f2c14e; --briefbg: #2c2620;
-      --ic-red: #d9442d; --ic-red2: #b8331f; --ic-wine: #b52a3b;
-      --el-cheap: #8fc271; --el-norm: #6f7883; --el-exp: #f2c14e; --el-vexp: #ef6b5e; }
+      --ic-red: #d9442d; --ic-red2: #b8331f; --ic-wine: #b52a3b; }
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; }
@@ -139,8 +137,7 @@
   .elnow .ep { font-size: 2.3rem; font-weight: 300; line-height: 1.05; letter-spacing: -.02em; }
   .elnow .ep small { font-size: .95rem; color: var(--muted); letter-spacing: 0; margin-left: 4px; }
   .elv { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px 2px 8px; border-radius: 999px; font-size: .86rem; font-weight: 600; background: var(--chip); white-space: nowrap; }
-  .elv i, .eleg i { display: inline-block; width: .7em; height: .7em; border-radius: 50%; flex: none; }
-  .halpa { background: var(--el-cheap); } .norm { background: var(--el-norm); } .kallis { background: var(--el-exp); } .hkallis { background: var(--el-vexp); }
+  .elv i { display: inline-block; width: .7em; height: .7em; border-radius: 50%; flex: none; }
   .eldays { margin: 8px 0 0; font-size: .9rem; }
   .eldays p { margin: 2px 0; }
   .eldays small { color: var(--muted); font-size: .84rem; }
@@ -158,8 +155,10 @@
   .elx span { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
   .elx span.first { transform: none; }
   .elx span.day { color: var(--ink); font-weight: 600; }
-  .eleg { display: flex; flex-wrap: wrap; gap: 2px 12px; margin: 6px 0 0; font-size: .78rem; color: var(--muted); }
-  .eleg span { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+  .elscale { display: flex; align-items: flex-start; gap: 8px; margin: 12px 0 0; font-size: .78rem; color: var(--muted); }
+  .elscale > span:first-child, .elscale > span:last-child { line-height: 8px; padding-top: 0; }
+  .elgr { position: relative; flex: 1; height: 8px; border-radius: 4px; margin-bottom: 1.3em; }
+  .elgr i { position: absolute; top: 10px; transform: translateX(-50%); font-style: normal; font-size: .72rem; }
   .elp { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
   .elph { display: flex; align-items: center; gap: 6px 10px; flex-wrap: wrap; margin-bottom: 4px; }
   .elph > b { display: inline-flex; align-items: center; gap: 6px; font-size: .95rem; }
@@ -620,14 +619,32 @@
   const EL_CLS = [[5, "halpa", "Halpa"], [15, "norm", "Tavallinen"], [25, "kallis", "Kallis"], [Infinity, "hkallis", "Hyvin kallis"]];
   const elCls = (p) => EL_CLS.find((c) => p < c[0]);
   const EL_HOT = 15, EL_VHOT = 25, EL_CHEAP = 5;
-  // Pyykit: [nimi, ohjelma osina [minuutit, kWh], aikaraja, ohje]. Kulutus jaetaan tasaisesti osan vartteihin (kuivaus pesun jälkeen).
-  // Aikaraja (käyttäjän päätös 15.12.2026): pesu vain klo 8–22 (aloitus aikaisintaan 8, pesu valmis viimeistään 22), myös Pesu + kuivaus
-  // -ohjelmassa (kuivaus saa jatkua). Kuivaus ilman rajaa: halvin mihin aikaan tahansa + "päivällä" klo 7–22 (koko ohjelma).
-  const WASH_WIN = { from: 8, to: 22, until: 120 }, DAYTIME = { from: 7, to: 22 };
+  // Kaavion värit hinnan mukaan liukuvasti, sama asteikko joka päivä (15.12.2026: neljä luokkaa jätti tavallisen päivän harmaaksi):
+  // vihreä → kelta-vihreä → keltainen → oranssi → punainen. Luokan nimi (Halpa … Hyvin kallis) yhä EL_CLS:stä.
+  const EL_STOPS = {
+    light: [[2, [63, 125, 44]], [6, [110, 165, 72]], [10, [179, 178, 58]], [15, [227, 162, 26]], [21, [224, 112, 28]], [28, [200, 50, 31]]],
+    dark: [[2, [111, 176, 79]], [6, [147, 194, 106]], [10, [207, 203, 87]], [15, [242, 193, 78]], [21, [240, 138, 60]], [28, [239, 107, 94]]],
+  };
+  const EL_SCALE = 30; // selitteen asteikko 0–30 c/kWh
+  function elColor(p) {
+    const S = EL_STOPS[matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"];
+    if (p <= S[0][0]) return `rgb(${S[0][1]})`;
+    for (let i = 1; i < S.length; i++) {
+      if (p <= S[i][0]) { const [a, ca] = S[i - 1], [b, cb] = S[i], f = (p - a) / (b - a);
+        return `rgb(${ca.map((v, k) => Math.round(v + (cb[k] - v) * f)).join(",")})`; }
+    }
+    return `rgb(${S[S.length - 1][1]})`;
+  }
+  const elGradient = () => { const S = EL_STOPS[matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"];
+    return `linear-gradient(90deg, ${S.map(([p, c]) => `rgb(${c}) ${(p / EL_SCALE * 100).toFixed(1)}%`).join(", ")})`; };
+  // Pyykit: [nimi, ohjelma osina [minuutit, kWh, valmis viimeistään klo], ohje]. Kulutus jaetaan tasaisesti osan vartteihin (kuivaus pesun jälkeen).
+  // Aikarajat (käyttäjän päätökset 15.12.2026): aloitus aikaisintaan klo 8, pesu valmis viimeistään klo 21 ja kuivaus klo 22, myös
+  // Pesu + kuivaus -ohjelmassa (2 h + 2 h → aloitus klo 8–18). Ei yöaikoja.
+  const LAUNDRY_FROM = 8;
   const LAUNDRY = {
-    pesu: ["Pesu", [[120, 1]], WASH_WIN, "Pesu 2\u00a0h ja noin 1\u00a0kWh, klo 8–22."],
-    kuivaus: ["Kuivaus", [[120, 2]], null, "Kuivaus 2\u00a0h ja noin 2\u00a0kWh. Päivällä = klo 7–22."],
-    molemmat: ["Pesu + kuivaus", [[120, 1], [120, 2]], WASH_WIN, "Pesu 2\u00a0h (noin 1\u00a0kWh) klo 8–22, sitten kuivaus 2\u00a0h (noin 2\u00a0kWh)."],
+    pesu: ["Pesu", [[120, 1, 21]], "Pesu 2\u00a0h ja noin 1\u00a0kWh, klo 8–21."],
+    kuivaus: ["Kuivaus", [[120, 2, 22]], "Kuivaus 2\u00a0h ja noin 2\u00a0kWh, klo 8–22."],
+    molemmat: ["Pesu + kuivaus", [[120, 1, 21], [120, 2, 22]], "Pesu 2\u00a0h (noin 1\u00a0kWh) valmis klo 21 mennessä, kuivaus 2\u00a0h (noin 2\u00a0kWh) klo 22 mennessä."],
   };
   let elec = null, elErr = null, elLoading = false;
   const elTry = {};
@@ -690,11 +707,11 @@
   }
   // Pyykkiohjelman edullisin aloitus vartin välein nykyisestä vartista eteenpäin; koko ohjelman ajalta pitää olla hinnat.
   // Kustannus = Σ vartin hinta × vartin kWh (senttiä); vertailu "nyt aloitettuna" samalla tavalla.
-  // Palauttaa { best: halvin sallittu, days: { päivä: päivän halvin aikarajan sisällä }, now: nyt aloitettuna (jos sallittu) }.
+  // Palauttaa { best: halvin sallittu, days: { päivä: päivän halvin aikarajojen sisällä }, now: nyt aloitettuna (jos sallittu) }.
   function elPlan(key, pts, now = Date.now()) {
-    const [, parts, lim] = LAUNDRY[key], w = [];
+    const parts = LAUNDRY[key][1], w = [];
     for (const [min, kwh] of parts) { const n = Math.round(min / 15); for (let i = 0; i < n; i++) w.push(kwh / n); }
-    const dur = w.length * Q, win = lim || { ...DAYTIME, until: dur / 60e3 };
+    const dur = w.length * Q;
     const kwh = w.reduce((a, b) => a + b, 0), q0 = quarterNow(now), idx = new Map(pts.map((x, i) => [x[0], i]));
     const cost = (s) => {
       const i0 = idx.get(s);
@@ -703,20 +720,25 @@
       for (let i = 0; i < w.length; i++) { if (pts[i0 + i][0] !== s + i * Q) return null; c += pts[i0 + i][1] * w[i]; }
       return c;
     };
-    // Aikarajan sisällä: aloitus aikaisintaan klo from ja rajattu osa (until min) valmis viimeistään klo to samana päivänä
-    const inWin = (s) => { const a = new Date(s), b = new Date(s + win.until * 60e3);
-      return a.getHours() >= win.from && isoOf(a) === isoOf(b) && b.getHours() * 60 + b.getMinutes() <= win.to * 60; };
+    // Aikarajojen sisällä: aloitus aikaisintaan klo LAUNDRY_FROM ja jokainen osa valmis viimeistään omaan kellonaikaansa samana päivänä
+    const inWin = (s) => {
+      const a = new Date(s);
+      if (a.getHours() < LAUNDRY_FROM) return false;
+      let t = s;
+      for (const [min, , to] of parts) { t += min * 60e3; const b = new Date(t); if (isoOf(b) !== isoOf(a) || b.getHours() * 60 + b.getMinutes() > to * 60) return false; }
+      return true;
+    };
     let best = null;
     const days = {};
     for (const [s] of pts) {
       if (s < q0) continue;
       const c = cost(s); if (c == null) continue;
       const it = { s, e: s + dur, c, avg: c / kwh }, ok = inWin(s);
-      if ((!lim || ok) && (!best || c < best.c - 1e-9)) best = it;
+      if (ok && (!best || c < best.c - 1e-9)) best = it;
       if (ok) { const d = isoOf(new Date(s)); if (!days[d] || c < days[d].c - 1e-9) days[d] = it; }
     }
     const nc = cost(q0);
-    return { kwh, dur, lim: !!lim, best, days, now: nc == null || (lim && !inWin(q0)) ? null : { s: q0, e: q0 + dur, c: nc, avg: nc / kwh } };
+    return { kwh, dur, best, days, now: nc == null || !inWin(q0) ? null : { s: q0, e: q0 + dur, c: nc, avg: nc / kwh } };
   }
   // Katsauksen ja kortin suositus: halvin päivän sisällä (tänään tai huominen), sen puuttuessa halvin sallittu
   const elPick = (P) => Object.values(P.days).reduce((a, w) => !a || w.c < a.c - 1e-9 ? w : a, null) || P.best;
@@ -756,7 +778,7 @@
       el.innerHTML = `<div class="card">${head}<p class="muted" style="margin:0">${elErr ? "Sähkön hintoja ei saatu. Yritetään uudelleen pian." : "Haetaan sähkön hintoja…"}</p></div>`;
       return;
     }
-    const [, , lbl] = elCls(cur[1]), cls = elCls(cur[1])[1];
+    const lbl = elCls(cur[1])[2];
     const t0 = todayIso(), t1 = addDays(t0, 1);
     const daySum = (d, name) => {
       const hs = elHours(elec.days[d]?.pts || [], 0); if (!hs.length) return "";
@@ -771,25 +793,25 @@
     hrs.forEach((h, i) => {
       const hp = Math.max(Math.abs(h.p) / rng * 100, 2), d = new Date(h.t), mid = d.getHours() === 0 && i > 0;
       const st = h.p >= 0 ? `bottom:${z.toFixed(2)}%;height:${hp.toFixed(2)}%` : `bottom:${(z - hp).toFixed(2)}%;height:${hp.toFixed(2)}%`;
-      bars += `<span class="eb${i === 0 ? " now" : ""}${mid ? " mid" : ""}"><i class="${elCls(h.p)[1]}" style="${st}"></i></span>`;
+      bars += `<span class="eb${i === 0 ? " now" : ""}${mid ? " mid" : ""}"><i style="${st};background:${elColor(h.p)}"></i></span>`;
       const left = ((i + 0.5) / n * 100).toFixed(2);
       if (i === 0) labels += `<span class="first" style="left:0">nyt</span>`;
       else if (mid) labels += `<span class="day" style="left:${left}%">${esc(WD[d.getDay()])}</span>`;
       else if (d.getHours() % 3 === 0 && i > 1 && n - i > 1) labels += `<span style="left:${left}%">${d.getHours()}</span>`;
     });
-    // Pyykit: tänään ja huomenna erikseen (kannattaako siirtää huomiseen), ilman aikarajaa lisäksi halvin mihin aikaan tahansa
-    const P = elPlan(laundry, pts, now), t1d = addDays(t0, 1);
-    const cand = [t0, t1d].filter((d) => P.days[d]).map((d) => ({ w: P.days[d], name: (d === t0 ? "Tänään" : "Huomenna") + (P.lim ? "" : " päivällä"), pre: "" }));
-    if (!P.lim && P.best && !cand.some((r) => r.w.s === P.best.s)) cand.unshift({ w: P.best, name: "Halvin aloitus", pre: dayPre(P.best.s) });
+    // Pyykit: tänään ja huomenna erikseen (kannattaako siirtää huomiseen) + nyt aloitettuna
+    const P = elPlan(laundry, pts, now), t1d = addDays(t0, 1), tmrKnown = !!elec.days[t1d]?.pts?.length;
+    const cand = [t0, t1d].filter((d) => P.days[d]).map((d) => ({ w: P.days[d], name: d === t0 ? "Tänään" : "Huomenna", pre: "" }));
     const top = cand.reduce((a, r) => !a || r.w.c < a.w.c - 1e-9 ? r : a, null);
     const seg = (w, c) => `<span class="${c}" style="left:${(Math.max(0, w.s - start) / span * 100).toFixed(2)}%;width:${((Math.min(w.e, start + span) - Math.max(w.s, start)) / span * 100).toFixed(2)}%"></span>`;
     const save = (w) => { const d = P.now ? Math.round(P.now.c - w.c) : 0; return d >= 1 ? `<small class="save">säästö ${esc(num(d / 100, 2))} €</small>` : ""; };
     const row = (sw, name, w, pre) => `<div class="elr"><span class="sw ${sw}"></span><span><b>${esc(name)}</b><small>${esc(pre)}klo ${esc(hm(w.s))}–${esc(hourEnd(w.s, w.e) === 24 ? "24.00" : hm(w.e))}</small></span>
       <span class="ev">${esc(cKwh(w.avg))}${save(w)}</span></div>`;
-    const nowBest = top && top.w.s <= q0;
-    let rows = cand.map((r) => row(r === top ? "b" : "d", r === top && nowBest ? `${r.name}: nyt on halvin hetki` : r.name, r.w, r.pre)).join("");
-    if (P.now && !nowBest) rows += row("n", "Nyt aloitettuna", P.now, "");
-    if (!rows) rows = `<p class="muted" style="margin:4px 0 0;font-size:.9rem">${P.lim ? "Tänään ei enää ehdi klo 22 mennessä." : "Hinnat eivät vielä riitä koko ohjelmaan."}</p>`;
+    // Jos päivän halvin alkaa nyt, se on samalla "nyt aloitettuna" -vertailu: ei erillistä riviä
+    const startsNow = cand.some((r) => r.w.s <= q0);
+    let rows = cand.map((r) => row(r === top ? "b" : "d", r.w.s <= q0 ? `${r.name}: ${r === top ? "nyt on halvin hetki" : "heti"}` : r.name, r.w, r.pre)).join("");
+    if (P.now && !startsNow) rows += row("n", "Nyt aloitettuna", P.now, "");
+    if (!P.days[t0]) rows = `<p class="muted" style="margin:4px 0 2px;font-size:.9rem">Tänään ei enää ehdi${tmrKnown ? "." : "; huomisen ajat näkyvät, kun hinnat julkaistaan."}</p>` + rows;
     const segs = cand.map((r) => seg(r.w, r === top ? "wbest" : "wday")).join("");
     const chips = Object.entries(LAUNDRY).map(([k, [name]]) => `<button type="button" data-elp="${k}" class="${k === laundry ? "on" : ""}" aria-pressed="${k === laundry}">${esc(name)}</button>`).join("");
     const tmr = elec.days[t1]?.pts?.length;
@@ -798,15 +820,16 @@
     const hot = hrs.reduce((a, h) => h.p > a.p ? h : a);
     el.innerHTML = `<div class="card">${head}
       <div class="elnow"><span class="ep">${esc(num(cur[1], Math.abs(cur[1]) < 10 ? 1 : 0))}<small>c/kWh</small></span>
-        <span class="elv"><i class="${cls}"></i>${esc(lbl)} nyt</span></div>
+        <span class="elv"><i style="background:${elColor(cur[1])}"></i>${esc(lbl)} nyt</span></div>
       <div class="eldays">${daySum(t0, "Tänään")}${daySum(t1, "Huomenna")}</div>
       <div class="elch" role="img" aria-label="Sähkön hinta tunneittain: kallein tunti ${esc(dayPre(hot.t))}klo ${new Date(hot.t).getHours()}, ${esc(cKwh(hot.p))}">
         <span class="zero" style="bottom:${z.toFixed(2)}%"></span>${bars}</div>
       <div class="elwin" aria-hidden="true">${segs}</div>
       <div class="elx" aria-hidden="true">${labels}</div>
-      <div class="eleg">${EL_CLS.map(([, c, t], i) => `<span><i class="${c}"></i>${esc(t)}${i === 0 ? " alle 5" : i === 2 ? " 15–25" : i === 3 ? " yli 25" : ""}</span>`).join("")}</div>
+      <div class="elscale" aria-hidden="true"><span>halpa</span><span class="elgr" style="background:${elGradient()}">${[5, 15, 25].map((v) =>
+        `<i style="left:${(v / EL_SCALE * 100).toFixed(1)}%">${v}</i>`).join("")}</span><span>kallis</span></div>
       <div class="elp"><div class="elph"><b>${ico("pyykki")} Pyykit</b><span class="elchips">${chips}</span></div>${rows}
-        <p class="hint">${esc(LAUNDRY[laundry][3])}</p></div>
+        <p class="hint">${esc(LAUNDRY[laundry][2])}</p></div>
       ${tmrNote}
       <p class="wsrc">Pörssihinta sis. alv 25,5 %, ilman sopimuksen marginaalia ja siirtoa. Hinnat: <a href="https://xn--shknhintanyt-gcb8w.org/" target="_blank" rel="noopener">sähkönhintanyt.org</a></p></div>`;
   }

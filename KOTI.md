@@ -98,24 +98,26 @@ Ylhäältä alas (iPadilla ≥ 760 px kahdessa sarakkeessa: vasemmalla katsaus j
   (tämä päivä ilman dataa 60 s välein). Valmis päivä tallennetaan laitteelle (`localStorage koti_sahko` = { days: { iso: { pts: [[ms, c]],
   complete } } }, vanhat päivät pois) eikä sitä haeta uudelleen. Kutsutaan käynnistyksessä, näkyviin palatessa ja minuutin välein (hakee vain
   tarvittaessa); kortti piirtyy minuutin välein, joten "nyt" vaihtuu vartin välein.
-- **Hintaluokat** (`EL_CLS`, Clauden valinta): alle 5 halpa (vihreä), 5–15 tavallinen (harmaa), 15–25 kallis (keltainen), yli 25 hyvin kallis
-  (punainen); värit `--el-cheap/norm/exp/vexp`, selite kortissa.
+- **Hintaluokat** (`EL_CLS`, Clauden valinta): alle 5 halpa, 5–15 tavallinen, 15–25 kallis, yli 25 hyvin kallis (nyt-pillerin teksti ja
+  katsauksen rajat). **Kaavion värit liukuvasti hinnan mukaan** (käyttäjän palaute 15.12.2026 "graafissa ei näy värejä": neljällä luokalla
+  tavallinen 6–13 c päivä oli kokonaan harmaa): `elColor(p)` = `EL_STOPS` (vaalea / tumma tila) 2 vihreä → 6 → 10 kelta-vihreä → 15 keltainen →
+  21 oranssi → 28 punainen, sama asteikko joka päivä; selite = liukuväripalkki "halpa … kallis" merkein 5, 15, 25 (`elGradient`, 0–30 c).
 - **Kortti** `renderElec()`: hinta nyt (vartti) + luokka, "Tänään keskimäärin … · kallein tunti klo 17 (32,0) · halvin klo 2 (3,2)", sama
   huomiselle; kaavio = tuntien keskiarvot (`elHours`) nykyisestä tunnista viimeiseen tunnettuun (enintään noin 34 palkkia), nykyinen tunti
   rengastettu, keskiyöllä katkoviiva ja päivän lyhenne, nollaviiva negatiivisille hinnoille, alla pyykkien ajat (täytetty = halvin, ääriviiva =
-  päivällä), tuntimerkit 3 h välein. Ennen klo 14 "Huomisen hinnat tulevat noin klo 14.15", sen jälkeen "Huomisen hintoja ei ole vielä julkaistu".
+  toisen päivän paras), tuntimerkit 3 h välein. Ennen klo 14 "Huomisen hinnat tulevat noin klo 14.15", sen jälkeen "Huomisen hintoja ei ole vielä julkaistu".
   Alalaidassa "Pörssihinta sis. alv 25,5 %, ilman sopimuksen marginaalia ja siirtoa. Hinnat: sähkönhintanyt.org".
-- **Pyykit** (`LAUNDRY` = [nimi, osat [minuutit, kWh], aikaraja, ohjeteksti]): Pesu (2 h, 1 kWh), Kuivaus (2 h, 2 kWh), Pesu + kuivaus (oletus;
-  kuivaus pesun jälkeen), valinta laitteella (`localStorage koti_pyykki`). **Pesu vain klo 8–22** (käyttäjän päätös 15.12.2026, `WASH_WIN`:
-  aloitus ≥ 8 ja pesu valmis ≤ 22 samana päivänä), myös Pesu + kuivaus -ohjelmassa (kuivaus saa jatkua, esim. 20–24). Kuivaus ilman rajaa:
-  halvin mihin aikaan tahansa + "päivällä" (`DAYTIME` 7–22, koko ohjelma). `elPlan(avain, vartit)` → { best (halvin sallittu), days (päivä →
-  päivän halvin aikarajassa), now (nyt aloitettuna, vain jos sallittu) }: aloitus vartin välein nykyisestä vartista, koko ohjelman ajalta pitää
-  olla hinnat, kustannus = Σ vartin hinta × vartin kWh. **Rivit** (käyttäjän toive 15.12.: kannattaako siirtää huomiseen): **Tänään** ja
-  **Huomenna** erikseen (kuivauksella "Tänään päivällä" / "Huomenna päivällä" ja ensin "Halvin aloitus", jos se on muu), **Nyt aloitettuna**
-  vertailuksi; halvin rivi täytetyllä merkillä (kaaviossa täytetty palkki), muut ääriviivalla. Keskihinta ja "säästö 0,05 €" (vähintään sentti,
-  verrattuna nyt aloittamiseen; ennen vain ≥ 5 senttiä, jolloin pesun säästö ei näkynyt). Halvin nyt → "Tänään: nyt on halvin hetki".
-  Ohjeteksti valitun ohjelman mukaan. Säästö pelkästä pörssihinnasta (aikasidonnaista siirtoa ei huomioida). Huomisen hinnat tulevat korttiin,
-  kaavioon ja riveille noin klo 14.15 (vuorokausimarkkinan julkaisu); ennen sitä "… Sen jälkeen näet tästä, kannattaako pyykit siirtää huomiseen."
+- **Pyykit** (`LAUNDRY` = [nimi, osat [minuutit, kWh, valmis viimeistään klo], ohjeteksti]): Pesu (2 h, 1 kWh), Kuivaus (2 h, 2 kWh),
+  Pesu + kuivaus (oletus; kuivaus pesun jälkeen), valinta laitteella (`localStorage koti_pyykki`). **Aikarajat** (käyttäjän päätökset 15.12.2026):
+  aloitus aikaisintaan klo 8 (`LAUNDRY_FROM`), **pesu valmis viimeistään klo 21 ja kuivaus klo 22**, myös yhdistetyssä ohjelmassa (2 h + 2 h →
+  aloitus klo 8–18); ei yöaikoja. `elPlan(avain, vartit)` → { best (halvin sallittu), days (päivä → päivän halvin), now (nyt aloitettuna, vain
+  jos sallittu) }: aloitus vartin välein nykyisestä vartista, koko ohjelman ajalta pitää olla hinnat, kustannus = Σ vartin hinta × vartin kWh.
+  **Rivit** (käyttäjän toive 15.12.: kannattaako siirtää huomiseen): **Tänään** ja **Huomenna** erikseen ja **Nyt aloitettuna** vertailuksi (ei,
+  jos päivän paras alkaa nyt: silloin "Tänään: heti" tai "Tänään: nyt on halvin hetki"); halvin rivi täytetyllä merkillä (kaaviossa täytetty
+  palkki), muu ääriviivalla. Keskihinta ja "säästö 0,05 €" (vähintään sentti verrattuna nyt aloittamiseen). Jos tänään ei enää ehdi:
+  "Tänään ei enää ehdi." Ohjeteksti valitun ohjelman mukaan. Säästö pelkästä pörssihinnasta (aikasidonnaista siirtoa ei huomioida). Huomisen
+  hinnat tulevat korttiin, kaavioon ja riveille noin klo 14.15 (vuorokausimarkkinan julkaisu); ennen sitä "… Sen jälkeen näet tästä, kannattaako
+  pyykit siirtää huomiseen."
 - **Katsausrivi** `elBrief()` (aamulla loppupäivä, klo 18 jälkeen myös huominen): kalliit tunnit ≥ 15 ryhmiteltynä (enintään 2 kalleinta jaksoa)
   "Sähkö hyvin kallista klo 9–10 ja 17–21, jopa 32 c/kWh. Pyykit halvimmin klo 10.00 alkaen." (≥ 25 = hyvin kallista; pyykit = `elPick`:
   valitun ohjelman halvin päivän sisällä tänään tai huomenna, sen puuttuessa halvin sallittu); kaikki alle 5 → "Sähkö on halpaa, keskimäärin 3,0 c/kWh."; hinta ≤ 0 → "Sähkön hinta on nollassa tai alle
