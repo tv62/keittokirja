@@ -120,8 +120,13 @@ jaettavaan kalenteriin koko perheelle". Clauden spesifikaatio (kiinteää ilmoit
   (`#notifyLink`, kuvake `kello`) ja kalenterin alla. Tilat: ladataan; iPhone/iPad Safarissa (ei `standalone()`) ohje "Lisää Koti-valikkoon"; ei
   tukea; lupa estetty (ohje Asetuksiin); ei tilattu → "Salli ilmoitukset tähän laitteeseen"; tilattu → aamu `#nMorning`, ilta `#nEvening`,
   numero `#nBadge` (tallentuvat heti, `saveNotifySettings` → RPC `push_settings`; numero-valinta myös `localStorage` `kasvit_numero`), "Lähetä
-  testi-ilmoitus" (POST `{ test: endpoint }` funktiolle) ja "Lopeta ilmoitukset tässä laitteessa". Kalenterikortti: "Tilaa kalenteri" (`webcal://`),
-  "Kopioi osoite" (https), adminille "Vaihda kalenterin osoite". `notifyAct(on/off/test/cal/copy/calreset)`. Tilaus: `swReg()` →
+  testi-ilmoitus" (POST `{ test: endpoint }` funktiolle) ja "Lopeta ilmoitukset tässä laitteessa". Kalenterikortti (15.12.2026): **Koti-valikon
+  sovelluksessa (iOS + `standalone()`) ei webcal-nappia**, koska siellä `webcal://` ei avannut Kalenteria (tilaus ei mennyt perille: lokeissa ei
+  yhtään iPhonen kalenterihakua); tilalla ohje `calSteps` (Kopioi osoite → Kalenteri-appi → Kalenterit → Lisää kalenteri → Lisää tilattu
+  kalenteri → liitä, Tilaa, Lisää) ja "Kopioi osoite" (https). Safarissa ja koneella "Tilaa kalenteri" on oikea linkki `<a id="calSub"
+  href="webcal://…">` (ei `location.href`), iOS:llä alla sama ohje varalle. Adminille "Vaihda kalenterin osoite". `notifyAct(on/off/test/copy/calreset)`.
+  **Vianetsintä:** onko iPhone hakenut kalenterin, näkyy Supabasen lokeista (`query_logs`: `function_edge_logs`, `GET` ja `kasvit?t=`,
+  user agent `iOS/… dataaccessd`); ei hakuja = tilaus ei ole onnistunut. Avainta ei kirjoiteta lokikyselyn tuloksesta mihinkään. Tilaus: `swReg()` →
   `pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: kasvit_vapid() })` → RPC `push_subscribe` (endpoint, p256dh, auth,
   laitteen nimi `deviceName()`); `openNotify` tallentaa tilauksen uudelleen, jos se puuttuu kannasta. `loadAll`in jälkeen service worker
   rekisteröidään, jos lupa on jo annettu (Koti-valikon sovellus).

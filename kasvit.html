@@ -317,6 +317,7 @@
   .nbtns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
   .nbtns button { min-height: 44px; }
   .nbtns .primary { display: inline-flex; align-items: center; gap: 6px; }
+  .nbtns a.btn { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; box-sizing: border-box; text-decoration: none; }
   .nstat { font-size: .86rem; color: var(--muted); margin: 10px 0 0; }
   .nstat.err { color: var(--danger); }
   .non { display: inline-flex; align-items: center; gap: 6px; color: var(--leaf); font-weight: 600; margin: 0 0 4px; }
@@ -1196,10 +1197,16 @@
       <div class="nbtns"><button type="button" class="sec" data-nact="test">Lähetä testi-ilmoitus</button>
         <button type="button" class="link danger" data-nact="off">Lopeta ilmoitukset tässä laitteessa</button></div>${stat}`;
     }
+    // Koti-valikon sovelluksessa webcal-linkki ei avaa iPhonen Kalenteria (15.12.2026: tilaus ei mennyt perille, eikä iPhone
+    // hakenut kalenteria kertaakaan), joten siellä tilataan kopioimalla osoite Kalenteri-appiin. Safarissa ja koneella linkki.
+    const calSteps = `<ol><li>Napauta <b>Kopioi osoite</b>.</li><li>Avaa <b>Kalenteri</b>-appi ja napauta <b>Kalenterit</b>.</li>
+        <li>Napauta <b>Lisää kalenteri</b> → <b>Lisää tilattu kalenteri</b>.</li><li>Liitä osoite, napauta <b>Tilaa</b> ja sitten <b>Lisää</b>.</li></ol>`;
     const cal = ntf.cal ? `<p class="sub">Tulevat kastelut kuuden viikon ajalta puhelimen Kalenteriin, myös loman lähtö- ja paluupäivä. Jokainen perheenjäsen tilaa kalenterin kerran omaan puhelimeensa.</p>
-      <div class="nbtns"><button type="button" class="primary" data-nact="cal">${ico("kalenteri")} Tilaa kalenteri</button>
+      ${isIOS && standalone() ? `${calSteps}<div class="nbtns"><button type="button" class="primary" data-nact="copy">${ico("kalenteri")} Kopioi osoite</button></div>`
+      : `<div class="nbtns"><a class="btn primary" id="calSub" href="${esc(calUrl("webcal"))}">${ico("kalenteri")} Tilaa kalenteri</a>
         <button type="button" class="sec" data-nact="copy">Kopioi osoite</button></div>
-      <p class="hint">Kalenteri päivittyy viiveellä (iPhone hakee muutokset itse muutaman tunnin välein). Merkitse kastelut aina Kasveissa. Jos tilaus ei avaudu, kopioi osoite ja lisää se: Asetukset → Kalenteri → Kalenteritilit → Lisää tili → Muu → Lisää tilattu kalenteri.</p>
+      ${isIOS ? `<p class="hint">Jos tilaus ei avaudu, tee näin:</p>${calSteps}` : ""}`}
+      <p class="hint">Kastelut tulevat näkyviin heti tilauksen jälkeen. Muutokset päivittyvät viiveellä (iPhone hakee ne itse muutaman tunnin välein). Merkitse kastelut aina Kasveissa.</p>
       ${ntf.admin ? `<p class="hint"><button type="button" class="link" data-nact="calreset" style="padding-left:0">Vaihda kalenterin osoite</button> Vanha osoite lakkaa toimimasta, ja kaikkien pitää tilata kalenteri uudelleen.</p>` : ""}`
       : ntf.loaded ? `<p class="sub">Kalenterin osoitetta ei saatu ladattua.</p>` : `<p class="muted">Ladataan…</p>`;
     $("notify").innerHTML = `<h2>Muistutukset</h2>
@@ -1242,7 +1249,6 @@
       setTimeout(() => { btn.disabled = false; }, 15000);
       return;
     }
-    if (act === "cal") { location.href = calUrl("webcal"); return; }
     if (act === "copy") {
       try { await navigator.clipboard.writeText(calUrl("https")); toast("Osoite kopioitu."); }
       catch { prompt("Kopioi kalenterin osoite:", calUrl("https")); }
