@@ -39,7 +39,8 @@ sovellusta, tietokantaa tai sääntöjä.** Vastaa käyttäjälle suomeksi.
   `sw.js` ja `kasvit.webmanifest` repon juuressa: ks. `KASVIT.md` → Muistutukset.
 - **Koti** (14.12.2026): kodin hallintapaneeli, oma sivu `koti.html` ja oma kuvake (talo). Päivän katsaus, sää (Open-Meteo, paikkakunta
   taulussa `home_settings`), ateriat, kastelut, sähkön pörssihinta ja pyykkien halvin aika (15.12.2026, sähkönhintanyt.org), pakastimen ja
-  kellarin huomiot sekä pikalinkit; kortit osioiden näkyvyyden mukaan.
+  kellarin huomiot sekä pikalinkit; kortit osioiden näkyvyyden mukaan. **Tekoälykoonti** (15.12.2026): Clauden ajastettu tehtävä "Kodin
+  viikkokoonti" (sunnuntaisin 19.42) kirjoittaa koonnin tauluun `home_digest` `private.koti_digest_*`-funktioilla, osat näkyvät osioittain.
   **Kaikki Kotia koskeva on tiedostossa `KOTI.md`.** Keittokirjaan kuuluu siitä vain yläpalkin talolinkki `#kotiLink` (näkyy, kun sivu on
   avattu Kodista: `sessionStorage kv_koti`).
 
@@ -1244,6 +1245,7 @@ Ilmaistasossa 1 Gt tilaa ja 5 Gt siirtoa kuukaudessa riittävät tuhansille kuvi
 | `meal_plan_notes` | day (date, pääavain), note (1–300 merkkiä), updated_at |
 | `plants`, `plant_events`, `plant_trips` | kasvit, niiden hoitoloki ja lomat (13.12.2026) – sarakkeet, kastelulogiikka, ennuste ja RPC `plant_status(p_today)`: ks. `KASVIT.md` |
 | `home_settings` | Koti-sovelluksen asetukset, yksi rivi: sään paikkakunta ja koordinaatit noin 1 km:n tarkkuudella (14.12.2026; luku `is_family`, päivitys `can_edit`) – ks. `KOTI.md` |
+| `home_digest` | Kodin tekoälykoonti osina (15.12.2026; kind, day, sort, sections, body; luku vain jos kaikki osan osiot näkyvät, kirjoitus vain `private.koti_digest_save`) – ks. `KOTI.md` |
 | `push_subs` | kasvien push-ilmoitusten laitetilaukset (14.12.2026; RLS ilman sääntöjä, vain RPC:t ja Edge Function) – ks. `KASVIT.md` → Muistutukset |
 | `plan_settings` | id (aina 1, yksi rivi), portions_per_meal (numeric, oletus 2: perhe syö aterialla noin näin monta annosta), pantry (text[], perusaineet perusmuodossa, ostoslistalla valmiiksi rastitettuina; check enintään 100) |
 | `freezer_items` | id, kind (`poro`/`liha`/`kana`/`kala`/`ruoka`/`marjat`/`leipa`/`muu`), name (1–80 merkkiä), recipe_id (pakastetun ruoan resepti tai valmisruoka; FK recipes, on delete set null, indeksi), count (pakkauksia jäljellä 0–999, oletus 1; rivi = yleensä yksi paketti; 0 = loppunut, rivi säilyy), pack_qty + pack_unit (paketin paino tai koko, `g`/`annos`/`l`/`kpl`, kg tallennetaan grammoina; molemmat tai ei kumpaakaan), drawer (laatikko 1–7, 1 = ylin), frozen_on, use_by (viimeinen käyttöpäivä, pakkauksesta tai ehdotettu; ≥ frozen_on), notes (≤ 300), created_by, created_at, updated_at (trigger `touch_updated_at`). 9.12.2026 |

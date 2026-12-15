@@ -30,6 +30,7 @@ Vastaa käyttäjälle suomeksi. **Päivitä tämä tiedosto samassa commitissa, 
 Ylhäältä alas (iPadilla ≥ 760 px kahdessa sarakkeessa: vasemmalla katsaus ja sää, oikealla ateriat, kastelut, sähkö, huomiot ja linkit):
 
 - **Päivä:** "Maanantai 14. joulukuuta · viikko 51".
+- **Koonti** (ks. Tekoälykoonti alla): Päivän koonti (tälle päivälle) ja Viikon koonti (uusin enintään 6 pv vanha) ylimpänä.
 - **Katsaus** (`briefLines()`): tervehdys kellonajan mukaan (huomenta < 10, päivää < 17, iltaa < 22, yötä) ja rivi kuvakkeineen kustakin
   aiheesta: sää ("Tänään lumisadetta, −8…−2 °C, sadetta noin 3 mm." + kova tuuli ≥ 10 m/s), ruoka ("Lounas: …. Päivällinen: …." tai "ei ole vielä
   suunniteltu päivällistä"), kasvit ("Kasteltavana 3 kasvia: A · B · C", lähtöpäivänä "kastele ennen lähtöä", lomalla "muistutukset tauolla"),
@@ -123,11 +124,44 @@ Ylhäältä alas (iPadilla ≥ 760 px kahdessa sarakkeessa: vasemmalla katsaus j
   valitun ohjelman halvin päivän sisällä tänään tai huomenna, sen puuttuessa halvin sallittu); kaikki alle 5 → "Sähkö on halpaa, keskimäärin 3,0 c/kWh."; hinta ≤ 0 → "Sähkön hinta on nollassa tai alle
   klo 12–14."; muuten ei riviä.
 
+## Tekoälykoonti (15.12.2026)
+
+- **Päätös** (käyttäjä 15.12.2026: "Tehdään suosituksesi mukaisesti. Luulen, että haluan sen lopulta päivittäiseksi"): Clauden ajastettu tehtävä
+  (sisältyy tilaukseen, ei API-avainta) kirjoittaa koonnin **kerran viikossa, sunnuntaisin klo 19.42** (Suomen aikaa); myöhemmin päivittäiseksi
+  (`kind = 'paiva'`, tietokanta ja kortti tukevat jo). Kulutus: yksi lyhyt tehtävä viikossa.
+- **Ajastettu tehtävä** "Kodin viikkokoonti" (käyttäjän claude.ai-tilillä, ei repossa; automaattinen hyväksyntä, Supabase-liitäntä): oma lyhyt
+  ohje (ei lue CLAUDE.md:tä eikä liitä repoa) → `select private.koti_digest_prefetch();` → `sleep 15` → `select private.koti_digest_input('viikko');`
+  → kirjoittaa 2–6 osaa (100–170 sanaa, vain tietopaketin tiedot) → `select private.koti_digest_save('viikko', '<today>', $j$[…]$j$::jsonb);`.
+  Kirjoitusohjeet: osion järjestys yleinen (sää, sähkö jos huomenna kallista) → viikko → pakastin → kasvit → viinit, viikonpäivät lyhenteinä,
+  ei keksittyä, ei neuvoja terveydestä tai rahasta. Ohjetta muutetaan ajastetun tehtävän asetuksista (`update_trigger`).
+- **Näkyvyys osioittain:** koonti tallennetaan osina, ja jokaisella osalla `sections` = ne osiot, joiden tietoja se käyttää (`yleinen` = vain sää
+  ja sähkö). RLS näyttää osan vain, jos käyttäjä näkee kaikki sen osiot (testattu: viinit piilossa → viiniosa pois, pakastin piilossa →
+  viikko + pakastin -osa pois, ulkopuolinen ei näe mitään, kirjoitus estetty, tuntematon osio estetty).
+- **Tietopaketti** `private.koti_digest_input(p_kind, p_today)` (jsonb): `past` (ateriat nimineen ja merkintöineen: tähde, pakastimesta,
+  valmisruoka, uusi, Top; uudet reseptit; kastelukerrat; avatut viinit), `coming` (ateriat, suunnittelemattomat päivälliset, päivän
+  muistiinpanot, kasteltavat `plant_status`ista, loma; **loman päivät jätetään pois** suunnittelemattomista päivällisistä ja kasteluista),
+  `freezer_soon` (30 pv), `freezer_meals`, `wines_soon` (`drink_to` ≤ tämä vuosi, ei säästettyjä), `weather` (päivät, säätila suomeksi
+  `private.koti_wmo`, min/max, sade, tuuli) ja `electricity.today/tomorrow` (`private.koti_el_day`: keskihinta, kallein ja halvin tunti,
+  tunnit ≥ 15 ja ≥ 25, halvin 4 h jakso klo 8–18 alkaen). viikko = tänään −6 … tänään ja huomisesta 7 pv; paiva = eilinen ja tänään–huominen.
+- **Sää ja sähkö** `private.koti_digest_prefetch()`: pg_net-haut (Open-Meteo `home_settings`-koordinaateilla 2 desimaalia, sähkönhintanyt.org tänään
+  ja huominen), pyyntöjen id:t tauluun `private.koti_fetch` (key `saa` / `sahko0` / `sahko1`); `koti_digest_input` lukee vastaukset
+  `net._http_response`sta (enintään 6 h vanhat).
+- **Tallennus** `private.koti_digest_save(p_kind, p_day, p_parts)`: korvaa saman lajin ja päivän koonnin, 1–8 osaa, osa ≤ 600 merkkiä.
+  Kaikki koontifunktiot `private`-skeemassa (eivät näy rajapinnassa; execute vain postgres, eli Supabase-liitäntä).
+- **Kortti** `renderDigest()` (`#digest` katsauksen yläpuolella): `home_digest` haetaan `loadData()`ssa (6 pv), päivän koonti ensin, sitten viikon;
+  osa = kuvake (`DG_ICON`: yleinen talo, viikko pata, kasvit, pakastin, viini; useasta osiosta viimeinen) + teksti; alalaidassa
+  "Clauden kirjoittama · su 20.12. klo 19.45" ja **Piilota** (`localStorage koti_koonti_piilo` = ["viikko:2026-12-20"], viimeiset 10) → lyhyt
+  rivi "Viikon koonti · su 20.12. ›", jonka napautus avaa. Uusi koonti on aina auki.
+- **Ensimmäinen koonti** kirjoitettiin käsin 15.12.2026 (ti) tietopaketin pohjalta; ajastettu ajo korvaa sen sunnuntaina 20.12.
+- `home_digest` ei ole varmuuskopiossa (koonnit voi kirjoittaa uudelleen).
+
 ## Tietokanta
 
 | Taulu | Sarakkeet |
 |---|---|
 | `home_settings` | id (aina 1, yksi rivi), place (1–80), lat, lon (numeric(5,2), molemmat tai ei kumpaakaan, place samoin), updated_at (trigger `touch_updated_at`). 14.12.2026, migraatio `koti_asetukset`. |
+| `home_digest` | id, kind (`viikko`/`paiva`), day (koonnin päivä), sort (0–20), sections (text[] ⊆ yleinen, viikko, kasvit, pakastin, viinit; 1–5), body (1–600), created_at. RLS: luku perheelle, jos kaikki osion osat näkyvät (`can_see`); ei kirjoitusta rajapinnasta. 15.12.2026, migraatiot `koti_koonti`, `koti_koonti_loma`. |
+| `private.koti_fetch` | key (`saa`/`sahko0`/`sahko1`), req_id (pg_net), at – koonnin sää- ja sähköhakujen pyynnöt. |
 
 - **RLS:** lukeminen `is_family()` (myös "onko perheen jäsen" -tunnistus sivulla), päivitys `can_edit()`; ei insert- eikä delete-sääntöjä
   (rivi luotiin migraatiossa). `revoke all … from anon`. Testattu SQL-lohkolla: lukija näkee mutta ei päivitä, muokkaaja päivittää,
@@ -143,8 +177,8 @@ Ylhäältä alas (iPadilla ≥ 760 px kahdessa sarakkeessa: vasemmalla katsaus j
 
 ## Myöhemmin (backlog)
 
-Kodin muistutukset ilmoituksina (aamulla päivän ruoka ja sää, illalla sulatus), Kotityöt (toistuvat työt kastelun mallilla), Clauden kirjoittama
-päivän tai viikon katsaus (ajastettu tehtävä kirjoittaa tietokantaan; seuraavana), pörssikooste omana osionaan (`porssi`), sähkön jatko
+Kodin muistutukset ilmoituksina (aamulla päivän ruoka ja sää, illalla sulatus), Kotityöt (toistuvat työt kastelun mallilla), koonti
+päivittäiseksi (aamulla, `kind = 'paiva'`), pörssikooste omana osionaan (`porssi`), sähkön jatko
 (ilmoitus hyvin kalliista päivästä, marginaali ja siirtohinta asetuksiin).
 Ks. projektin `claude/backlog.md`.
 
@@ -168,3 +202,6 @@ Ks. projektin `claude/backlog.md`.
   kallis aamu (katsausrivi, vain tämä päivä haetaan, hinta nyt, yhteenveto, kaavion palkit, rivit ja säästö, valinta + muistaminen, välimuisti
   uudelleenlatauksessa), iltapäivä huomisineen (33 palkkia, keskiyön merkki), myöhästynyt julkaisu (uusi yritys vasta 15 min päästä, valmiita ei
   haeta uudelleen), halpa ja negatiivinen hinta (nollaviiva), virhe, ilta (huominen katsauksessa), päivän vaihtuminen ja asettelu 320–1180.
+- **Koonti** (`t_digest.py`, portti 8775): korvikkeen `home_digest`-rivit (viikko, vanha viikko, päivä, eilinen päivä) → kortit järjestyksessä,
+  vanhat pois, osat ja kuvakkeet, kirjoittaja ja aika Suomen ajassa, Piilota → lyhyt rivi + `localStorage`, säilyy uudelleenlatauksessa,
+  avaus, uusi koonti auki, ei koontia → ei korttia, asettelu 320–1180. RLS ja tallennus SQL-lohkolla (`do $$ … raise exception 'TULOS …' $$`).

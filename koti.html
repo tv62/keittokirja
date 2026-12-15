@@ -75,6 +75,20 @@
   .bl > .ic { width: 1.4em; height: 1.4em; margin-top: 1px; color: var(--muted); }
   .bl > span { flex: 1; min-width: 0; }
 
+  /* Tekoälykoonti */
+  .digest .dgh { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 4px; }
+  .digest .dgh h3 { margin: 0; }
+  .digest .dgh .when { font-size: .82rem; color: var(--muted); white-space: nowrap; }
+  .dg { display: flex; gap: 10px; align-items: flex-start; padding: 5px 0; margin: 0; }
+  .dg > .ic { width: 1.4em; height: 1.4em; margin-top: 1px; color: var(--muted); }
+  .dg > span { flex: 1; min-width: 0; line-height: 1.5; }
+  .dgfoot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 4px; font-size: .8rem; color: var(--muted); }
+  .dgfoot button.link { min-height: 40px; padding: 4px 0 4px 8px; font-size: .85rem; }
+  .dgmini { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 48px; margin: 0 0 12px; text-align: left; border-radius: 14px; padding: 8px 14px; }
+  .dgmini .ic { width: 1.35em; height: 1.35em; color: var(--muted); }
+  .dgmini span { flex: 1; min-width: 0; }
+  .dgmini .chev { flex: none; color: var(--muted); }
+
   /* Sää */
   .wnow { display: flex; align-items: center; gap: 12px; }
   .wnow .wbig .ic { width: 58px; height: 58px; }
@@ -257,6 +271,7 @@
     <div id="homeMsg" class="msg hidden"></div>
     <div class="kgrid">
       <div class="kcol">
+        <div id="digest"></div>
         <div id="brief"></div>
         <div id="weather"></div>
       </div>
@@ -325,6 +340,7 @@
     "laukku":{"p":[["M3.5 8.5a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2Z","wood"]],"l":["M9 6.5V5a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 5v1.5","M3.5 12h17"]},
     "ok":{"l":["M5 12.5l4.5 4.5L19 7.5"]},
     "asetukset":{"p":[["M18.95 10.14L21.06 10.4L21.06 13.6L18.95 13.86L18.24 15.6L19.54 17.28L17.28 19.54L15.6 18.24L13.86 18.95L13.6 21.06L10.4 21.06L10.14 18.95L8.4 18.24L6.72 19.54L4.46 17.28L5.76 15.6L5.05 13.86L2.94 13.6L2.94 10.4L5.05 10.14L5.76 8.4L4.46 6.72L6.72 4.46L8.4 5.76L10.14 5.05L10.4 2.94L13.6 2.94L13.86 5.05L15.6 5.76L17.28 4.46L19.54 6.72L18.24 8.4Z","steel"]],"c":[[12,12,3]]},
+    "koonti":{"p":[["M6 3h8l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z","cream"]],"l":["M14 3v4h4","M8 11h8","M8 14.5h8","M8 18h5"]},
     "sahko":{"p":[["M13.5 2.5 5.5 13.5H11l-1.5 8 9-11.5H13Z","gold"]]},
     "pyykki":{"p":[["M5.5 3h13A1.5 1.5 0 0 1 20 4.5v15a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19.5v-15A1.5 1.5 0 0 1 5.5 3Z","cream"]],"l":["M4 7h16",["M8.4 14.9c1.2-.9 2.4-.9 3.6 0s2.4.9 3.6 0","rain"]],"c":[[12,14,4.3]],"d":[[7,5],[9.5,5]]},
     "nousu":{"p":[["M7.5 15a4.5 4.5 0 0 1 9 0Z","gold"]],"l":["M3 15h18","M12 5.5v3.5","M9.8 7.3 12 5.1l2.2 2.2","M5.2 10.6l1.3.9","M18.8 10.6l-1.3.9","M6 18.5h12"]},
@@ -403,6 +419,7 @@
   let meals = [], recipesById = new Map(), mealsErr = null;
   let plantsData = null, plantsErr = null, plantsLoading = false;
   let freezerSoon = [], winesSoon = [];
+  let digestRows = [];                       // home_digest-osat (RLS jättää pois osat, joiden osiota ei näe)
   let wx = null, wxErr = null;               // sää: { data, at, key }
   let loadedAt = 0;
   const vis = (s) => !hidden.has(s);
@@ -488,7 +505,7 @@
   document.addEventListener("click", (e) => { if (e.target.closest("[data-logout]")) sb.auth.signOut(); });
   sb.auth.onAuthStateChange((_evt, session) => {
     if (session) { if (!ready && !loading) setTimeout(loadAll, 0); }
-    else { ready = false; isFamily = false; meals = []; plantsData = null; freezerSoon = []; winesSoon = []; settings = null; show("authView"); }
+    else { ready = false; isFamily = false; meals = []; plantsData = null; freezerSoon = []; winesSoon = []; digestRows = []; settings = null; show("authView"); }
   });
 
   // ---------- Lataus ----------
@@ -510,13 +527,15 @@
   async function loadData() {
     today = todayIso();
     const year = dateOf(today).getFullYear();
-    const [mp, fz, wb] = await Promise.all([
+    const [mp, fz, wb, dg] = await Promise.all([
       vis("viikko") ? sb.from("meal_plan").select("id,day,meal,sort,title,recipe_id,servings,leftover,freezer_id")
         .gte("day", today).lte("day", addDays(today, 1)).order("day").order("sort") : null,
       vis("pakastin") ? sb.from("freezer_items").select("id,kind,name,count,use_by").gt("count", 0).not("use_by", "is", null)
         .lte("use_by", addDays(today, 30)).order("use_by") : null,
       vis("viinit") ? sb.from("wine_bottles").select("wine_id,saved_for,wines(id,name,producer,vintage,drink_to)").eq("status", "kaapissa") : null,
+      sb.from("home_digest").select("kind,day,sort,sections,body,created_at").gte("day", addDays(today, -6)).order("day", { ascending: false }).order("sort"),
     ]);
+    digestRows = dg && !dg.error ? dg.data || [] : [];
     mealsErr = mp?.error || null;
     meals = mp && !mp.error ? mp.data || [] : [];
     const ids = [...new Set(meals.map((x) => x.recipe_id).filter(Boolean))];
@@ -839,7 +858,7 @@
     today = todayIso();
     const now = new Date(), wk = isoWeek(today);
     $("hDay").innerHTML = `<b>${esc(cap(dayLong(today)))}</b> · viikko ${wk}`;
-    renderBrief(); renderWeather(); renderMeals(); renderPlants(); renderElec(); renderNotes(); renderLinks();
+    renderDigest(); renderBrief(); renderWeather(); renderMeals(); renderPlants(); renderElec(); renderNotes(); renderLinks();
     $("updTxt").textContent = loadedAt ? `Päivitetty klo ${now.getHours()}.${z2(now.getMinutes())}` : "";
   }
   const evening = () => new Date().getHours() >= 18; // illalla katsotaan jo huomista (kuten keittokirjan viikkokortti)
@@ -895,6 +914,38 @@
     const lines = briefLines();
     $("brief").innerHTML = `<div class="card brief"><p class="bh">${esc(greeting())}!</p>${lines.length
       ? lines.map(([i, t]) => `<p class="bl">${ico(i)}<span>${esc(t)}</span></p>`).join("") : `<p class="muted">Ei vielä tietoja tälle päivälle.</p>`}</div>`;
+  }
+
+  // ---------- Tekoälykoonti (Clauden ajastettu tehtävä kirjoittaa home_digest-tauluun, ks. KOTI.md) ----------
+  // Päivän koonti (tälle päivälle) ja viikon koonti (uusin enintään 6 pv vanha). Piilotus laitteella: lyhyt rivi, josta saa koonnin auki.
+  const DG_KEY = "koti_koonti_piilo", DG_NAME = { viikko: "Viikon koonti", paiva: "Päivän koonti" };
+  const DG_ICON = { yleinen: "koti", viikko: "pata", kasvit: "kasvi", pakastin: "pakastin", viinit: "viini" };
+  const dgHidden = () => { try { const a = JSON.parse(localStorage.getItem(DG_KEY) || "[]"); return Array.isArray(a) ? a : []; } catch { return []; } };
+  function dgSetHidden(key, on) {
+    const a = dgHidden().filter((k) => k !== key);
+    if (on) a.push(key);
+    try { localStorage.setItem(DG_KEY, JSON.stringify(a.slice(-10))); } catch {}
+  }
+  function renderDigest() {
+    const el = $("digest"), out = [], hid = dgHidden();
+    for (const kind of ["paiva", "viikko"]) {
+      const days = digestRows.filter((x) => x.kind === kind && (kind === "viikko" || x.day === today)).map((x) => x.day).sort();
+      const day = days[days.length - 1];
+      if (!day) continue;
+      const parts = digestRows.filter((x) => x.kind === kind && x.day === day).sort((a, b) => a.sort - b.sort);
+      const key = `${kind}:${day}`, title = `${DG_NAME[kind]} · ${dayShort(day)}`;
+      if (hid.includes(key)) {
+        out.push(`<button type="button" class="dgmini" data-dgopen="${esc(key)}" aria-expanded="false">${ico("koonti")}<span>${esc(title)}</span><span class="chev">›</span></button>`);
+        continue;
+      }
+      const at = parts.reduce((a, x) => (x.created_at > a ? x.created_at : a), ""), d = at ? new Date(at) : null;
+      const rows = parts.map((x) => { const s = (x.sections || []).filter((k) => k !== "yleinen").pop() || "yleinen"; // useasta osiosta viimeinen (esim. pakastin)
+        return `<p class="dg">${ico(DG_ICON[s] || "koti")}<span>${esc(x.body)}</span></p>`; }).join("");
+      out.push(`<div class="card digest"><div class="dgh"><h3>${ico("koonti")} ${esc(DG_NAME[kind])}</h3><span class="when">${esc(cap(dayShort(day)))}</span></div>${rows}
+        <div class="dgfoot"><span>Clauden kirjoittama${d ? ` · ${esc(dayShort(isoOf(d)))} klo ${d.getHours()}.${z2(d.getMinutes())}` : ""}</span>
+        <button type="button" class="link" data-dghide="${esc(key)}">Piilota</button></div></div>`);
+    }
+    el.innerHTML = out.join("");
   }
 
   function renderWeather() {
@@ -1009,6 +1060,8 @@
   $("homeView").addEventListener("click", (e) => {
     const b = e.target.closest("[data-water]");
     if (b) markWater(b.dataset.water, b.dataset.fert === "1" ? ["kastelu", "lannoitus"] : ["kastelu"], b);
+    const dh = e.target.closest("[data-dghide], [data-dgopen]");
+    if (dh) { dgSetHidden(dh.dataset.dghide || dh.dataset.dgopen, !!dh.dataset.dghide); renderDigest(); return; }
     const l = e.target.closest("[data-elp]");
     if (l && LAUNDRY[l.dataset.elp]) {
       laundry = l.dataset.elp;
