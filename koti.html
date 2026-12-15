@@ -1001,7 +1001,7 @@
     el.innerHTML = out.join("");
   }
 
-  // Kortin otsikko: yksi paikkakunta "Sää · Helsinki", useampi = valintanapit otsikon vieressä (valittu korostettuna)
+  // Kortin otsikko: yksi paikkakunta "Sää · Tampere", useampi = valintanapit otsikon vieressä (valittu korostettuna)
   function wxHead(icon) {
     const ps = wxPlaces(), cur = curPlace();
     if (ps.length < 2) return `<h3>${ico(icon)} Sää${cur ? ` · ${esc(cur.place)}` : ""}</h3>`;
