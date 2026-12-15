@@ -88,6 +88,7 @@
   .dgmini .ic { width: 1.35em; height: 1.35em; color: var(--muted); }
   .dgmini span { flex: 1; min-width: 0; }
   .dgmini .chev { flex: none; color: var(--muted); }
+  .dgmini .dgnew { flex: none; font-size: .75rem; font-weight: 600; color: var(--accent); border: 1px solid var(--accent); border-radius: 999px; padding: 1px 8px; }
 
   /* Sää */
   .wnow { display: flex; align-items: center; gap: 12px; }
@@ -917,25 +918,29 @@
   }
 
   // ---------- Tekoälykoonti (Clauden ajastettu tehtävä kirjoittaa home_digest-tauluun, ks. KOTI.md) ----------
-  // Päivän koonti (tälle päivälle) ja viikon koonti (uusin enintään 6 pv vanha). Piilotus laitteella: lyhyt rivi, josta saa koonnin auki.
-  const DG_KEY = "koti_koonti_piilo", DG_NAME = { viikko: "Viikon koonti", paiva: "Päivän koonti" };
+  // Päivän koonti (tälle päivälle) ja viikon koonti (uusin enintään 6 pv vanha). Kiinni = lyhyt rivi, josta saa koonnin auki.
+  // Viikon koonti on oletuksena kiinni (käyttäjän toive 15.12.2026), päivän koonti auki. Laitteella muistetaan koonneittain auki (1) / kiinni (0);
+  // koonti, jota ei ole vielä avattu tällä laitteella, saa rivillä uusi-merkin.
+  const DG_KEY = "koti_koonti_tila", DG_NAME = { viikko: "Viikon koonti", paiva: "Päivän koonti" }, DG_OPEN0 = { paiva: true, viikko: false };
   const DG_ICON = { yleinen: "koti", viikko: "pata", kasvit: "kasvi", pakastin: "pakastin", viinit: "viini" };
-  const dgHidden = () => { try { const a = JSON.parse(localStorage.getItem(DG_KEY) || "[]"); return Array.isArray(a) ? a : []; } catch { return []; } };
-  function dgSetHidden(key, on) {
-    const a = dgHidden().filter((k) => k !== key);
-    if (on) a.push(key);
-    try { localStorage.setItem(DG_KEY, JSON.stringify(a.slice(-10))); } catch {}
+  const dgState = () => { try { const o = JSON.parse(localStorage.getItem(DG_KEY) || "{}"); return o && typeof o === "object" && !Array.isArray(o) ? o : {}; } catch { return {}; } };
+  function dgSet(key, open) {
+    const o = dgState(); delete o[key]; o[key] = open ? 1 : 0;
+    const n = {}; Object.keys(o).slice(-10).forEach((k) => { n[k] = o[k]; });
+    try { localStorage.setItem(DG_KEY, JSON.stringify(n)); localStorage.removeItem("koti_koonti_piilo"); } catch {}
   }
   function renderDigest() {
-    const el = $("digest"), out = [], hid = dgHidden();
+    const el = $("digest"), out = [], st = dgState();
     for (const kind of ["paiva", "viikko"]) {
       const days = digestRows.filter((x) => x.kind === kind && (kind === "viikko" || x.day === today)).map((x) => x.day).sort();
       const day = days[days.length - 1];
       if (!day) continue;
       const parts = digestRows.filter((x) => x.kind === kind && x.day === day).sort((a, b) => a.sort - b.sort);
       const key = `${kind}:${day}`, title = `${DG_NAME[kind]} · ${dayShort(day)}`;
-      if (hid.includes(key)) {
-        out.push(`<button type="button" class="dgmini" data-dgopen="${esc(key)}" aria-expanded="false">${ico("koonti")}<span>${esc(title)}</span><span class="chev">›</span></button>`);
+      if (!(key in st ? st[key] === 1 : DG_OPEN0[kind])) {
+        const fresh = !(key in st);
+        out.push(`<button type="button" class="dgmini" data-dgopen="${esc(key)}" aria-expanded="false">${ico("koonti")}<span>${esc(title)}</span>${fresh
+          ? `<span class="dgnew">Uusi</span>` : ""}<span class="chev">›</span></button>`);
         continue;
       }
       const at = parts.reduce((a, x) => (x.created_at > a ? x.created_at : a), ""), d = at ? new Date(at) : null;
@@ -1061,7 +1066,7 @@
     const b = e.target.closest("[data-water]");
     if (b) markWater(b.dataset.water, b.dataset.fert === "1" ? ["kastelu", "lannoitus"] : ["kastelu"], b);
     const dh = e.target.closest("[data-dghide], [data-dgopen]");
-    if (dh) { dgSetHidden(dh.dataset.dghide || dh.dataset.dgopen, !!dh.dataset.dghide); renderDigest(); return; }
+    if (dh) { dgSet(dh.dataset.dghide || dh.dataset.dgopen, !dh.dataset.dghide); renderDigest(); return; }
     const l = e.target.closest("[data-elp]");
     if (l && LAUNDRY[l.dataset.elp]) {
       laundry = l.dataset.elp;

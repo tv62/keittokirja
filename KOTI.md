@@ -150,9 +150,12 @@ Ylhäältä alas (iPadilla ≥ 760 px kahdessa sarakkeessa: vasemmalla katsaus j
   Kaikki koontifunktiot `private`-skeemassa (eivät näy rajapinnassa; execute vain postgres, eli Supabase-liitäntä).
 - **Kortti** `renderDigest()` (`#digest` katsauksen yläpuolella): `home_digest` haetaan `loadData()`ssa (6 pv), päivän koonti ensin, sitten viikon;
   osa = kuvake (`DG_ICON`: yleinen talo, viikko pata, kasvit, pakastin, viini; useasta osiosta viimeinen) + teksti; alalaidassa
-  "Clauden kirjoittama · su 20.12. klo 19.45" ja **Piilota** (`localStorage koti_koonti_piilo` = ["viikko:2026-12-20"], viimeiset 10) → lyhyt
-  rivi "Viikon koonti · su 20.12. ›", jonka napautus avaa. Uusi koonti on aina auki.
-- **Ensimmäinen koonti** kirjoitettiin käsin 15.12.2026 (ti) tietopaketin pohjalta; ajastettu ajo korvaa sen sunnuntaina 20.12.
+  "Clauden kirjoittama · su 20.12. klo 19.45" ja **Piilota** → lyhyt rivi "Viikon koonti · su 20.12. ›", jonka napautus avaa.
+  **Viikon koonti on oletuksena kiinni** (käyttäjän toive 15.12.2026; `DG_OPEN0`, päivän koonti oletuksena auki): uusi viikkokoonti näkyy lyhyenä
+  rivinä, jossa pilleri **Uusi** (`.dgnew`), kunnes se avataan tällä laitteella. Tila laitteella koonneittain `localStorage koti_koonti_tila` =
+  {"viikko:2026-12-20": 1 auki | 0 kiinni}, viimeiset 10 (`dgSet`; vanha `koti_koonti_piilo` poistetaan).
+- **Ensimmäinen koonti** kirjoitettiin käsin 15.12.2026 (ti) tietopaketin pohjalta; ajastetun tehtävän koeajo korvasi sen samana päivänä
+  (onnistui 1,5 minuutissa ilman lupakysymyksiä).
 - `home_digest` ei ole varmuuskopiossa (koonnit voi kirjoittaa uudelleen).
 
 ## Tietokanta
@@ -203,5 +206,5 @@ Ks. projektin `claude/backlog.md`.
   uudelleenlatauksessa), iltapäivä huomisineen (33 palkkia, keskiyön merkki), myöhästynyt julkaisu (uusi yritys vasta 15 min päästä, valmiita ei
   haeta uudelleen), halpa ja negatiivinen hinta (nollaviiva), virhe, ilta (huominen katsauksessa), päivän vaihtuminen ja asettelu 320–1180.
 - **Koonti** (`t_digest.py`, portti 8775): korvikkeen `home_digest`-rivit (viikko, vanha viikko, päivä, eilinen päivä) → kortit järjestyksessä,
-  vanhat pois, osat ja kuvakkeet, kirjoittaja ja aika Suomen ajassa, Piilota → lyhyt rivi + `localStorage`, säilyy uudelleenlatauksessa,
-  avaus, uusi koonti auki, ei koontia → ei korttia, asettelu 320–1180. RLS ja tallennus SQL-lohkolla (`do $$ … raise exception 'TULOS …' $$`).
+  vanhat pois, viikon koonti oletuksena kiinni + Uusi-merkki, avaus ja Piilota (`localStorage`, säilyy uudelleenlatauksessa, enintään 10),
+  uusi koonti kiinni vaikka edellinen oli auki, vanhan avaimen siivous, ei koontia → ei korttia, asettelu 320–1180 kiinni ja auki. RLS ja tallennus SQL-lohkolla (`do $$ … raise exception 'TULOS …' $$`).
