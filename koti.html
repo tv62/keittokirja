@@ -209,6 +209,21 @@
   .links a .ic { width: 28px; height: 28px; }
 
   /* Asetukset */
+  /* Sään paikkakunnan valinta kortin otsikkorivillä (useampi paikkakunta) */
+  .wxh { display: flex; align-items: center; justify-content: space-between; gap: 6px 10px; flex-wrap: wrap; margin: -4px 0 8px; }
+  .wxh h3 { margin: 0; }
+  .wxps { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; min-width: 0; }
+  .wxps button { min-height: 40px; padding: 4px 12px; border-radius: 999px; font-size: .88rem; max-width: 11em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .wxps button.on { background: var(--ink); color: var(--bg); border-color: var(--ink); font-weight: 600; }
+  .wxh.stack .wxps { flex-basis: 100%; justify-content: flex-start; } /* ei mahdu otsikon viereen: oma rivi vasemmalle (wxFit) */
+  /* Asetukset: paikkakuntalista */
+  .loclist { display: flex; flex-direction: column; }
+  .locrow { display: flex; align-items: center; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--line); min-height: 48px; }
+  .locrow:last-child { border-bottom: none; }
+  .locrow .ln { flex: 1; min-width: 0; }
+  .locrow .ln small { display: block; color: var(--muted); font-size: .8rem; }
+  .locrow button { flex: none; min-height: 40px; }
+  .locsub { font-weight: 600; margin: 14px 0 0; }
   .locform { display: flex; gap: 8px; margin-top: 6px; }
   .locform input { flex: 1; min-width: 0; }
   .locform button { flex: none; }
@@ -291,8 +306,9 @@
   <section id="setView" class="hidden">
     <h2>Asetukset</h2>
     <div class="card">
-      <h3>Sään paikkakunta</h3>
-      <p id="locNow" style="margin:0"></p>
+      <h3>Sään paikkakunnat</h3>
+      <div id="locList" class="loclist"></div>
+      <p id="locSub" class="locsub hidden"></p>
       <form id="locForm" class="locform hidden">
         <input id="locIn" type="search" placeholder="Paikkakunta, esim. Tampere" autocomplete="off" aria-label="Paikkakunta">
         <button class="primary" type="submit" id="locBtn">Hae</button>
@@ -416,7 +432,7 @@
   // ---------- Tila ----------
   let today = todayIso(), ready = false, loading = false, currentView = "loadView", signupMode = false;
   let hidden = new Set(), canEdit = false, isFamily = false;
-  let settings = null;                       // home_settings: { place, lat, lon }
+  let settings = null;                       // home_settings: { place, lat, lon, extra_places }
   let meals = [], recipesById = new Map(), mealsErr = null;
   let plantsData = null, plantsErr = null, plantsLoading = false;
   let freezerSoon = [], winesSoon = [];
@@ -448,7 +464,7 @@
     if (!ready) return;
     if (!isFamily) return show("noAccessView");
     const h = location.hash.startsWith("#/") ? location.hash.slice(2) : "";
-    if (h === "asetukset") { show("setView"); return renderSettings(); }
+    if (h === "asetukset") { locMode = null; show("setView"); return renderSettings(); }
     if (h) return go("#/", { replace: true });
     show("homeView"); renderHome();
   }
@@ -587,21 +603,52 @@
     "&hourly=temperature_2m,precipitation,weather_code,is_day" +
     "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,wind_speed_10m_max,sunrise,sunset,daylight_duration" +
     "&timezone=Europe%2FHelsinki&wind_speed_unit=ms&forecast_days=6";
-  const posKey = () => settings && settings.lat != null ? `${Number(settings.lat).toFixed(2)},${Number(settings.lon).toFixed(2)}` : null;
+  // Paikkakunnat (15.12.2026): koti = home_settings.place/lat/lon (myös viikkokoonti), muut = extra_places (yhteensä enintään WX_MAX).
+  // Sääkortin valinta on laitekohtainen (localStorage WX_SEL = "lat,lon"); poistettu tai tuntematon valinta → koti.
+  const WX_MAX = 3, WX_SEL = "koti_saa_valinta";
+  const pKey = (p) => `${Number(p.lat).toFixed(2)},${Number(p.lon).toFixed(2)}`;
+  const shortPlace = (s) => String(s || "").split(",")[0].trim();
+  function wxPlaces() {
+    if (!settings) return [];
+    const home = settings.lat != null ? [{ place: settings.place, lat: settings.lat, lon: settings.lon, home: true }] : [];
+    const more = Array.isArray(settings.extra_places) ? settings.extra_places.filter((x) => x && x.place && x.lat != null && x.lon != null) : [];
+    return [...home, ...more];
+  }
+  function curPlace() {
+    const ps = wxPlaces(); let k = null; try { k = localStorage.getItem(WX_SEL); } catch {}
+    return ps.find((p) => pKey(p) === k) || ps[0] || null;
+  }
+  const posKey = () => { const p = curPlace(); return p ? pKey(p) : null; };
+  // Välimuisti paikkakunnittain { "lat,lon": { key, at, data } } (vanha muoto = yksi { key, at, data })
+  function wxCache() { try { const c = JSON.parse(localStorage.getItem(WX_KEY) || "null"); return !c ? {} : c.key ? { [c.key]: c } : c; } catch { return {}; } }
+  function wxStore(w) {
+    const keep = new Set(wxPlaces().map(pKey)), out = {};
+    for (const [k, v] of Object.entries(wxCache())) if (keep.has(k)) out[k] = v;
+    out[w.key] = w;
+    try { localStorage.setItem(WX_KEY, JSON.stringify(out)); } catch {}
+  }
+  function pickPlace(key) {
+    if (key === posKey()) return;
+    try { localStorage.setItem(WX_SEL, key); } catch {}
+    const c = wxCache()[key]; wx = c && c.data ? c : null; wxErr = null;
+    renderHome(); loadWeather();
+  }
   async function loadWeather(force) {
     const key = posKey();
     if (!key) { wx = null; wxErr = null; if (currentView === "homeView") renderHome(); return; }
-    if (!wx || wx.key !== key) { try { const c = JSON.parse(localStorage.getItem(WX_KEY) || "null"); if (c && c.key === key) wx = c; } catch {} }
-    if (!force && wx && wx.key === key && Date.now() - wx.at < WX_TTL) { if (currentView === "homeView") renderHome(); return; }
+    if (!wx || wx.key !== key) { const c = wxCache()[key]; wx = c && c.data ? c : null; wxErr = null; }
+    if (!force && wx && Date.now() - wx.at < WX_TTL) { if (currentView === "homeView") renderHome(); return; }
+    let got = null, err = null;
     try {
       const [lat, lon] = key.split(",");
       const r = await fetch(wxUrl(lat, lon));
       if (!r.ok) throw new Error("HTTP " + r.status);
       const data = await r.json();
       if (!data.current || !data.daily) throw new Error("Odottamaton vastaus");
-      wx = { key, at: Date.now(), data }; wxErr = null;
-      try { localStorage.setItem(WX_KEY, JSON.stringify(wx)); } catch {}
-    } catch (e) { wxErr = e.message || String(e); }
+      got = { key, at: Date.now(), data }; wxStore(got);
+    } catch (e) { err = e.message || String(e); }
+    if (posKey() !== key) return; // paikkakunta vaihtui haun aikana: uusi haku hoitaa näytön
+    if (got) { wx = got; wxErr = null; } else wxErr = err;
     if (currentView === "homeView") renderHome();
   }
   // WMO-säätila → [kuvake, teksti]
@@ -875,7 +922,8 @@
       const i = W.daily.time.indexOf(d0);
       if (i >= 0) {
         const [wi, txt] = wxInfo(W.daily.weather_code[i]), lo = W.daily.temperature_2m_min[i], hi = W.daily.temperature_2m_max[i];
-        let s = `${pre} ${txt.toLowerCase()}, ${tRange(lo, hi)}\u00a0°C`; // sitova väli: yksikkö ei jää yksin riville
+        const cp = curPlace(), at = cp && !cp.home ? `${shortPlace(cp.place)}: ${pre.toLowerCase()}` : pre; // muu kuin koti: paikkakunta alkuun
+        let s = `${at} ${txt.toLowerCase()}, ${tRange(lo, hi)}\u00a0°C`; // sitova väli: yksikkö ei jää yksin riville
         const p = W.daily.precipitation_sum[i], wmax = W.daily.wind_speed_10m_max[i];
         if (p >= 1) s += `, sadetta noin ${num(Math.round(p))}\u00a0mm`;
         s += ".";
@@ -953,7 +1001,26 @@
     el.innerHTML = out.join("");
   }
 
-  function renderWeather() {
+  // Kortin otsikko: yksi paikkakunta "Sää · Helsinki", useampi = valintanapit otsikon vieressä (valittu korostettuna)
+  function wxHead(icon) {
+    const ps = wxPlaces(), cur = curPlace();
+    if (ps.length < 2) return `<h3>${ico(icon)} Sää${cur ? ` · ${esc(cur.place)}` : ""}</h3>`;
+    const ck = pKey(cur), shorts = ps.map((p) => shortPlace(p.place));
+    return `<div class="wxh"><h3>${ico(icon)} Sää</h3><div class="wxps" role="group" aria-label="Sään paikkakunta">${ps.map((p, i) => {
+      const on = pKey(p) === ck, lbl = shorts.filter((x) => x === shorts[i]).length > 1 ? p.place : shorts[i]; // sama nimi kahdesti → koko nimi
+      return `<button type="button" data-wxp="${esc(pKey(p))}" class="${on ? "on" : ""}" aria-pressed="${on}" title="${esc(p.place)}">${esc(lbl)}</button>`;
+    }).join("")}</div></div>`;
+  }
+  // Jos napit eivät mahdu otsikon viereen, ne siirtyvät omalle rivilleen vasempaan reunaan
+  function wxFit() {
+    const h = document.querySelector("#weather .wxh"); if (!h) return;
+    h.classList.remove("stack");
+    const g = h.querySelector(".wxps").getBoundingClientRect(), t = h.querySelector("h3").getBoundingClientRect();
+    if (g.height && g.top >= t.bottom - 2) h.classList.add("stack");
+  }
+  window.addEventListener("resize", wxFit);
+  function renderWeather() { renderWeather0(); wxFit(); }
+  function renderWeather0() {
     const el = $("weather");
     if (!posKey()) {
       el.innerHTML = `<div class="card"><h3>${ico("w_sunc")} Sää</h3><p class="muted" style="margin:0">${canEdit
@@ -961,7 +1028,7 @@
       return;
     }
     const W = wx?.data;
-    if (!W) { el.innerHTML = `<div class="card"><h3>${ico("w_sunc")} Sää</h3><p class="muted" style="margin:0">${wxErr ? "Säätietoja ei saatu. Yritetään uudelleen pian." : "Haetaan säätä…"}</p></div>`; return; }
+    if (!W) { el.innerHTML = `<div class="card">${wxHead("w_sunc")}<p class="muted" style="margin:0">${wxErr ? "Säätietoja ei saatu. Yritetään uudelleen pian." : "Haetaan säätä…"}</p></div>`; return; }
     const c = W.current, [ci, ct] = wxInfo(c.weather_code, c.is_day);
     // Tulevat tunnit: nykyisestä tunnista 12 tuntia eteenpäin
     const H = W.hourly, nowH = (c.time || "").slice(0, 13);
@@ -982,7 +1049,7 @@
     const ti = D.time.indexOf(today), sun = ti >= 0 && D.sunrise[ti]
       ? `<p class="wsun">${ico("nousu")} Aurinko nousee ${esc(hhmm(D.sunrise[ti]))} ja laskee ${esc(hhmm(D.sunset[ti]))} · päivä ${esc(durTxt(D.daylight_duration[ti]))}</p>` : "";
     const age = Date.now() - wx.at;
-    el.innerHTML = `<div class="card"><h3>${ico(ci)} Sää · ${esc(settings.place)}</h3>
+    el.innerHTML = `<div class="card">${wxHead(ci)}
       <div class="wnow"><span class="wbig">${ico(ci)}</span><span class="wt">${esc(deg(c.temperature_2m))}</span>
         <span class="wd"><b>${esc(ct)}</b><small>Tuntuu kuin ${esc(deg(c.apparent_temperature))} · tuuli ${esc(num(Math.round(c.wind_speed_10m)))} m/s</small></span></div>
       <div class="hours" aria-label="Tulevat tunnit">${hours}</div>
@@ -1067,6 +1134,8 @@
     if (b) markWater(b.dataset.water, b.dataset.fert === "1" ? ["kastelu", "lannoitus"] : ["kastelu"], b);
     const dh = e.target.closest("[data-dghide], [data-dgopen]");
     if (dh) { dgSet(dh.dataset.dghide || dh.dataset.dgopen, !dh.dataset.dghide); renderDigest(); return; }
+    const wp = e.target.closest("[data-wxp]");
+    if (wp) { pickPlace(wp.dataset.wxp); return; }
     const l = e.target.closest("[data-elp]");
     if (l && LAUNDRY[l.dataset.elp]) {
       laundry = l.dataset.elp;
@@ -1097,15 +1166,53 @@
   }
 
   // ---------- Asetukset ----------
+  // Paikkakunnat: koti (Vaihda) ja enintään WX_MAX − 1 muuta (Poista + Kumoa). Haun tulos asettaa kodin tai lisää paikkakunnan (locMode).
+  let locMode = null;   // null = oletus, "home" = vaihda kotipaikkakunta
+  function locModeNow() {
+    const ps = wxPlaces(), hasHome = ps.some((p) => p.home);
+    if (!hasHome) return "home";
+    return locMode === "home" ? "home" : ps.length < WX_MAX ? "add" : null;
+  }
   function renderSettings() {
-    $("locNow").innerHTML = settings?.place ? `Nyt: <b>${esc(settings.place)}</b>` : '<span class="muted">Paikkakuntaa ei ole asetettu.</span>';
-    $("locForm").classList.toggle("hidden", !canEdit);
-    $("locHint").textContent = canEdit ? "Sijainti tallennetaan noin kilometrin tarkkuudella ja näkyy vain perheelle. Säätiedot: Open-Meteo."
-      : "Paikkakunnan voi vaihtaa jäsen, jolla on muokkausoikeus.";
+    const ps = wxPlaces(), hasHome = ps.some((p) => p.home), mode = canEdit ? locModeNow() : null;
+    $("locList").innerHTML = ps.length ? ps.map((p) => `<div class="locrow"><span class="ln"><b>${esc(p.place)}</b>${p.home ? "<small>Koti (myös viikkokoonnin sää)</small>" : ""}</span>${canEdit
+      ? p.home ? (mode === "home" ? "" : `<button type="button" class="link" data-locmode="home">Vaihda</button>`) : `<button type="button" class="link" data-locdel="${esc(pKey(p))}">Poista</button>` : ""}</div>`).join("")
+      : '<p class="muted" style="margin:0">Paikkakuntaa ei ole asetettu.</p>';
+    $("locSub").innerHTML = mode === "home" ? (hasHome ? `Vaihda kotipaikkakunta <button type="button" class="link" data-locmode="cancel">Peruuta</button>` : "Aseta kotipaikkakunta")
+      : mode === "add" ? "Lisää paikkakunta" : "";
+    $("locSub").classList.toggle("hidden", !mode);
+    $("locForm").classList.toggle("hidden", !mode);
+    $("locHint").textContent = canEdit
+      ? (ps.length >= WX_MAX && mode !== "home" ? `Enintään ${WX_MAX} paikkakuntaa: poista jokin, jos haluat lisätä uuden. ` : "") +
+        "Sääkortin paikkakunnan valitset kortin yläreunasta, ja valinta muistetaan tällä laitteella. Sijainnit tallennetaan noin kilometrin tarkkuudella ja näkyvät vain perheelle. Säätiedot: Open-Meteo."
+      : "Paikkakuntia voi lisätä jäsen, jolla on muokkausoikeus. Sääkortin paikkakunnan valitset kortin yläreunasta.";
     $("locRes").innerHTML = "";
     let on = false; try { on = localStorage.getItem("koti_valvo") === "1"; } catch {}
     $("awake").checked = on;
   }
+  async function savePlaces(row) {
+    const { data, error } = await sb.from("home_settings").update(row).eq("id", 1).select().single();
+    if (error) { toast("Tallennus epäonnistui: " + error.message, true, 5000); return false; }
+    settings = data;
+    if (currentView === "setView") renderSettings();
+    return true;
+  }
+  $("setView").addEventListener("click", async (e) => {
+    const m = e.target.closest("[data-locmode]");
+    if (m) { locMode = m.dataset.locmode === "home" ? "home" : null; $("locIn").value = ""; renderSettings(); if (locMode) $("locIn").focus(); return; }
+    const d = e.target.closest("[data-locdel]");
+    if (!d || !canEdit) return;
+    const before = settings.extra_places || [], gone = before.find((x) => pKey(x) === d.dataset.locdel);
+    if (!gone) return;
+    d.disabled = true;
+    if (!(await savePlaces({ extra_places: before.filter((x) => x !== gone) }))) { d.disabled = false; return; }
+    loadWeather();
+    toast(`Poistettu: ${gone.place}`, false, UNDO_MS, async () => {
+      const cur = settings.extra_places || [];
+      if (cur.some((x) => pKey(x) === pKey(gone))) return;
+      if (await savePlaces({ extra_places: [...cur, gone].slice(0, WX_MAX - 1) })) { toast(`Palautettu: ${gone.place}`); loadWeather(); }
+    });
+  });
   let locResults = [];
   $("locForm").onsubmit = async (e) => {
     e.preventDefault();
@@ -1122,17 +1229,20 @@
     $("locBtn").disabled = false;
   };
   $("locRes").onclick = async (e) => {
-    const b = e.target.closest("[data-loc]"); const x = b && locResults[+b.dataset.loc];
-    if (!x || !canEdit) return;
-    b.disabled = true;
+    const b = e.target.closest("[data-loc]"); const x = b && locResults[+b.dataset.loc], mode = locModeNow();
+    if (!x || !canEdit || !mode) return;
     const row = { place: (x.country_code && x.country_code !== "FI" ? `${x.name}, ${x.country}` : x.name).slice(0, 80),
       lat: Math.round(x.latitude * 100) / 100, lon: Math.round(x.longitude * 100) / 100 };
-    const { data, error } = await sb.from("home_settings").update(row).eq("id", 1).select().single();
-    if (error) { b.disabled = false; return toast("Tallennus epäonnistui: " + error.message, true, 5000); }
-    settings = data; wx = null;
-    toast(`Sään paikkakunta: ${data.place}`);
+    const k = pKey(row), extras = settings?.extra_places || [];
+    if (mode === "add" && wxPlaces().some((p) => pKey(p) === k)) return toast(`${row.place} on jo listalla.`, true, 4000);
+    b.disabled = true;
+    // Koti: sama paikka pois muista; lisäys: listan loppuun
+    const ok = await savePlaces(mode === "home" ? { ...row, extra_places: extras.filter((p) => pKey(p) !== k) } : { extra_places: [...extras, row] });
+    if (!ok) { b.disabled = false; return; }
+    locMode = null; locResults = []; $("locIn").value = "";
+    toast(mode === "home" ? `Sään kotipaikkakunta: ${row.place}` : `Lisätty: ${row.place}. Valitse se sääkortin yläreunasta.`, false, 4000);
     back("#/");
-    loadWeather(true);
+    if (mode === "home") { wx = null; loadWeather(true); } else loadWeather();
   };
 
   // ---------- Näyttö päällä (laitekohtainen, esim. keittiön iPad) ----------

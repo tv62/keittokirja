@@ -41,6 +41,13 @@ Ylhäältä alas (iPadilla ≥ 760 px kahdessa sarakkeessa: vasemmalla katsaus j
 - **Sää** (Open-Meteo, ks. alla): nyt (kuvake, lämpötila, kuvaus, tuntuu kuin, tuuli m/s), 12 seuraavaa tuntia vieritettävänä rivinä (sade mm),
   6 päivää (kuvake, nimi + kuvaus + kova tuuli, alin / ylin, sade ≥ 0,5 mm), aurinko nousee / laskee ja päivän pituus, lähdemaininta
   "Säätiedot: Open-Meteo" (CC BY 4.0 vaatii). Ilman paikkakuntaa: "Aseta paikkakunta ›" (muokkaajalle).
+  **Useampi paikkakunta** (käyttäjän toive 15.12.2026, "alkuun vaikka kahdelle"; enintään `WX_MAX` = 3): kortin otsikkorivillä "Sää" ja
+  valintanapit `.wxps` (`data-wxp` = "lat,lon", valittu korostettuna; nimestä pilkkua edeltävä osa `shortPlace`, sama nimi kahdesti → koko
+  nimi). Jos napit eivät mahdu otsikon viereen, `wxFit()` siirtää ne omalle rivilleen vasempaan reunaan (`.wxh.stack`, myös `resize`).
+  **Valinta on laitekohtainen** ja muistetaan (`localStorage koti_saa_valinta`); poistettu tai tuntematon valinta → koti. Yksi paikkakunta:
+  otsikko "Sää · Tampere" kuten ennen. Vaihto `pickPlace(key)`: välimuistin sää heti, haku vain jos yli 15 min vanha; haun aikana
+  vaihdettu paikka ei ylikirjoitu (`posKey()` tarkistetaan haun jälkeen). Katsauksen säärivi seuraa valintaa: muu kuin koti alkaa nimellä
+  ("Kuopio: tänään lumisadetta, …"). Viikkokoonti käyttää aina kotia.
 - **Tänään syödään** (`meal_plan` tänään ja huominen): lounas ja päivällinen, merkinnät tähteet / pakastimesta / valmisruoka / valmistusaika
   (`fmtTime` kuten keittokirjassa). Reseptin nimi avaa reseptin keittokirjassa; valmisruoka ja oma merkintä eivät ole linkkejä. Klo 18 jälkeen
   myös huominen. Linkki Viikkosuunnitelmaan.
@@ -58,10 +65,13 @@ Ylhäältä alas (iPadilla ≥ 760 px kahdessa sarakkeessa: vasemmalla katsaus j
 
 ## Asetukset (`#/asetukset`, ⚙️)
 
-- **Sään paikkakunta** (muokkaajalle): haku Open-Meteon paikkahausta (`geocoding-api.open-meteo.com/v1/search`, `language=fi`, 6 tulosta),
-  valinta tallentaa `home_settings`: place (Suomessa pelkkä nimi, ulkomailla "Nimi, Maa"), lat ja lon **kahden desimaalin tarkkuudella (noin 1 km)**.
-  Kodin sijainti on perheen tietoa: se on vain tietokannassa (RLS), **ei koskaan repossa**. Lukijalle teksti "Paikkakunnan voi vaihtaa jäsen,
-  jolla on muokkausoikeus."
+- **Sään paikkakunnat** (muokkaajalle): lista `#locList` = koti ("Koti (myös viikkokoonnin sää)", **Vaihda**) ja muut (**Poista**, ilman
+  vahvistusta, ilmoituksessa Kumoa). Alla haku Open-Meteon paikkahausta (`geocoding-api.open-meteo.com/v1/search`, `language=fi`, 6 tulosta):
+  tila `locModeNow()` = "home" (ei kotia tai Vaihda painettu; otsikko `#locSub` "Vaihda kotipaikkakunta" + Peruuta) tai "add" ("Lisää
+  paikkakunta"; piilossa, kun paikkakuntia on `WX_MAX`). Valinta tallentaa `home_settings`: koti = place, lat, lon (sama paikka poistuu
+  muista), lisäys = `extra_places`-listan loppuun (sama paikka kahdesti → "on jo listalla"); paikan nimi Suomessa pelkkä nimi, ulkomailla
+  "Nimi, Maa", lat ja lon **kahden desimaalin tarkkuudella (noin 1 km)**. Tallennuksen jälkeen etusivulle. Sijainnit ovat perheen tietoa:
+  vain tietokannassa (RLS), **ei koskaan repossa**. Lukija näkee listan ilman nappeja: "Paikkakuntia voi lisätä jäsen, jolla on muokkausoikeus."
 - **Pidä näyttö päällä, kun Koti on auki** (laitekohtainen, `localStorage koti_valvo`, esim. keittiön iPad): Wake Lock, haetaan uudelleen,
   kun sivu palaa näkyviin.
 - Kirjaudu ulos.
@@ -72,7 +82,8 @@ Ylhäältä alas (iPadilla ≥ 760 px kahdessa sarakkeessa: vasemmalla katsaus j
   näkyvät osiot) → `route()`, sitten taustalla `loadPlants()` ja `loadWeather()` (kortit piirtyvät, kun tiedot tulevat).
 - Sivu palaa näkyviin → data uudelleen, jos yli 60 s vanha. Auki jätetty sivu: minuutin välein tarkistus, data 10 min välein ja aina päivän
   vaihtuessa, sää 15 min välein (`WX_TTL`). Tervehdys ja klo 18 vaihto päivittyvät minuutin välein.
-- Sää välimuistissa laitteella (`localStorage koti_saa`, avain = koordinaatit), joten avaus näyttää heti edellisen sään.
+- Sää välimuistissa laitteella paikkakunnittain (`localStorage koti_saa` = { "lat,lon": { key, at, data } }, vain nykyiset paikkakunnat;
+  vanha muoto { key, at, data } kelpaa), joten avaus ja paikkakunnan vaihto näyttävät heti edellisen sään.
 
 ## Sää: Open-Meteo
 
@@ -162,7 +173,7 @@ Ylhäältä alas (iPadilla ≥ 760 px kahdessa sarakkeessa: vasemmalla katsaus j
 
 | Taulu | Sarakkeet |
 |---|---|
-| `home_settings` | id (aina 1, yksi rivi), place (1–80), lat, lon (numeric(5,2), molemmat tai ei kumpaakaan, place samoin), updated_at (trigger `touch_updated_at`). 14.12.2026, migraatio `koti_asetukset`. |
+| `home_settings` | id (aina 1, yksi rivi), place (1–80), lat, lon (numeric(5,2), molemmat tai ei kumpaakaan, place samoin; koti, myös viikkokoonti), extra_places (jsonb, oletus `[]`: sääkortin muut paikkakunnat [{place, lat, lon}], check `private.koti_places_ok`: taulukko, enintään 4, täsmälleen nämä avaimet, place 1–80, lat/lon lukuja rajoissa ja enintään 2 desimaalia), updated_at (trigger `touch_updated_at`). 14.12.2026, migraatio `koti_asetukset`; extra_places 15.12.2026, migraatio `koti_saa_paikat` (testattu: muokkaaja päivittää, tarkka sijainti hylätään, lukija ei päivitä). |
 | `home_digest` | id, kind (`viikko`/`paiva`), day (koonnin päivä), sort (0–20), sections (text[] ⊆ yleinen, viikko, kasvit, pakastin, viinit; 1–5), body (1–600), created_at. RLS: luku perheelle, jos kaikki osion osat näkyvät (`can_see`); ei kirjoitusta rajapinnasta. 15.12.2026, migraatiot `koti_koonti`, `koti_koonti_loma`. |
 | `private.koti_fetch` | key (`saa`/`sahko0`/`sahko1`), req_id (pg_net), at – koonnin sää- ja sähköhakujen pyynnöt. |
 
@@ -208,3 +219,8 @@ Ks. projektin `claude/backlog.md`.
 - **Koonti** (`t_digest.py`, portti 8775): korvikkeen `home_digest`-rivit (viikko, vanha viikko, päivä, eilinen päivä) → kortit järjestyksessä,
   vanhat pois, viikon koonti oletuksena kiinni + Uusi-merkki, avaus ja Piilota (`localStorage`, säilyy uudelleenlatauksessa, enintään 10),
   uusi koonti kiinni vaikka edellinen oli auki, vanhan avaimen siivous, ei koontia → ei korttia, asettelu 320–1180 kiinni ja auki. RLS ja tallennus SQL-lohkolla (`do $$ … raise exception 'TULOS …' $$`).
+- **Paikkakunnat** (`t_places.py`, portti 8776; kuvat `shot_places.py`): `home_settings.extra_places`, säähaku paikkakunnan mukaan
+  (`by_lat`: oma `ctx.route` sivun latauksen jälkeen, Kuopiossa eri lämpötila) → napit ja valinta, vain valitun haku, valinta muistetaan
+  (myös uudelleenlatauksessa), välimuisti paikkakunnittain (paluu ilman hakua), katsauksen säärivi nimellä, virhe valitulle paikalle, yksi
+  paikka, vanha välimuistimuoto ja tuntematon valinta, asetukset (lisäys loppuun, enintään 3, poisto + Kumoa, valitun poisto → koti, sama
+  paikka kahdesti, Vaihda / Peruuta, lisäpaikka kodiksi), tallennusvirhe (`__CFG.failWrite`), lukija, asettelu 320–1180 kolmella pitkällä nimellä.
