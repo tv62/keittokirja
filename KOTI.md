@@ -27,13 +27,14 @@ Vastaa käyttäjälle suomeksi. **Päivitä tämä tiedosto samassa commitissa, 
 
 ## Sisältö (etusivu)
 
-Ylhäältä alas (iPadilla ≥ 760 px kahdessa sarakkeessa: vasemmalla katsaus ja sää, oikealla ateriat, kastelut, huomiot ja linkit):
+Ylhäältä alas (iPadilla ≥ 760 px kahdessa sarakkeessa: vasemmalla katsaus ja sää, oikealla ateriat, kastelut, sähkö, huomiot ja linkit):
 
 - **Päivä:** "Maanantai 14. joulukuuta · viikko 51".
 - **Katsaus** (`briefLines()`): tervehdys kellonajan mukaan (huomenta < 10, päivää < 17, iltaa < 22, yötä) ja rivi kuvakkeineen kustakin
   aiheesta: sää ("Tänään lumisadetta, −8…−2 °C, sadetta noin 3 mm." + kova tuuli ≥ 10 m/s), ruoka ("Lounas: …. Päivällinen: …." tai "ei ole vielä
   suunniteltu päivällistä"), kasvit ("Kasteltavana 3 kasvia: A · B · C", lähtöpäivänä "kastele ennen lähtöä", lomalla "muistutukset tauolla"),
   loma 1–7 pv päässä ("Loma alkaa keskiviikkona (2 pv)"), pakastin (ohittanut käyttöpäivän / käytä pian) ja kellari (juo pian).
+  Sähkö sään jälkeen, vain kun on huomattavaa (ks. Sähkö).
   **Klo 18 jälkeen katsaus kertoo huomisesta** (sää ja päivällinen; arkilounas ei, viikonloppulounas kyllä), kuten keittokirjan viikkokortti.
   Kasvien nimien erotin " · " (nimessä voi olla pilkku), yksiköiden edessä sitova väli.
 - **Sää** (Open-Meteo, ks. alla): nyt (kuvake, lämpötila, kuvaus, tuntuu kuin, tuuli m/s), 12 seuraavaa tuntia vieritettävänä rivinä (sade mm),
@@ -47,6 +48,7 @@ Ylhäältä alas (iPadilla ≥ 760 px kahdessa sarakkeessa: vasemmalla katsaus j
   (sama merkintä samalle kasville ja päivälle vain kerran, myös toiselta laitteelta), insert `plant_events`, rivi pois heti, ilmoitus + Kumoa
   (poistaa rivit), sitten lista palvelimelta uudelleen. Koko perhe saa kastella (RLS kuten Kasveissa). "Kasteltu tänään: …", lomalla
   "Lomalla, paluu … Kastelumuistutukset ovat tauolla."
+- **Sähkö** (ks. Sähkö alla): hinta nyt ja luokka, tänään ja huomenna keskimäärin + kallein ja halvin tunti, kaavio, pyykkien halvin aika.
 - **Huomiot:** loma 30 pv sisällä (→ Kasvien lomasuunnitelma), pakastin käytä pian (`use_by` ≤ tänään + 30, saman lajin ja nimen paketit
   yhtenä, aikaisin päivä; punainen piste = ohi, keltainen = pian; enintään 4 + "ja N muuta"), kellari juo pian (kellarin pullot, joiden
   `drink_to` ≤ tämä vuosi; punainen = ohittanut parhaan; pullomäärä).
@@ -82,6 +84,38 @@ Ylhäältä alas (iPadilla ≥ 760 px kahdessa sarakkeessa: vasemmalla katsaus j
   24 px ruudukkoon ja viivaan kuin muut kuvakkeet; Kodin `ico()`-sävyt: aurinko/kuu `--sun` 35 %, pilvi `--muted` 12 %, sade ja tihku
   `--water` (viivat ja pisteet roolilla "rain"), pata/viikko/viini punaisina kuten keittokirjassa.
 
+## Sähkö (pörssihinta, 15.12.2026)
+
+- **Päätös** (käyttäjä: "meillä on pörssisähkö ja jos on selvästi hyvin kallista sähköä, voisi optimoida pyykinpesua/kuivausta"; toteutus ja
+  ulkoasu Clauden valinnat, käyttäjä voi pyytää muutoksia). Näkyy kaikille perheen jäsenille (ei omaa osiota; hinnat eivät ole perheen dataa).
+- **Lähde:** `https://api.xn--shknhintanyt-gcb8w.org/v1/prices?zone=FI&day=<YYYY-MM-DD>` (sähkönhintanyt.org, EBZPRO Media Ltd): c/kWh
+  **sis. alv 25,5 %**, 15 min vartit (`points: [{ start, end, price }]`, Helsingin vuorokausi = edellisen päivän 22.00Z alkaen talvella),
+  `complete`, ennen julkaisua `available: false, reason: not_published_yet`. CORS `*`, ei avainta. Käyttöehdot: maksuton myös kaupallisesti,
+  julkisesti näytettäessä lähde ja linkki, ei turhaa kuormaa → maininta kortin alalaidassa ja välimuisti. **Hylätyt:** api.porssisahko.net ja
+  api.spot-hinta.fi (ei CORS-otsaketta, selain ei saa lukea), ENTSO-E (vaatii avaimen). Jos lähde lakkaa, vaihtoehto on hakea porssisahko.net
+  palvelinfunktiossa (kuten Kasvien `kasvit`).
+- **Haku** `loadElec()`: tänään aina, huominen vasta klo 14 jälkeen (julkaisu noin 14.15), puuttuva tai keskeneräinen päivä uudelleen 15 min välein
+  (tämä päivä ilman dataa 60 s välein). Valmis päivä tallennetaan laitteelle (`localStorage koti_sahko` = { days: { iso: { pts: [[ms, c]],
+  complete } } }, vanhat päivät pois) eikä sitä haeta uudelleen. Kutsutaan käynnistyksessä, näkyviin palatessa ja minuutin välein (hakee vain
+  tarvittaessa); kortti piirtyy minuutin välein, joten "nyt" vaihtuu vartin välein.
+- **Hintaluokat** (`EL_CLS`, Clauden valinta): alle 5 halpa (vihreä), 5–15 tavallinen (harmaa), 15–25 kallis (keltainen), yli 25 hyvin kallis
+  (punainen); värit `--el-cheap/norm/exp/vexp`, selite kortissa.
+- **Kortti** `renderElec()`: hinta nyt (vartti) + luokka, "Tänään keskimäärin … · kallein tunti klo 17 (32,0) · halvin klo 2 (3,2)", sama
+  huomiselle; kaavio = tuntien keskiarvot (`elHours`) nykyisestä tunnista viimeiseen tunnettuun (enintään noin 34 palkkia), nykyinen tunti
+  rengastettu, keskiyöllä katkoviiva ja päivän lyhenne, nollaviiva negatiivisille hinnoille, alla pyykkien ajat (täytetty = halvin, ääriviiva =
+  päivällä), tuntimerkit 3 h välein. Ennen klo 14 "Huomisen hinnat tulevat noin klo 14.15", sen jälkeen "Huomisen hintoja ei ole vielä julkaistu".
+  Alalaidassa "Pörssihinta sis. alv 25,5 %, ilman sopimuksen marginaalia ja siirtoa. Hinnat: sähkönhintanyt.org".
+- **Pyykit** (`LAUNDRY`): Pesu (2 h, 1 kWh), Kuivaus (2 h, 2 kWh), Pesu + kuivaus (oletus; kuivaus pesun jälkeen), valinta laitteella
+  (`localStorage koti_pyykki`). `elPlan(avain, vartit)`: aloitus vartin välein nykyisestä vartista, koko ohjelman ajalta pitää olla hinnat,
+  kustannus = Σ vartin hinta × vartin kWh (kulutus tasaisesti osan vartteihin). Rivit: **Halvin aloitus**, **Päivällä (klo 7–22)** = aloitus
+  ≥ 7 ja valmis ≤ 22 samana päivänä (joku siirtää pyykit; `DAY_FROM`/`DAY_TO`), **Nyt aloitettuna** vertailuksi; keskihinta ja "säästö 0,65 €"
+  (vain ≥ 5 senttiä). Sama paikka → "Halvin aloitus (myös päivällä)", halvin nyt → "Nyt on halvin hetki aloittaa". Säästö pelkästä
+  pörssihinnasta (marginaali ja alv mukana hinnassa / kumoutuvat; aikasidonnaista siirtoa ei huomioida).
+- **Katsausrivi** `elBrief()` (aamulla loppupäivä, klo 18 jälkeen myös huominen): kalliit tunnit ≥ 15 ryhmiteltynä (enintään 2 kalleinta jaksoa)
+  "Sähkö hyvin kallista klo 9–10 ja 17–21, jopa 32 c/kWh. Pyykit halvimmin klo 10.00 alkaen." (≥ 25 = hyvin kallista; pyykit = valitun ohjelman
+  päiväaika, sen puuttuessa halvin); kaikki alle 5 → "Sähkö on halpaa, keskimäärin 3,0 c/kWh."; hinta ≤ 0 → "Sähkön hinta on nollassa tai alle
+  klo 12–14."; muuten ei riviä.
+
 ## Tietokanta
 
 | Taulu | Sarakkeet |
@@ -103,7 +137,8 @@ Ylhäältä alas (iPadilla ≥ 760 px kahdessa sarakkeessa: vasemmalla katsaus j
 ## Myöhemmin (backlog)
 
 Kodin muistutukset ilmoituksina (aamulla päivän ruoka ja sää, illalla sulatus), Kotityöt (toistuvat työt kastelun mallilla), Clauden kirjoittama
-päivän tai viikon katsaus (ajastettu tehtävä kirjoittaa tietokantaan), pörssikooste omana osionaan (`porssi`), pörssisähkön halvat tunnit.
+päivän tai viikon katsaus (ajastettu tehtävä kirjoittaa tietokantaan; seuraavana), pörssikooste omana osionaan (`porssi`), sähkön jatko
+(ilmoitus hyvin kalliista päivästä, marginaali ja siirtohinta asetuksiin).
 Ks. projektin `claude/backlog.md`.
 
 ## Testaus
@@ -120,3 +155,9 @@ Ks. projektin `claude/backlog.md`.
   välimuisti ja 15 min päivitys, paluulinkit keittokirjaan ja Kasveihin, asettelu 320/390/430/820/1180 vaalea ja tumma (ei ylityksiä eikä
   päällekkäisyyksiä; tuntirivi `.hours` vierii tarkoituksella), ei emojeja.
 - Palvelimen `today`-reitti Node-testeissä (KASVIT.md).
+- **Sähkö** (`t_elec.py`, ajaa `t_koti.py`:n apurit portissa 8774): hintojen korvike `ctx.route("https://api.xn--shknhintanyt-gcb8w.org/**")`
+  (`el_json(päivä, 96 hintaa)`, `el_prices(fn(tunti, vartti))`; `None` = ei vielä julkaistu, `el_fail` = 500; `pg.el_urls` = haetut päivät).
+  `t_koti.py`:n oletus `MILD` (6–12 c, ei katsausriviä). Pyykkien ajat verrataan Pythonilla laskettuun (`plan()`, sama kustannus). Testattavat:
+  kallis aamu (katsausrivi, vain tämä päivä haetaan, hinta nyt, yhteenveto, kaavion palkit, rivit ja säästö, valinta + muistaminen, välimuisti
+  uudelleenlatauksessa), iltapäivä huomisineen (33 palkkia, keskiyön merkki), myöhästynyt julkaisu (uusi yritys vasta 15 min päästä, valmiita ei
+  haeta uudelleen), halpa ja negatiivinen hinta (nollaviiva), virhe, ilta (huominen katsauksessa), päivän vaihtuminen ja asettelu 320–1180.

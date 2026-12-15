@@ -38,7 +38,8 @@ sovellusta, tietokantaa tai sääntöjä.** Vastaa käyttäjälle suomeksi.
   (`supabase/functions/kasvit/`), pg_cron-tehtävä `kasvit-muistutus` (10 min välein), taulu `push_subs` ja `private.kasvit_cfg`,
   `sw.js` ja `kasvit.webmanifest` repon juuressa: ks. `KASVIT.md` → Muistutukset.
 - **Koti** (14.12.2026): kodin hallintapaneeli, oma sivu `koti.html` ja oma kuvake (talo). Päivän katsaus, sää (Open-Meteo, paikkakunta
-  taulussa `home_settings`), ateriat, kastelut, pakastimen ja kellarin huomiot sekä pikalinkit; kortit osioiden näkyvyyden mukaan.
+  taulussa `home_settings`), ateriat, kastelut, sähkön pörssihinta ja pyykkien halvin aika (15.12.2026, sähkönhintanyt.org), pakastimen ja
+  kellarin huomiot sekä pikalinkit; kortit osioiden näkyvyyden mukaan.
   **Kaikki Kotia koskeva on tiedostossa `KOTI.md`.** Keittokirjaan kuuluu siitä vain yläpalkin talolinkki `#kotiLink` (näkyy, kun sivu on
   avattu Kodista: `sessionStorage kv_koti`).
 

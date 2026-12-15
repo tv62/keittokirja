@@ -19,12 +19,14 @@
     --chip: #efe5d7; --danger: #a3261b; --leaf: #3f6b2b; --leafbg: #e6f0dc; --water: #2c6a9e; --waterbg: #e5f0f9;
     --warn: #8a5a00; --warnbg: #fbeecb; --sun: #e3a21a; --briefbg: #fbf3e4;
     --ic-red: #c8321f; --ic-red2: #a9241a; --ic-wine: #9b1f2c;
+    --el-cheap: #4f8a3a; --el-norm: #a3aab2; --el-exp: #e3a21a; --el-vexp: #c8321f;
   }
   @media (prefers-color-scheme: dark) {
     :root { --bg: #1b1816; --card: #252120; --ink: #f1e9df; --muted: #a8998c; --line: #3a3330; --accent: #e07a55; --accent-ink: #1b1816;
       --chip: #332d29; --danger: #ef6b5e; --leaf: #a9d18e; --leafbg: #223019; --water: #9ccaf0; --waterbg: #1d2a36;
       --warn: #f0c35a; --warnbg: #3a2f14; --sun: #f2c14e; --briefbg: #2c2620;
-      --ic-red: #d9442d; --ic-red2: #b8331f; --ic-wine: #b52a3b; }
+      --ic-red: #d9442d; --ic-red2: #b8331f; --ic-wine: #b52a3b;
+      --el-cheap: #8fc271; --el-norm: #6f7883; --el-exp: #f2c14e; --el-vexp: #ef6b5e; }
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; }
@@ -132,6 +134,48 @@
   .away { padding: 10px 12px; border-radius: 12px; background: var(--warnbg); font-size: .95rem; }
   .away b { display: block; }
 
+  /* Sähkö */
+  .elnow { display: flex; align-items: center; gap: 10px 12px; flex-wrap: wrap; }
+  .elnow .ep { font-size: 2.3rem; font-weight: 300; line-height: 1.05; letter-spacing: -.02em; }
+  .elnow .ep small { font-size: .95rem; color: var(--muted); letter-spacing: 0; margin-left: 4px; }
+  .elv { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px 2px 8px; border-radius: 999px; font-size: .86rem; font-weight: 600; background: var(--chip); white-space: nowrap; }
+  .elv i, .eleg i { display: inline-block; width: .7em; height: .7em; border-radius: 50%; flex: none; }
+  .halpa { background: var(--el-cheap); } .norm { background: var(--el-norm); } .kallis { background: var(--el-exp); } .hkallis { background: var(--el-vexp); }
+  .eldays { margin: 8px 0 0; font-size: .9rem; }
+  .eldays p { margin: 2px 0; }
+  .eldays small { color: var(--muted); font-size: .84rem; }
+  .elch { position: relative; height: 96px; display: flex; gap: 1px; margin: 14px 0 0; }
+  .elch .eb { flex: 1 1 0; position: relative; min-width: 0; }
+  .elch .eb > i { position: absolute; left: 0; right: 0; border-radius: 2px; }
+  .elch .eb.now > i { box-shadow: 0 0 0 1.5px var(--card), 0 0 0 3px var(--ink); }
+  .elch .eb.mid::before { content: ""; position: absolute; top: 0; bottom: 0; left: -1px; border-left: 1px dashed var(--muted); opacity: .6; }
+  .elch .zero { position: absolute; left: 0; right: 0; border-top: 1px solid var(--line); }
+  .elwin { position: relative; height: 18px; margin-top: 4px; }
+  .elwin span { position: absolute; height: 7px; border-radius: 4px; box-sizing: border-box; }
+  .elwin .wbest { top: 0; background: var(--accent); }
+  .elwin .wday { top: 10px; border: 2px solid var(--accent); }
+  .elx { position: relative; height: 1.3em; font-size: .74rem; color: var(--muted); margin-top: 2px; }
+  .elx span { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
+  .elx span.first { transform: none; }
+  .elx span.day { color: var(--ink); font-weight: 600; }
+  .eleg { display: flex; flex-wrap: wrap; gap: 2px 12px; margin: 6px 0 0; font-size: .78rem; color: var(--muted); }
+  .eleg span { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+  .elp { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
+  .elph { display: flex; align-items: center; gap: 6px 10px; flex-wrap: wrap; margin-bottom: 4px; }
+  .elph > b { display: inline-flex; align-items: center; gap: 6px; font-size: .95rem; }
+  .elph > b .ic { width: 1.35em; height: 1.35em; color: var(--muted); }
+  .elchips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .elchips button { min-height: 44px; padding: 6px 12px; border-radius: 999px; font-size: .88rem; }
+  .elchips button.on { background: var(--ink); color: var(--bg); border-color: var(--ink); font-weight: 600; }
+  .elr { display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 7px 0; border-top: 1px solid var(--line); }
+  .elr:first-of-type { border-top: none; }
+  .elr .sw { width: 16px; height: 7px; border-radius: 4px; box-sizing: border-box; }
+  .elr .sw.b { background: var(--accent); } .elr .sw.d { border: 2px solid var(--accent); } .elr .sw.n { background: var(--line); }
+  .elr b { display: block; font-weight: 600; font-size: .95rem; }
+  .elr small { display: block; color: var(--muted); font-size: .84rem; }
+  .elr .ev { text-align: right; white-space: nowrap; font-size: .95rem; }
+  .elr .ev small.save { color: var(--leaf); font-weight: 600; }
+
   /* Huomiot */
   .note { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; border-top: 1px solid var(--line); text-decoration: none; min-height: 44px; }
   .note:first-of-type { border-top: none; }
@@ -220,6 +264,7 @@
       <div class="kcol">
         <div id="meals"></div>
         <div id="plantsBox"></div>
+        <div id="elecBox"></div>
         <div id="notes"></div>
         <nav id="links" class="links" aria-label="Pikalinkit"></nav>
       </div>
@@ -281,6 +326,8 @@
     "laukku":{"p":[["M3.5 8.5a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2Z","wood"]],"l":["M9 6.5V5a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 5v1.5","M3.5 12h17"]},
     "ok":{"l":["M5 12.5l4.5 4.5L19 7.5"]},
     "asetukset":{"p":[["M18.95 10.14L21.06 10.4L21.06 13.6L18.95 13.86L18.24 15.6L19.54 17.28L17.28 19.54L15.6 18.24L13.86 18.95L13.6 21.06L10.4 21.06L10.14 18.95L8.4 18.24L6.72 19.54L4.46 17.28L5.76 15.6L5.05 13.86L2.94 13.6L2.94 10.4L5.05 10.14L5.76 8.4L4.46 6.72L6.72 4.46L8.4 5.76L10.14 5.05L10.4 2.94L13.6 2.94L13.86 5.05L15.6 5.76L17.28 4.46L19.54 6.72L18.24 8.4Z","steel"]],"c":[[12,12,3]]},
+    "sahko":{"p":[["M13.5 2.5 5.5 13.5H11l-1.5 8 9-11.5H13Z","gold"]]},
+    "pyykki":{"p":[["M5.5 3h13A1.5 1.5 0 0 1 20 4.5v15a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19.5v-15A1.5 1.5 0 0 1 5.5 3Z","cream"]],"l":["M4 7h16",["M8.4 14.9c1.2-.9 2.4-.9 3.6 0s2.4.9 3.6 0","rain"]],"c":[[12,14,4.3]],"d":[[7,5],[9.5,5]]},
     "nousu":{"p":[["M7.5 15a4.5 4.5 0 0 1 9 0Z","gold"]],"l":["M3 15h18","M12 5.5v3.5","M9.8 7.3 12 5.1l2.2 2.2","M5.2 10.6l1.3.9","M18.8 10.6l-1.3.9","M6 18.5h12"]},
     // Sää: aurinko ja kuu kullan sävyllä, pilvet viivana, sade veden sinisellä
     "w_sun":{"p":[["M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0Z","gold"]],"l":["M12 3v2","M12 19v2","M3 12h2","M19 12h2","M5.6 5.6l1.4 1.4","M17 17l1.4 1.4","M5.6 18.4 7 17","M17 7l1.4-1.4"]},
@@ -457,7 +504,7 @@
     loading = false; ready = true;
     route();
     if (st.error || hs.error) msg($("homeMsg"), "Lataus epäonnistui: " + (st.error || hs.error).message, true);
-    if (isFamily) { loadPlants(); loadWeather(); }
+    if (isFamily) { loadPlants(); loadWeather(); loadElec(); }
     keepAwake();
   }
   // Ateriat (tänään ja huomenna), pakastimen ja kellarin huomiot. Jokainen haku vain, jos osio on avattu.
@@ -565,12 +612,197 @@
   const tRange = (lo, hi) => Math.round(lo) === Math.round(hi) ? num(Math.round(lo)) : `${num(Math.round(lo))}…${num(Math.round(hi))}`;
   const durTxt = (s) => { const m = Math.round(s / 60); return `${Math.floor(m / 60)} h ${m % 60} min`; };
 
+  // ---------- Sähkö (pörssihinta: sähkönhintanyt.org, maksuton avoin rajapinta, CORS sallittu; lähde mainitaan sivulla) ----------
+  // Hinnat c/kWh sis. alv 25,5 %, 15 minuutin jaksot, Helsingin vuorokausi. Julkaistu päivä ei muutu, joten se tallennetaan laitteelle ja
+  // haetaan vain kerran: tänään ja huominen (julkaistaan noin klo 14.15; ennen klo 14 ei kysytä, sen jälkeen 15 min välein kunnes tulee).
+  const EL_API = "https://api.xn--shknhintanyt-gcb8w.org/v1/prices?zone=FI&day=", EL_KEY = "koti_sahko", EL_RETRY = 15 * 60e3, Q = 15 * 60e3, HR = 36e5;
+  // Hintaluokat (Clauden valinta 15.12.2026): alle 5 halpa, 5–15 tavallinen, 15–25 kallis, yli 25 hyvin kallis
+  const EL_CLS = [[5, "halpa", "Halpa"], [15, "norm", "Tavallinen"], [25, "kallis", "Kallis"], [Infinity, "hkallis", "Hyvin kallis"]];
+  const elCls = (p) => EL_CLS.find((c) => p < c[0]);
+  const EL_HOT = 15, EL_VHOT = 25, EL_CHEAP = 5;
+  // Pyykit: ohjelma osina [minuutit, kWh], kulutus jaetaan tasaisesti osan vartteihin (kuivaus pesun jälkeen)
+  const LAUNDRY = { pesu: ["Pesu", [[120, 1]]], kuivaus: ["Kuivaus", [[120, 2]]], molemmat: ["Pesu + kuivaus", [[120, 1], [120, 2]]] };
+  const DAY_FROM = 7, DAY_TO = 22; // "päivällä": aloitus aikaisintaan klo 7 ja valmis viimeistään klo 22 (joku on hereillä siirtämässä pyykit)
+  let elec = null, elErr = null, elLoading = false;
+  const elTry = {};
+  let laundry = "molemmat";
+  try { const v = localStorage.getItem("koti_pyykki"); if (LAUNDRY[v]) laundry = v; } catch {}
+
+  function elCache() {
+    if (elec) return elec;
+    try { elec = JSON.parse(localStorage.getItem(EL_KEY) || "null"); } catch {}
+    if (!elec || typeof elec.days !== "object" || !elec.days) elec = { days: {} };
+    return elec;
+  }
+  async function loadElec() {
+    elCache();
+    const t0 = todayIso(), t1 = addDays(t0, 1);
+    for (const k of Object.keys(elec.days)) if (k < t0) delete elec.days[k];
+    const want = [t0]; if (new Date().getHours() >= 14) want.push(t1);
+    const need = want.filter((d) => !elec.days[d]?.complete && Date.now() - (elTry[d] || 0) >= (elec.days[d] || d === t1 ? EL_RETRY : 60e3));
+    if (!need.length || elLoading) return;
+    elLoading = true;
+    let changed = false;
+    for (const d of need) {
+      elTry[d] = Date.now();
+      try {
+        const r = await fetch(EL_API + d);
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        const j = await r.json();
+        if (j.available === false) { if (d === t0) throw new Error(j.reason || "Hintoja ei ole saatavilla"); continue; }
+        const pts = (j.points || []).map((x) => [Date.parse(x.start), Number(x.price)])
+          .filter((x) => Number.isFinite(x[0]) && Number.isFinite(x[1])).sort((a, b) => a[0] - b[0]);
+        if (!pts.length) throw new Error("Odottamaton vastaus");
+        elec.days[d] = { pts, complete: j.complete !== false };
+        changed = true;
+        if (d === t0) elErr = null;
+      } catch (e) { if (d === t0) elErr = e.message || String(e); }
+    }
+    elLoading = false;
+    if (changed) { try { localStorage.setItem(EL_KEY, JSON.stringify(elec)); } catch {} }
+    if (currentView === "homeView") renderHome();
+  }
+  // Tämän päivän ja huomisen vartit yhtenä listana [[alku ms, c/kWh]]
+  const elPts = () => { elCache(); const t0 = todayIso(); return [t0, addDays(t0, 1)].flatMap((d) => elec.days[d]?.pts || []); };
+  const quarterNow = (now = Date.now()) => Math.floor(now / Q) * Q;
+  // Tuntien keskiarvot annetusta hetkestä eteenpäin (Suomen tunnit alkavat UTC-tunnin alussa)
+  function elHours(pts, from) {
+    const H = new Map();
+    for (const [t, p] of pts) { if (t < from) continue; const h = Math.floor(t / HR) * HR, a = H.get(h) || [0, 0]; a[0] += p; a[1]++; H.set(h, a); }
+    return [...H].map(([t, [sum, n]]) => ({ t, p: sum / n }));
+  }
+  // Peräkkäiset tunnit, joille ehto pätee: [{ s, e, max }]
+  function elRanges(hours, test) {
+    const out = [];
+    for (const h of hours) {
+      if (!test(h.p)) continue;
+      const last = out[out.length - 1];
+      if (last && last.e === h.t) { last.e = h.t + HR; last.max = Math.max(last.max, h.p); last.min = Math.min(last.min, h.p); }
+      else out.push({ s: h.t, e: h.t + HR, max: h.p, min: h.p });
+    }
+    return out;
+  }
+  // Pyykkiohjelman edullisin aloitus vartin välein nykyisestä vartista eteenpäin; koko ohjelman ajalta pitää olla hinnat.
+  // Kustannus = Σ vartin hinta × vartin kWh (senttiä); vertailu "nyt aloitettuna" samalla tavalla.
+  function elPlan(key, pts, now = Date.now()) {
+    const w = [];
+    for (const [min, kwh] of LAUNDRY[key][1]) { const n = Math.round(min / 15); for (let i = 0; i < n; i++) w.push(kwh / n); }
+    const kwh = w.reduce((a, b) => a + b, 0), q0 = quarterNow(now), idx = new Map(pts.map((x, i) => [x[0], i]));
+    const cost = (s) => {
+      const i0 = idx.get(s);
+      if (i0 == null || i0 + w.length > pts.length) return null;
+      let c = 0;
+      for (let i = 0; i < w.length; i++) { if (pts[i0 + i][0] !== s + i * Q) return null; c += pts[i0 + i][1] * w[i]; }
+      return c;
+    };
+    const daytime = (s, e) => { const a = new Date(s), b = new Date(e);
+      return a.getHours() >= DAY_FROM && isoOf(a) === isoOf(b) && b.getHours() * 60 + b.getMinutes() <= DAY_TO * 60; };
+    let best = null, day = null;
+    for (const [s] of pts) {
+      if (s < q0) continue;
+      const c = cost(s); if (c == null) continue;
+      const it = { s, e: s + w.length * Q, c, avg: c / kwh };
+      if (!best || c < best.c - 1e-9) best = it;
+      if (daytime(it.s, it.e) && (!day || c < day.c - 1e-9)) day = it;
+    }
+    const nc = cost(q0);
+    return { kwh, dur: w.length * Q, best, day, now: nc == null ? null : { s: q0, e: q0 + w.length * Q, c: nc, avg: nc / kwh } };
+  }
+  const hm = (ms) => { const d = new Date(ms); return `${d.getHours()}.${z2(d.getMinutes())}`; };
+  const dayPre = (ms) => { const n = diffDays(isoOf(new Date(ms)), todayIso()); return n === 0 ? "" : n === 1 ? "huomenna " : dayShort(isoOf(new Date(ms))) + " "; };
+  const hourEnd = (s, e) => { const a = new Date(s), b = new Date(e); return isoOf(a) !== isoOf(b) && b.getHours() === 0 ? 24 : b.getHours(); };
+  function rangesTxt(rs) { // "klo 7–9 ja 16–19", "huomenna klo 7–9"
+    let out = "", pre = null;
+    rs.forEach((r, i) => { const p = dayPre(r.s); out += (i ? " ja " : "") + (p !== pre ? `${p}klo ` : "") + `${new Date(r.s).getHours()}–${hourEnd(r.s, r.e)}`; pre = p; });
+    return out;
+  }
+  const cKwh = (p) => `${num(p, Math.abs(p) < 10 ? 1 : 0)} c/kWh`;
+  // Katsauksen rivi: vain kun on huomattavaa (kalliita tunteja, koko ajan halpaa tai hinta alle nollan). Aamulla loppupäivä, illalla myös huominen.
+  function elBrief() {
+    const pts = elPts(); if (!pts.length) return [];
+    const lim = dateOf(addDays(todayIso(), evening() ? 2 : 1)).getTime();
+    const hrs = elHours(pts, Math.floor(Date.now() / HR) * HR).filter((h) => h.t < lim);
+    if (!hrs.length) return [];
+    const out = [], neg = elRanges(hrs, (p) => p <= 0), hot = elRanges(hrs, (p) => p >= EL_HOT);
+    if (hot.length) {
+      const top = Math.max(...hot.map((r) => r.max));
+      const rs = hot.slice().sort((a, b) => b.max - a.max).slice(0, 2).sort((a, b) => a.s - b.s);
+      let t = `Sähkö ${top >= EL_VHOT ? "hyvin kallista" : "kallista"} ${rangesTxt(rs)}, jopa ${cKwh(top)}.`;
+      const P = elPlan(laundry, pts), pick = P.day || P.best;
+      if (pick) t += pick.s <= quarterNow() ? " Pyykit kannattaa pestä nyt." : ` Pyykit halvimmin ${dayPre(pick.s)}klo ${hm(pick.s)} alkaen.`;
+      out.push(["sahko", t]);
+    } else if (Math.max(...hrs.map((h) => h.p)) < EL_CHEAP) {
+      out.push(["sahko", `Sähkö on halpaa, keskimäärin ${cKwh(hrs.reduce((a, h) => a + h.p, 0) / hrs.length)}.`]);
+    }
+    if (neg.length) out.push(["sahko", `Sähkön hinta on nollassa tai alle ${rangesTxt(neg.slice(0, 2))}.`]);
+    return out;
+  }
+  function renderElec() {
+    const el = $("elecBox"), head = `<h3>${ico("sahko")} Sähkö</h3>`;
+    const pts = elPts(), now = Date.now(), q0 = quarterNow(now), cur = pts.find((x) => x[0] === q0);
+    if (!cur) {
+      el.innerHTML = `<div class="card">${head}<p class="muted" style="margin:0">${elErr ? "Sähkön hintoja ei saatu. Yritetään uudelleen pian." : "Haetaan sähkön hintoja…"}</p></div>`;
+      return;
+    }
+    const [, , lbl] = elCls(cur[1]), cls = elCls(cur[1])[1];
+    const t0 = todayIso(), t1 = addDays(t0, 1);
+    const daySum = (d, name) => {
+      const hs = elHours(elec.days[d]?.pts || [], 0); if (!hs.length) return "";
+      const avg = hs.reduce((a, h) => a + h.p, 0) / hs.length;
+      const mx = hs.reduce((a, h) => h.p > a.p ? h : a), mn = hs.reduce((a, h) => h.p < a.p ? h : a);
+      return `<p><b>${name}</b> keskimäärin ${esc(cKwh(avg))}<br><small>kallein tunti klo ${new Date(mx.t).getHours()} (${esc(num(mx.p, 1))}) · halvin klo ${new Date(mn.t).getHours()} (${esc(num(mn.p, 1))})</small></p>`;
+    };
+    // Kaavio: tunnit nykyisestä tunnista eteenpäin
+    const hrs = elHours(pts, Math.floor(now / HR) * HR), n = hrs.length, span = n * HR, start = hrs[0].t;
+    const vmax = Math.max(EL_HOT, ...hrs.map((h) => h.p)), vmin = Math.min(0, ...hrs.map((h) => h.p)), rng = vmax - vmin, z = -vmin / rng * 100;
+    let bars = "", labels = "";
+    hrs.forEach((h, i) => {
+      const hp = Math.max(Math.abs(h.p) / rng * 100, 2), d = new Date(h.t), mid = d.getHours() === 0 && i > 0;
+      const st = h.p >= 0 ? `bottom:${z.toFixed(2)}%;height:${hp.toFixed(2)}%` : `bottom:${(z - hp).toFixed(2)}%;height:${hp.toFixed(2)}%`;
+      bars += `<span class="eb${i === 0 ? " now" : ""}${mid ? " mid" : ""}"><i class="${elCls(h.p)[1]}" style="${st}"></i></span>`;
+      const left = ((i + 0.5) / n * 100).toFixed(2);
+      if (i === 0) labels += `<span class="first" style="left:0">nyt</span>`;
+      else if (mid) labels += `<span class="day" style="left:${left}%">${esc(WD[d.getDay()])}</span>`;
+      else if (d.getHours() % 3 === 0 && i > 1 && n - i > 1) labels += `<span style="left:${left}%">${d.getHours()}</span>`;
+    });
+    const P = elPlan(laundry, pts, now), same = P.day && P.best && P.day.s === P.best.s;
+    const seg = (w, c) => w ? `<span class="${c}" style="left:${(Math.max(0, w.s - start) / span * 100).toFixed(2)}%;width:${((Math.min(w.e, start + span) - Math.max(w.s, start)) / span * 100).toFixed(2)}%"></span>` : "";
+    const save = (w) => P.now && w && P.now.c - w.c >= 5 ? `<small class="save">säästö ${esc(num((P.now.c - w.c) / 100, 2))} €</small>` : "";
+    const row = (sw, name, w) => `<div class="elr"><span class="sw ${sw}"></span><span><b>${name}</b><small>${esc(dayPre(w.s))}klo ${esc(hm(w.s))}–${esc(hm(w.e))}</small></span>
+      <span class="ev">${esc(cKwh(w.avg))}${save(w)}</span></div>`;
+    let rows = "";
+    if (P.best && P.best.s <= q0) rows = row("b", "Nyt on halvin hetki aloittaa", P.best);
+    else {
+      if (P.best) rows += row("b", same ? "Halvin aloitus (myös päivällä)" : "Halvin aloitus", P.best);
+      if (P.day && !same) rows += row("d", `Päivällä (klo ${DAY_FROM}–${DAY_TO})`, P.day);
+      if (P.now) rows += row("n", "Nyt aloitettuna", P.now);
+    }
+    if (!rows) rows = `<p class="muted" style="margin:4px 0 0;font-size:.9rem">Hinnat eivät vielä riitä koko ohjelmaan.</p>`;
+    const chips = Object.entries(LAUNDRY).map(([k, [name]]) => `<button type="button" data-elp="${k}" class="${k === laundry ? "on" : ""}" aria-pressed="${k === laundry}">${esc(name)}</button>`).join("");
+    const tmr = elec.days[t1]?.pts?.length;
+    const tmrNote = tmr ? "" : `<p class="hint">${new Date().getHours() >= 14 ? "Huomisen hintoja ei ole vielä julkaistu." : "Huomisen hinnat tulevat noin klo 14.15."}</p>`;
+    const hot = hrs.reduce((a, h) => h.p > a.p ? h : a);
+    el.innerHTML = `<div class="card">${head}
+      <div class="elnow"><span class="ep">${esc(num(cur[1], Math.abs(cur[1]) < 10 ? 1 : 0))}<small>c/kWh</small></span>
+        <span class="elv"><i class="${cls}"></i>${esc(lbl)} nyt</span></div>
+      <div class="eldays">${daySum(t0, "Tänään")}${daySum(t1, "Huomenna")}</div>
+      <div class="elch" role="img" aria-label="Sähkön hinta tunneittain: kallein tunti ${esc(dayPre(hot.t))}klo ${new Date(hot.t).getHours()}, ${esc(cKwh(hot.p))}">
+        <span class="zero" style="bottom:${z.toFixed(2)}%"></span>${bars}</div>
+      <div class="elwin" aria-hidden="true">${seg(P.best, "wbest")}${same ? "" : seg(P.day, "wday")}</div>
+      <div class="elx" aria-hidden="true">${labels}</div>
+      <div class="eleg">${EL_CLS.map(([, c, t], i) => `<span><i class="${c}"></i>${esc(t)}${i === 0 ? " alle 5" : i === 2 ? " 15–25" : i === 3 ? " yli 25" : ""}</span>`).join("")}</div>
+      <div class="elp"><div class="elph"><b>${ico("pyykki")} Pyykit</b><span class="elchips">${chips}</span></div>${rows}
+        <p class="hint">Oletus: pesu 2 h ja noin 1 kWh, kuivaus 2 h ja noin 2 kWh.</p></div>
+      ${tmrNote}
+      <p class="wsrc">Pörssihinta sis. alv 25,5 %, ilman sopimuksen marginaalia ja siirtoa. Hinnat: <a href="https://xn--shknhintanyt-gcb8w.org/" target="_blank" rel="noopener">sähkönhintanyt.org</a></p></div>`;
+  }
+
   // ---------- Etusivu ----------
   function renderHome() {
     today = todayIso();
     const now = new Date(), wk = isoWeek(today);
     $("hDay").innerHTML = `<b>${esc(cap(dayLong(today)))}</b> · viikko ${wk}`;
-    renderBrief(); renderWeather(); renderMeals(); renderPlants(); renderNotes(); renderLinks();
+    renderBrief(); renderWeather(); renderMeals(); renderPlants(); renderElec(); renderNotes(); renderLinks();
     $("updTxt").textContent = loadedAt ? `Päivitetty klo ${now.getHours()}.${z2(now.getMinutes())}` : "";
   }
   const evening = () => new Date().getHours() >= 18; // illalla katsotaan jo huomista (kuten keittokirjan viikkokortti)
@@ -594,6 +826,7 @@
         out.push([wi, s]);
       }
     }
+    out.push(...elBrief());
     if (vis("viikko") && !mealsErr) {
       const dn = slot(d0, "paivallinen"), lu = slot(d0, "lounas"), names = (xs) => xs.map(titleOf).join(" ja "), t = [];
       if (lu.length && (!ev || isWeekend(d0))) t.push(`${ev ? "Huomenna lounas" : "Lounas"}: ${names(lu)}.`);
@@ -739,6 +972,12 @@
   $("homeView").addEventListener("click", (e) => {
     const b = e.target.closest("[data-water]");
     if (b) markWater(b.dataset.water, b.dataset.fert === "1" ? ["kastelu", "lannoitus"] : ["kastelu"], b);
+    const l = e.target.closest("[data-elp]");
+    if (l && LAUNDRY[l.dataset.elp]) {
+      laundry = l.dataset.elp;
+      try { localStorage.setItem("koti_pyykki", laundry); } catch {}
+      renderBrief(); renderElec();
+    }
   });
   async function markWater(pid, kinds, btn) {
     const p = plantsData?.due.find((x) => x.id === pid), name = p?.name || "Kasvi", day = todayIso();
@@ -821,13 +1060,14 @@
     if (Date.now() - loadedAt < minAge && todayIso() === today) { if (currentView === "homeView") renderHome(); return; }
     await loadData();
     if (currentView === "homeView") renderHome();
-    loadPlants(); loadWeather();
+    loadPlants(); loadWeather(); loadElec();
   }
-  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { refresh(60e3); keepAwake(); } });
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { refresh(60e3); keepAwake(); if (ready && isFamily) loadElec(); } });
   setInterval(() => {
     if (document.visibilityState !== "visible") return;
     refresh(10 * 60e3);
     if (ready && wx && Date.now() - wx.at >= WX_TTL) loadWeather(); // auki jätetty sivu (keittiön iPad): sää 15 min välein
+    if (ready && isFamily) loadElec(); // huomisen hinnat klo 14 jälkeen, päivän vaihtuessa uusi päivä (hakee vain tarvittaessa)
   }, 60e3);
 
   // ---------- Käynnistys ----------
