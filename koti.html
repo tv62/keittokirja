@@ -620,9 +620,15 @@
   const EL_CLS = [[5, "halpa", "Halpa"], [15, "norm", "Tavallinen"], [25, "kallis", "Kallis"], [Infinity, "hkallis", "Hyvin kallis"]];
   const elCls = (p) => EL_CLS.find((c) => p < c[0]);
   const EL_HOT = 15, EL_VHOT = 25, EL_CHEAP = 5;
-  // Pyykit: ohjelma osina [minuutit, kWh], kulutus jaetaan tasaisesti osan vartteihin (kuivaus pesun jälkeen)
-  const LAUNDRY = { pesu: ["Pesu", [[120, 1]]], kuivaus: ["Kuivaus", [[120, 2]]], molemmat: ["Pesu + kuivaus", [[120, 1], [120, 2]]] };
-  const DAY_FROM = 7, DAY_TO = 22; // "päivällä": aloitus aikaisintaan klo 7 ja valmis viimeistään klo 22 (joku on hereillä siirtämässä pyykit)
+  // Pyykit: [nimi, ohjelma osina [minuutit, kWh], aikaraja, ohje]. Kulutus jaetaan tasaisesti osan vartteihin (kuivaus pesun jälkeen).
+  // Aikaraja (käyttäjän päätös 15.12.2026): pesu vain klo 8–22 (aloitus aikaisintaan 8, pesu valmis viimeistään 22), myös Pesu + kuivaus
+  // -ohjelmassa (kuivaus saa jatkua). Kuivaus ilman rajaa: halvin mihin aikaan tahansa + "päivällä" klo 7–22 (koko ohjelma).
+  const WASH_WIN = { from: 8, to: 22, until: 120 }, DAYTIME = { from: 7, to: 22 };
+  const LAUNDRY = {
+    pesu: ["Pesu", [[120, 1]], WASH_WIN, "Pesu 2\u00a0h ja noin 1\u00a0kWh, klo 8–22."],
+    kuivaus: ["Kuivaus", [[120, 2]], null, "Kuivaus 2\u00a0h ja noin 2\u00a0kWh. Päivällä = klo 7–22."],
+    molemmat: ["Pesu + kuivaus", [[120, 1], [120, 2]], WASH_WIN, "Pesu 2\u00a0h (noin 1\u00a0kWh) klo 8–22, sitten kuivaus 2\u00a0h (noin 2\u00a0kWh)."],
+  };
   let elec = null, elErr = null, elLoading = false;
   const elTry = {};
   let laundry = "molemmat";
@@ -684,9 +690,11 @@
   }
   // Pyykkiohjelman edullisin aloitus vartin välein nykyisestä vartista eteenpäin; koko ohjelman ajalta pitää olla hinnat.
   // Kustannus = Σ vartin hinta × vartin kWh (senttiä); vertailu "nyt aloitettuna" samalla tavalla.
+  // Palauttaa { best: halvin sallittu, days: { päivä: päivän halvin aikarajan sisällä }, now: nyt aloitettuna (jos sallittu) }.
   function elPlan(key, pts, now = Date.now()) {
-    const w = [];
-    for (const [min, kwh] of LAUNDRY[key][1]) { const n = Math.round(min / 15); for (let i = 0; i < n; i++) w.push(kwh / n); }
+    const [, parts, lim] = LAUNDRY[key], w = [];
+    for (const [min, kwh] of parts) { const n = Math.round(min / 15); for (let i = 0; i < n; i++) w.push(kwh / n); }
+    const dur = w.length * Q, win = lim || { ...DAYTIME, until: dur / 60e3 };
     const kwh = w.reduce((a, b) => a + b, 0), q0 = quarterNow(now), idx = new Map(pts.map((x, i) => [x[0], i]));
     const cost = (s) => {
       const i0 = idx.get(s);
@@ -695,19 +703,23 @@
       for (let i = 0; i < w.length; i++) { if (pts[i0 + i][0] !== s + i * Q) return null; c += pts[i0 + i][1] * w[i]; }
       return c;
     };
-    const daytime = (s, e) => { const a = new Date(s), b = new Date(e);
-      return a.getHours() >= DAY_FROM && isoOf(a) === isoOf(b) && b.getHours() * 60 + b.getMinutes() <= DAY_TO * 60; };
-    let best = null, day = null;
+    // Aikarajan sisällä: aloitus aikaisintaan klo from ja rajattu osa (until min) valmis viimeistään klo to samana päivänä
+    const inWin = (s) => { const a = new Date(s), b = new Date(s + win.until * 60e3);
+      return a.getHours() >= win.from && isoOf(a) === isoOf(b) && b.getHours() * 60 + b.getMinutes() <= win.to * 60; };
+    let best = null;
+    const days = {};
     for (const [s] of pts) {
       if (s < q0) continue;
       const c = cost(s); if (c == null) continue;
-      const it = { s, e: s + w.length * Q, c, avg: c / kwh };
-      if (!best || c < best.c - 1e-9) best = it;
-      if (daytime(it.s, it.e) && (!day || c < day.c - 1e-9)) day = it;
+      const it = { s, e: s + dur, c, avg: c / kwh }, ok = inWin(s);
+      if ((!lim || ok) && (!best || c < best.c - 1e-9)) best = it;
+      if (ok) { const d = isoOf(new Date(s)); if (!days[d] || c < days[d].c - 1e-9) days[d] = it; }
     }
     const nc = cost(q0);
-    return { kwh, dur: w.length * Q, best, day, now: nc == null ? null : { s: q0, e: q0 + w.length * Q, c: nc, avg: nc / kwh } };
+    return { kwh, dur, lim: !!lim, best, days, now: nc == null || (lim && !inWin(q0)) ? null : { s: q0, e: q0 + dur, c: nc, avg: nc / kwh } };
   }
+  // Katsauksen ja kortin suositus: halvin päivän sisällä (tänään tai huominen), sen puuttuessa halvin sallittu
+  const elPick = (P) => Object.values(P.days).reduce((a, w) => !a || w.c < a.c - 1e-9 ? w : a, null) || P.best;
   const hm = (ms) => { const d = new Date(ms); return `${d.getHours()}.${z2(d.getMinutes())}`; };
   const dayPre = (ms) => { const n = diffDays(isoOf(new Date(ms)), todayIso()); return n === 0 ? "" : n === 1 ? "huomenna " : dayShort(isoOf(new Date(ms))) + " "; };
   const hourEnd = (s, e) => { const a = new Date(s), b = new Date(e); return isoOf(a) !== isoOf(b) && b.getHours() === 0 ? 24 : b.getHours(); };
@@ -728,7 +740,7 @@
       const top = Math.max(...hot.map((r) => r.max));
       const rs = hot.slice().sort((a, b) => b.max - a.max).slice(0, 2).sort((a, b) => a.s - b.s);
       let t = `Sähkö ${top >= EL_VHOT ? "hyvin kallista" : "kallista"} ${rangesTxt(rs)}, jopa ${cKwh(top)}.`;
-      const P = elPlan(laundry, pts), pick = P.day || P.best;
+      const pick = elPick(elPlan(laundry, pts));
       if (pick) t += pick.s <= quarterNow() ? " Pyykit kannattaa pestä nyt." : ` Pyykit halvimmin ${dayPre(pick.s)}klo ${hm(pick.s)} alkaen.`;
       out.push(["sahko", t]);
     } else if (Math.max(...hrs.map((h) => h.p)) < EL_CHEAP) {
@@ -765,22 +777,24 @@
       else if (mid) labels += `<span class="day" style="left:${left}%">${esc(WD[d.getDay()])}</span>`;
       else if (d.getHours() % 3 === 0 && i > 1 && n - i > 1) labels += `<span style="left:${left}%">${d.getHours()}</span>`;
     });
-    const P = elPlan(laundry, pts, now), same = P.day && P.best && P.day.s === P.best.s;
-    const seg = (w, c) => w ? `<span class="${c}" style="left:${(Math.max(0, w.s - start) / span * 100).toFixed(2)}%;width:${((Math.min(w.e, start + span) - Math.max(w.s, start)) / span * 100).toFixed(2)}%"></span>` : "";
-    const save = (w) => P.now && w && P.now.c - w.c >= 5 ? `<small class="save">säästö ${esc(num((P.now.c - w.c) / 100, 2))} €</small>` : "";
-    const row = (sw, name, w) => `<div class="elr"><span class="sw ${sw}"></span><span><b>${name}</b><small>${esc(dayPre(w.s))}klo ${esc(hm(w.s))}–${esc(hm(w.e))}</small></span>
+    // Pyykit: tänään ja huomenna erikseen (kannattaako siirtää huomiseen), ilman aikarajaa lisäksi halvin mihin aikaan tahansa
+    const P = elPlan(laundry, pts, now), t1d = addDays(t0, 1);
+    const cand = [t0, t1d].filter((d) => P.days[d]).map((d) => ({ w: P.days[d], name: (d === t0 ? "Tänään" : "Huomenna") + (P.lim ? "" : " päivällä"), pre: "" }));
+    if (!P.lim && P.best && !cand.some((r) => r.w.s === P.best.s)) cand.unshift({ w: P.best, name: "Halvin aloitus", pre: dayPre(P.best.s) });
+    const top = cand.reduce((a, r) => !a || r.w.c < a.w.c - 1e-9 ? r : a, null);
+    const seg = (w, c) => `<span class="${c}" style="left:${(Math.max(0, w.s - start) / span * 100).toFixed(2)}%;width:${((Math.min(w.e, start + span) - Math.max(w.s, start)) / span * 100).toFixed(2)}%"></span>`;
+    const save = (w) => { const d = P.now ? Math.round(P.now.c - w.c) : 0; return d >= 1 ? `<small class="save">säästö ${esc(num(d / 100, 2))} €</small>` : ""; };
+    const row = (sw, name, w, pre) => `<div class="elr"><span class="sw ${sw}"></span><span><b>${esc(name)}</b><small>${esc(pre)}klo ${esc(hm(w.s))}–${esc(hourEnd(w.s, w.e) === 24 ? "24.00" : hm(w.e))}</small></span>
       <span class="ev">${esc(cKwh(w.avg))}${save(w)}</span></div>`;
-    let rows = "";
-    if (P.best && P.best.s <= q0) rows = row("b", "Nyt on halvin hetki aloittaa", P.best);
-    else {
-      if (P.best) rows += row("b", same ? "Halvin aloitus (myös päivällä)" : "Halvin aloitus", P.best);
-      if (P.day && !same) rows += row("d", `Päivällä (klo ${DAY_FROM}–${DAY_TO})`, P.day);
-      if (P.now) rows += row("n", "Nyt aloitettuna", P.now);
-    }
-    if (!rows) rows = `<p class="muted" style="margin:4px 0 0;font-size:.9rem">Hinnat eivät vielä riitä koko ohjelmaan.</p>`;
+    const nowBest = top && top.w.s <= q0;
+    let rows = cand.map((r) => row(r === top ? "b" : "d", r === top && nowBest ? `${r.name}: nyt on halvin hetki` : r.name, r.w, r.pre)).join("");
+    if (P.now && !nowBest) rows += row("n", "Nyt aloitettuna", P.now, "");
+    if (!rows) rows = `<p class="muted" style="margin:4px 0 0;font-size:.9rem">${P.lim ? "Tänään ei enää ehdi klo 22 mennessä." : "Hinnat eivät vielä riitä koko ohjelmaan."}</p>`;
+    const segs = cand.map((r) => seg(r.w, r === top ? "wbest" : "wday")).join("");
     const chips = Object.entries(LAUNDRY).map(([k, [name]]) => `<button type="button" data-elp="${k}" class="${k === laundry ? "on" : ""}" aria-pressed="${k === laundry}">${esc(name)}</button>`).join("");
     const tmr = elec.days[t1]?.pts?.length;
-    const tmrNote = tmr ? "" : `<p class="hint">${new Date().getHours() >= 14 ? "Huomisen hintoja ei ole vielä julkaistu." : "Huomisen hinnat tulevat noin klo 14.15."}</p>`;
+    const tmrNote = tmr ? "" : `<p class="hint">${new Date().getHours() >= 14 ? "Huomisen hintoja ei ole vielä julkaistu."
+      : "Huomisen hinnat julkaistaan noin klo 14.15. Sen jälkeen näet tästä, kannattaako pyykit siirtää huomiseen."}</p>`;
     const hot = hrs.reduce((a, h) => h.p > a.p ? h : a);
     el.innerHTML = `<div class="card">${head}
       <div class="elnow"><span class="ep">${esc(num(cur[1], Math.abs(cur[1]) < 10 ? 1 : 0))}<small>c/kWh</small></span>
@@ -788,11 +802,11 @@
       <div class="eldays">${daySum(t0, "Tänään")}${daySum(t1, "Huomenna")}</div>
       <div class="elch" role="img" aria-label="Sähkön hinta tunneittain: kallein tunti ${esc(dayPre(hot.t))}klo ${new Date(hot.t).getHours()}, ${esc(cKwh(hot.p))}">
         <span class="zero" style="bottom:${z.toFixed(2)}%"></span>${bars}</div>
-      <div class="elwin" aria-hidden="true">${seg(P.best, "wbest")}${same ? "" : seg(P.day, "wday")}</div>
+      <div class="elwin" aria-hidden="true">${segs}</div>
       <div class="elx" aria-hidden="true">${labels}</div>
       <div class="eleg">${EL_CLS.map(([, c, t], i) => `<span><i class="${c}"></i>${esc(t)}${i === 0 ? " alle 5" : i === 2 ? " 15–25" : i === 3 ? " yli 25" : ""}</span>`).join("")}</div>
       <div class="elp"><div class="elph"><b>${ico("pyykki")} Pyykit</b><span class="elchips">${chips}</span></div>${rows}
-        <p class="hint">Oletus: pesu 2 h ja noin 1 kWh, kuivaus 2 h ja noin 2 kWh.</p></div>
+        <p class="hint">${esc(LAUNDRY[laundry][3])}</p></div>
       ${tmrNote}
       <p class="wsrc">Pörssihinta sis. alv 25,5 %, ilman sopimuksen marginaalia ja siirtoa. Hinnat: <a href="https://xn--shknhintanyt-gcb8w.org/" target="_blank" rel="noopener">sähkönhintanyt.org</a></p></div>`;
   }
