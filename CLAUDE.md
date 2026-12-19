@@ -159,7 +159,9 @@ sovellusta, tietokantaa tai sääntöjä.** Vastaa käyttäjälle suomeksi.
     ennen ehdotettua päivää, ×1,3 ja kortissa "Unohtunut suosikki: viimeksi 2 kk sitten". Top-resepti, jota ei ole syöty koko historian
     aikana, lasketaan mukaan vasta, kun historiaa on yli 6 viikkoa (alkaen 11.11.2026), koska aiemmista kerroista ei ole tietoa.
   - **Arkiruoka avautuu valintasivuna** (hyväksytty 11/2026): 2 saraketta ruutuja (iPadilla 3), emoji + nimi + määrä:
-    Top-lista, Uusi, Kana, Liha, Poro, Kala, Kasvis, Keitot, Pastat, Lisukkeet, Kastikkeet + leveä "Kaikki arkiruoat".
+    Top-lista, Uusi, Kana, Liha, Poro, Kala, Kasvis, Keitot, Pastat, Lisukkeet, Kastikkeet, **Leivonta** + leveä "Kaikki arkiruoat".
+    **Leivonta** (käyttäjän pyyntö 19.12.2026: "Tehdään arkiruokiin leivonta-osio"): ryhmä tagilla `leivonta`, kuvake leipä (`leipa`).
+    Leivonnaisia ei ehdoteta viikkosuunnitelmaan aterioiksi (`NOT_MAIN`) eikä niille näytetä Viiniksi-osiota (`NO_WINE`).
     Tyhjät ryhmät piilotetaan, **paitsi Top-lista ja Uusi, jotka näkyvät aina** (myös "0 reseptiä") kahtena ensimmäisenä ruutuna
     (käyttäjän toive 30.11.2026: kun kortit eivät vaihtele paikkaa, navigointi on miellyttävämpää; tyhjässä ryhmässä ohjeteksti).
     Ryhmän listassa ylhäällä "← Arkiruoka" ja päärajaukset yhdellä pyyhkäistävällä rivillä.
@@ -283,7 +285,7 @@ sovellusta, tietokantaa tai sääntöjä.** Vastaa käyttäjälle suomeksi.
     mutta se lasketaan Juo pian -varoitukseen. Avattaessa juhla tulee valmiiksi tilaisuudeksi ja merkintä poistuu.
     **Ruoka ja viini:** reseptisivulla ohjeen/muistiinpanojen jälkeen osio **Viiniksi**: viinityyppi (esim. "Täyteläinen punaviini"),
     **Kellarista sopisi** (enintään 3 pulloa: pian juotavat ensin, sitten parhaiten sopivat, sitten aikaisimmin päättyvä ikkuna; rivillä merkki ja
-    hylly/paikka) ja **Juotu tämän kanssa** (juontikerrat, joiden ruoka on tämä resepti). Ei kastikkeille, marinadeille, lisukkeille eikä vauvan
+    hylly/paikka) ja **Juotu tämän kanssa** (juontikerrat, joiden ruoka on tämä resepti). Ei kastikkeille, marinadeille, lisukkeille, leivonnaisille eikä vauvan
     ruoille. **Lauantain päivälliselle** (tänään tai tulevat) viikkosuunnitelmassa katkoviivarivi "🍷 Kellarista: Brunello di Montalcino 2019" ensimmäisen
     reseptin alla (napautus avaa viinin). **Avaa pullo / juontikerta** -lomakkeessa "Ruoka keittokirjasta" (valikko: viikkosuunnitelman ruoat
     ±1 pv, sitten kaikki reseptit; valmiiksi juontipäivän päivällinen). Viinin sivulla **Sopii**-rivi (ruokien kuvakkeet) ja kellarin viineille
@@ -664,7 +666,7 @@ Jokaisella näkymällä on oma `#/`-osoite, joten iPhonen pyyhkäisy taaksepäin
   liha (luullinen liha), top, ajastin, kokkaus (kokin hattu), ostos, ehdota (lamppu), tahteet, kuva, kopioi, kirja, koti, muistio,
   asetukset, haku, tagi, kyna, parsakaali, sailyke, mauste, muut (kassi), timantti, vaaka, raha, tiimalasi, taimi,
   lahja (säästetty pullo, 30.11.2026), tilasto (kolme pylvästä, kellarin tilastot), jaa (avoin laatikko + nuoli ylös, Jaa resepti),
-  pakastin (lumihiutale, 9.12.2026), rasia (pakastettu ruoka: rasia kannella), leipa (leipä).
+  pakastin (lumihiutale, 9.12.2026), rasia (pakastettu ruoka: rasia kannella), leipa (leipä; myös tagin `leivonta` kuvake, 19.12.2026).
   **Uusi kuvake:** piirrä 24 px ruudukkoon samalla viivalla (pyöristetyt päät, ei täyttöä A-tyylissä), tarkista isona ja 17 px:n
   kokoisena vaaleassa ja tummassa tilassa (Playwright-kuvakaappaus), lisää `ICONS`iin. Älä käytä emojeja käyttöliittymässä.
 - **Uusi** (`uusi`-tagi, 29.11.2026): `isNew(r)`, `newPill(teksti)` (`.newtag`, värit `--new` / `--newbg`). Reseptisivulla `.newrow` meta-rivin
@@ -703,7 +705,8 @@ Jokaisella näkymällä on oma `#/`-osoite, joten iPhonen pyyhkäisy taaksepäin
     pussi, paketti, rasia, ruukku, annos, viipale, sijamuodot "½ dl:lla") tai annossana (pihvi, pyörykkä, pulla, sämpylä; `STEP_COUNT` →
     kokonaislukuina, kuten kpl, oksa, viipale, annos). Ennallaan: ajat, lämpötilat, mitat (cm), osat, sanalliset luvut ("kahden litran"), suhteet
     ("per", "/", "kerrallaan" seuraavaan lukuun asti, "kohti" koko lauseesta: "½ tl suolaa / 2 l vettä", vauvan "1–1 ½ rkl … ateriaa kohti")
-    ja astian koko `STEP_VESSEL` ("uunivuokaan (n. 3 l)", "vetoisuus 3 l"). Korostus `b.sc` kuten aineksissa; kokkaustilassa `timeChips` ajetaan
+    ja astian koko `STEP_VESSEL` ("uunivuokaan (n. 3 l)", "vetoisuus 3 l", "pata (vetoisuus noin 2½ l)"; 19.12.2026 lisätty perusmuoto pata ja
+    "vetoisuus noin"). Korostus `b.sc` kuten aineksissa; kokkaustilassa `timeChips` ajetaan
     skaalatulle HTML:lle. Huomautus `.scalenote` "Myös ohjeen määrät on muutettu (korostettu); ajat ja lämpötilat ovat ennallaan." vain, jos
     jokin ohjeen määrä muuttui (`stepScaled`). Jaa-teksti (`recipeText`) käyttää samaa. Uusi tapaus, jota ei pidä muuttaa → lisää sääntö ja
     testaa `page.evaluate("scaleStep(teksti, 2)")` oikeilla ohjeriveillä (kaikki rivit: SQL `jsonb_array_elements_text(instructions)` ja `~ '[0-9]'`).
@@ -931,7 +934,7 @@ Jokaisella näkymällä on oma `#/`-osoite, joten iPhonen pyyhkäisy taaksepäin
     arvottuja `fresh` – korjattu 7.12.2026, muuten seuraavan arkipäivän ehdotus vaihtui joka `renderPlan`issa) seuraavaan saman
     tyypin (`slotKind`: arkipäivällinen ma–pe / viikonlopun lounas) vapaaseen paikkaan (avain vaihtuu, `suggAsked` siirtyy mukana);
     viikon lopussa siirtymättä jääneet pudotetaan. Ateriat `suggMealsFor` = sunnuntain päivällinen 3, muuten `suggestMeals`.
-    Valinta `chooseSuggestion`: joukko `suggPool` (pääruoat: ei `NOT_MAIN` = kastike/marinadi/lisuke/alkuruoka/makeat;
+    Valinta `chooseSuggestion`: joukko `suggPool` (pääruoat: ei `NOT_MAIN` = kastike/marinadi/lisuke/alkuruoka/makeat/leivonta;
     arkiruoka + la–su päivälliselle viikonloppuherkkujen illallinen/pasta (`fancyMain`) + pe päivälliselle niistä nopeat
     (`isFridayDinner`, `prep_minutes` ≤ `FRIDAY_TREAT_MAX` 30, puuttuva aika ei kelpaa); `grilli`-tagilliset vain touko–syyskuussa `grillSeason(day)`
     (`GRILL_MONTHS`), ja kaudella myös Grillin omat (`catOf` = grilli)), pois hylätyt, muiden paikkojen valinnat ja ±14 päivän
@@ -1020,7 +1023,7 @@ Jokaisella näkymällä on oma `#/`-osoite, joten iPhonen pyyhkäisy taaksepäin
     `<li class="shsub shgot">` (pieni harmaa `.lbl`-tyyli; `.first`, jos kaikki on rastitettu) ja `got`. Molemmat aakkosjärjestyksessä.
     **Osastot** (22.11.2026): ryhmän `aisle` = `shopAisle(clean)`: `AISLE_RULES` (järjestys spice → can → dairy → meat → dry → veg,
     ensimmäinen osuva regex pienaakkosiin, esim. "tomaattimurska" → can ennen veg, "kananmuna" → dairy ennen meat, "aurinkokuivattu"
-    ei mausteisiin), muuten other. `rest` jaetaan `AISLES`-järjestyksessä otsikoiden `<li class="shsub shaisle">` alle (ensimmäinen
+    ei mausteisiin; ennen mausteita oma dry-sääntö kuivatuille hedelmille, esim. "kuivattuja karpaloita", 19.12.2026), muuten other. `rest` jaetaan `AISLES`-järjestyksessä otsikoiden `<li class="shsub shaisle">` alle (ensimmäinen
     ilman ylärajaa). Osaston otsikossa kuvake (`AISLES` = [avain, nimi, kuvake]). Kopioitu teksti: osaston nimi + ":" ja rivit. Uusi aines väärässä osastossa → lisää sana sääntöön.
   - **🔍** `shopTerm(clean)`: ensimmäinen vaihtoehto ennen " tai " (paitsi "mauste- tai suolakurkkua"), laatusanat pois, perusmuoto;
     "lehtisellerin varsi" → "lehtiselleri", "valkosipulinkynsi" → "valkosipuli". `shopUrl(term)`, `target="_blank"`.
@@ -1185,7 +1188,7 @@ Jokaisella näkymällä on oma `#/`-osoite, joten iPhonen pyyhkäisy taaksepäin
       Avaus (`tastingForm`, tila avaa) asettaa `saved_for: null`, `openTasting` esitäyttää tilaisuuden juhlalla.
     - Ruoka ja viini: `WFOODS` = [tagi, nimi, kuvake] (sama sanasto kuin reseptien tagit ja tietokannan check), `WFOOD_NAME`, `WFOOD_ICON`,
       `foodLabel`. `recipeFoods(r)` = reseptin WFOODS-tagit; `wineableRecipe(r)` = viinit näkyvät, ei vauvan oma ruoka, ei `NO_WINE`-tagia
-      (kastike, marinadi, lisuke, sose, sormiruoka), vähintään yksi ruokatagi. `pairScore(r, w)`: jos reseptillä on `PROTEINS`-tagi (nauta, lammas,
+      (kastike, marinadi, lisuke, sose, sormiruoka, leivonta), vähintään yksi ruokatagi. `pairScore(r, w)`: jos reseptillä on `PROTEINS`-tagi (nauta, lammas,
       poro, kana, kala, katkarapu), viinin pitää osua johonkin niistä (muuten 0); pisteet = proteiiniosumat × 3 + muut osumat. `PAIR_HINT`/`pairHint(r)` =
       viinityyppi ensimmäisen osuvan tagin mukaan (makeat → kala → katkarapu → kana → poro → lammas → nauta → pizza → pata → sienet → pasta → kasvis).
       `cellarPicks(r, max)` = viinit, joilla säästämätön pullo kellarissa, tila ei `odota`, piste > 0; järjestys pian/yli → piste → `drink_to` → nimi.
@@ -1333,7 +1336,7 @@ Jos uuden jäsenen vahvistusviesti ei tule perille, **älä ehdota asetuksen poi
 - **Uusi (ei vielä kokeiltu):** `uusi`. **Kun Claude lisää reseptin, siihen tulee `uusi`-tagi**, ellei käyttäjä kerro jo tehneensä sitä.
 - **Menu:** `menu:<Menun nimi>` (iso alkukirjain säilyy, sama kuin `menus.name`)
 - **Päärajaukset:** arki = valintasivun ryhmät (`GRID`): `top`, `uusi`, `kana`, Liha = `nauta`|`lammas`, `poro`, Kala = `kala`|`katkarapu`,
-  `kasvis`, Keitot = `keitto`, Pastat = `pasta`, `lisuke`, `kastike`; viikonloppu = valintasivun ryhmät: `top`, `uusi`,
+  `kasvis`, Keitot = `keitto`, Pastat = `pasta`, `lisuke`, `kastike`, Leivonta = `leivonta` (leivät ja leivonnaiset, 19.12.2026); viikonloppu = valintasivun ryhmät: `top`, `uusi`,
   `alkuruoka`, `illallinen`, `makeat`, `poro`, Liha = `nauta`|`lammas`, Kala = `kala`|`katkarapu`, `kasvis`, Pastat = `pasta`, `lisuke`,
   Menut = `menu:`-tagi (viimeisenä);
   vauvan ruoat = `top`, `uusi`, `sose`, `sormiruoka`; grilli ks. edellä. `top` ja `uusi` näkyvät aina, myös tyhjinä
@@ -1343,7 +1346,7 @@ Jos uuden jäsenen vahvistusviesti ei tule perille, **älä ehdota asetuksen poi
 - Kategoria-, top-, uusi- ja menu-tagit ovat "metatageja" (`isMeta`), eikä niitä näytetä tavallisina tageina.
 - **Kuvakkeet** `TAG_ICON`-vakiossa (keittokirja.html): tagi → `ICONS`-kuvakeavain. Uudelle tagille lisää rivi sinne (ja tarvittaessa
   uusi piirretty kuvake `ICONS`iin, ks. Kuvakkeet); muuten tagi näkyy listarivillä tekstinä. Nykyiset: kuvake samanniminen kuin tagi,
-  paitsi lisuke → peruna. Pata-tagilla ja Arkiruoka-osiolla on sama pata-kuvake.
+  paitsi lisuke → peruna ja leivonta → leipa. Pata-tagilla ja Arkiruoka-osiolla on sama pata-kuvake.
 
 ## Reseptien lisääminen
 

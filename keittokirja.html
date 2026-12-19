@@ -1753,7 +1753,7 @@
     kana: "kana", nauta: "nauta", lammas: "lammas", poro: "poro", kala: "kala", katkarapu: "katkarapu", kasvis: "kasvis",
     linssi: "linssi", papu: "papu", peruna: "peruna", sienet: "sienet", feta: "feta", marjat: "marjat",
     keitto: "keitto", pasta: "pasta", pizza: "pizza", kastike: "kastike", marinadi: "marinadi", lisuke: "peruna", sose: "sose",
-    sormiruoka: "sormiruoka", alkuruoka: "alkuruoka", illallinen: "illallinen", makeat: "makeat",
+    sormiruoka: "sormiruoka", alkuruoka: "alkuruoka", illallinen: "illallinen", makeat: "makeat", leivonta: "leipa",
     uuniruoka: "uuniruoka", pata: "pata", helppo: "helppo",
   };
   const PRIM_ICON = { top: "top", uusi: "taimi", "@menu": "menu", liha: "liha" };
@@ -1769,7 +1769,7 @@
       ["top", "top", "Top-lista", ["top"]], ["uusi", "taimi", "Uusi", ["uusi"]], ["kana", "kana", "Kana", ["kana"]], ["liha", "liha", "Liha", ["nauta", "lammas"]],
       ["poro", "poro", "Poro", ["poro"]], ["kala", "kala", "Kala", ["kala", "katkarapu"]], ["kasvis", "kasvis", "Kasvis", ["kasvis"]],
       ["keitto", "keitto", "Keitot", ["keitto"]], ["pasta", "pasta", "Pastat", ["pasta"]], ["lisuke", "peruna", "Lisukkeet", ["lisuke"]],
-      ["kastike", "kastike", "Kastikkeet", ["kastike"]],
+      ["kastike", "kastike", "Kastikkeet", ["kastike"]], ["leivonta", "leipa", "Leivonta", ["leivonta"]],
     ] },
     // Menut-ruutu on linkki menulistaan (5. alkio = osoite; 30.11.2026, ennen etusivun oma kortti), viimeisenä ennen Kaikki-ruutua
     // (käyttäjän toive 30.11.2026: pysyvä paikka). Ruoan lisäyksessä se on rajaus "@menu" = reseptit, joilla on menu.
@@ -1894,11 +1894,11 @@
   // 22.11.2026). 26.11.2026 (A-tyyli): viivakuvake neutraalilla laatalla; MAIN_BG-värit käytössä vain ICON_STYLE "C":llä.
   // Ensimmäinen MAIN_ORDER-tagi → kuvake ja taustaväri; ilman sopivaa tagia lautanen.
   const MAIN_ORDER = ["katkarapu", "kala", "kana", "nauta", "lammas", "poro", "sose", "sormiruoka", "pizza", "keitto", "pasta",
-    "linssi", "papu", "sienet", "kasvis", "peruna", "kastike", "marinadi", "makeat", "alkuruoka", "pata", "uuniruoka"];
+    "linssi", "papu", "sienet", "kasvis", "peruna", "kastike", "marinadi", "makeat", "leivonta", "alkuruoka", "pata", "uuniruoka"];
   const MAIN_BG = { katkarapu: "#f7d5c8", kala: "#cfe3ee", kana: "#f3e2b8", nauta: "#efcfc6", lammas: "#efcfc6", poro: "#e6d3c0",
     sose: "#dfe9f3", sormiruoka: "#dfe9f3", pizza: "#f4d9b6", keitto: "#f0dcc2", pasta: "#f4e2b6", linssi: "#d6e8c4", papu: "#d6e8c4",
     sienet: "#e6dccd", kasvis: "#d6e8c4", peruna: "#ece0c4", kastike: "#e4e0d6", marinadi: "#e4e0d6", makeat: "#f1d9e3",
-    alkuruoka: "#d6e8c4", pata: "#ecd8c8", uuniruoka: "#f0d9c4" };
+    alkuruoka: "#d6e8c4", pata: "#ecd8c8", uuniruoka: "#f0d9c4", leivonta: "#ecdcc0" };
   function mainIcon(r) {
     const t = MAIN_ORDER.find((m) => (r?.tags || []).includes(m));
     return t ? [TAG_ICON[t], MAIN_BG[t] || "#e9e1d4"] : ["illallinen", "#e9e1d4"];
@@ -3004,7 +3004,7 @@
     String.raw`|\p{L}*(?:pihvi(?:ä)?|pyörykkä(?:ä)?|pyöryköitä|pulla(?:a)?|pullia|sämpylä(?:ä)?))(?::\p{L}+)?`;
   const STEP_QTY = new RegExp(String.raw`(^|[^\p{L}\d.,/])((${NUM})(?:\s*[–-]\s*(${NUM}))?)(?=\s*${STEP_UNIT}(?![\p{L}\d]))`, "giu");
   const STEP_COUNT = /^(?:kpl|oksa|viipale|annos|\p{L}*(?:pihv|pyöryk|pulla|pullia|sämpyl))/iu;
-  const STEP_VESSEL = /(?:vuok|kattil|pad|pann|astia|kulho)\p{L}*\s*\(\s*(?:n\.|noin|vetoisuus)?\s*$|vetoisuus\s*$/iu;
+  const STEP_VESSEL = /(?:vuok|kattil|pad|pat|pann|astia|kulho)\p{L}*\s*\(\s*(?:n\.|noin|vetoisuus(?:\s+(?:n\.|noin))?)?\s*$|vetoisuus\s*(?:n\.|noin)?\s*$/iu;
   function scaleStep(text, f) { // → HTML; { html, n } (n = muutettujen määrien lukumäärä)
     if (f === 1) return { html: esc(text), n: 0 };
     let out = "", last = 0, n = 0;
@@ -3930,7 +3930,7 @@
   const PROTEINS = new Set(["nauta", "lammas", "poro", "kana", "kala", "katkarapu"]);
   const foodLabel = (t) => `${ico(WFOOD_ICON[t])} ${esc(WFOOD_NAME[t] || t)}`;
   // Viiniä ei ehdoteta kastikkeille, marinadeille, lisukkeille eikä vauvan omille ruoille.
-  const NO_WINE = ["kastike", "marinadi", "lisuke", "sose", "sormiruoka"];
+  const NO_WINE = ["kastike", "marinadi", "lisuke", "sose", "sormiruoka", "leivonta"];
   const recipeFoods = (r) => (r.tags || []).filter((t) => WFOOD_NAME[t]);
   const wineableRecipe = (r) => !hidden.has("viinit") && catOf(r) !== "vauvanruoat" && !(r.tags || []).some((t) => NO_WINE.includes(t)) && recipeFoods(r).length > 0;
   function pairScore(r, w) {
@@ -5926,11 +5926,12 @@
     ["other", "Muut", "muut"],
   ];
   const AISLE_RULES = [
+    ["dry", /kuivat\p{L}* (karpalo|aprikoo|luumu|hedelm|taatel|viikun|mango)/u], // kuivatut hedelmät rusinoiden luo (ei mausteisiin)
     ["spice", /suola(?!kurk)|pippur|sokeri|öljy|etikka|liemikuutio|liemijauhe|fondi|(?<!aurinko)kuivattu|\bmauste(?!kurk)|oregano|kaneli|kumina|curry|kurkuma|paprikajauhe|savupaprika|chilihiutale|chilijauhe|cayenne|garam|muskotti|laakerinlehti|hunaja|siirappi|soijakastike|kalakastike|worcester|sinappi|vanilja|leivinjauhe|ruokasooda|hiiva|kaakao|kardemumma|neilikka|korianterinsieme|fenkolinsieme|kuminansieme|sinapinsieme|ras el|za.atar/],
     ["can", /murska|pyree|passata|säilyke|kookosmaito|kookoskerma|kikherne|pavut|papuja|\bpesto|ketsuppi|majoneesi|suolakurk|maustekurk|kapris|oliivi|aurinkokuivat|tonnikala|tomaattisose|tomaattikastike|kastikepohja|salsa|currytahna|tahna/],
     ["dairy", /maito|kerma|smetana|crème|creme|fraîche|jogurt|rahka|\bvoi(ta)?\b|voisula|juusto|parmesaan|pecorino|mozzarell|feta|halloumi|mascarpone|ricotta|cheddar|gruyère|emmental|kananmun|\bmun(a|aa|ia|at)\b|keltuai|valkuai|tortellon|gnocch|tofu/],
     ["meat", /liha|broiler|\bkana|kanan|fileesuikale|pihvi|paisti|possu|sian|nauta|härkä|lammas|lampaan|karitsa|poro|käristys|pekoni|kinkku|makkara|nakki|chorizo|salami|prosciutto|lohi|lohta|kala|katkarap|seiti|turska|muikku|silakka|rapu|simpukka|mustekala|anjovis/],
-    ["dry", /pasta|spagett|makaron|penne|tagliatell|lasagne|nuudel|riisi|risotto|ohra|bulgur|couscous|kvinoa|linssi|jauho|hiutale|leipä|leivän|pita|tortilla|taikina|pizzapohj|pinjansiemen|pähkinä|manteli|siemen|rusina|vehnä|maissitärkkelys|rouhe|keksi|korppu|krutonki/],
+    ["dry", /pasta|spagett|makaron|penne|tagliatell|lasagne|nuudel|riisi|risotto|ohra|bulgur|couscous|kvinoa|linssi|jauho|hiutale|leipä|leivän|pita|tortilla|taikina|pizzapohj|pinjansiemen|pähkin|manteli|siemen|rusina|vehnä|maissitärkkelys|rouhe|keksi|korppu|krutonki/],
     ["veg", /sipul|tomaat|kurkku|paprika|porkkana|peruna|bataat|kesäkurpitsa|munakoiso|kukkakaali|parsakaali|kaali|pinaatti|salaatti|rucola|selleri|purjo|inkivääri|chili|sitruuna|lime|appelsiini|omena|banaani|marja|mustikka|puolukka|vadelma|mansikka|avokado|sieni|kantarelli|vahvero|herne|maissi|basilika|persilja|tilli|korianteri|minttu|rosmariini|timjami|salvia|yrtti|punajuuri|lanttu|nauris|palsternakka|fenkoli|parsa|retiisi|mango|ananas|rypäle|taateli|granaatti|lehtikaali|pak choi|ituja|idut|kurpitsa/],
   ];
   const shopAisle = (clean) => { const t = String(clean || "").toLowerCase(); return (AISLE_RULES.find(([, re]) => re.test(t)) || ["other"])[0]; };
@@ -6273,7 +6274,7 @@
   const suggPinned = new Set();     // raahaamalla paikalleen siirretyt ehdotukset: tähteet eivät vie paikkaa eikä niitä siirretä
   let suggBusy = false;
   function resetSuggestions() { suggOn = false; suggAsked.clear(); suggPick.clear(); suggRejected.clear(); suggSkip.clear(); suggPinned.clear(); suggNone = new Set(); }
-  const NOT_MAIN = ["kastike", "marinadi", "lisuke", "alkuruoka", "makeat"];
+  const NOT_MAIN = ["kastike", "marinadi", "lisuke", "alkuruoka", "makeat", "leivonta"]; // leivonta 19.12.2026: leipä ei ole ateria
   const PROTEIN = [["kala", ["kala", "katkarapu"]], ["poro", ["poro"]], ["liha", ["nauta", "lammas", "liha"]], ["kana", ["kana"]],
     ["kasvis", ["kasvis", "linssi", "papu"]]];
   const proteinOf = (r) => (PROTEIN.find(([, ts]) => ts.some((t) => (r.tags || []).includes(t))) || ["muu"])[0];
