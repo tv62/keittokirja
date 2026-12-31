@@ -50,6 +50,12 @@ sen tauluja tai sääntöjä.**
   ikkunalaudalta laskettuna (kasteluväli ja jääkö kasvi vielä kuivaksi), muuten muovipussi, vesilanka tai vesipullo. Sarake
   `plant_trips.visits` jää tietokantaan tyhjänä (ei käytössä).
 
+- **Kastelupäiviä harvakseltaan, ei joka päivälle** (käyttäjän päätös 31.12.2026): "joka päivä ei jaksaisi kastella", mutta kaikkien
+  kasvien ei tarvitse osua samalle viikonpäivälle. Talvivälit on tasattu niin, että lopullinen väli marras–helmikuussa on 7, 14 tai 21
+  päivää (`water_winter` valitaan patterikerroin huomioiden, esim. 9 × 0,8 → 7), jolloin samana päivänä kastellut pysyvät yhdessä. Päivän
+  tai kahden heitto on hyväksyttävä. Uuden kasvin talviväli samaan rytmiin, jos laji sen kestää; kasvin tarve menee rytmin edelle.
+  Keväällä välit lyhenevät eri tahtiin: tasaa uudelleen, jos päiviä kertyy taas paljon. Kiinteitä kastelupäiviä ei ole sovelluksessa.
+
 ## Kastelulogiikka (tietokannassa: `public.plant_status(p_today date)`)
 
 Sama säännöstö on useassa paikassa: tietokannan funktiossa (laskee tämän päivän tilan), `kasvit.html`:n `intervalOf(p, kk)`issa
