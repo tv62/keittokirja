@@ -310,6 +310,9 @@ sovellusta, tietokantaa tai sääntöjä.** Vastaa käyttäjälle suomeksi.
     arvioimasi"** (oma arvio ★4–5, ei kellarissa eikä listalla, sama viini kerran) + "+ Listalle". Viinin sivulla "Lisää ostoslistalle" /
     "Poista ostoslistalta" (muokkaajalle) ja merkki "Ostoslistalla". **Kun viinin pullo lisätään kellariin, viini (kaikki vuosikerrat) poistuu
     ostoslistalta** (ilmoitus).
+  - **Tarjoilulämpötila ja paras lasi** (käyttäjän pyyntö 1.1.2027): viinin sivun tiedoissa ennen ruokaparia "Tarjoillaan 16–18 °C" ja
+    "Lasi" = käyttäjän omista laseista viinille paras (yleislasin perässä "(yleislasi)"). Molemmat muokattavissa viinilomakkeessa. Lasit ovat
+    perheen dataa → taulussa `wine_glasses`, ei koodissa eikä tässä tiedostossa.
   - Reseptikuvat aina neliöitä, **viinikuvat pystykuvia 2:3** (käyttäjän toive 11/2026: koko pullo mahtuu kuvaan), kaikki
     värillisiä. Viinin sivulla kuva omassa muodossaan (enintään 300×450, vanhat neliökuvat neliöinä). Viinilistalla pikkukuva rivin
     vasemmassa laidassa (ilman kuvaa alkukirjain); reseptilistalla kuva rivin oikeassa reunassa, ilman kuvaa ei kuvapaikkaa (ks. Reseptirivi).
@@ -1171,7 +1174,7 @@ Jokaisella näkymällä on oma `#/`-osoite, joten iPhonen pyyhkäisy taaksepäin
   - **Viinin sivu** (`openWine` → `renderWine`, `curWineId`): arviot `.rating-box.card` > 2 × `.rrow` (grid: `.lbl` 92 px + arvo;
     `srcRatingHtml`: alun ★-merkit → `starsTxt(n)` samalla tyylillä kuin oma arvio, loput `.srest` harmaana; muu teksti sellaisenaan),
     lähderivillä `.vbadges` > `.vbadge`: `source_characterful` → "Luonteikas viini", `source_readiness` → `READY_ICON` + teksti,
-    `source_value` → `VALUE_ICON` + teksti), tiedot (Hinta, Alko-linkki, Ruokapari), "Kellarissa · 2 pulloa" (pullomerkki edessä)
+    `source_value` → `VALUE_ICON` + teksti), tiedot (Hinta, Alko-linkki, Tarjoillaan `serveTemp(w)`, Lasi `glassOf(w)`, Ruokapari), "Kellarissa · 2 pulloa" (pullomerkki edessä)
     (rivit `bottleRow`: paikka, ostotiedot, 🍷 Avaa ja ⋯ muokkaus; "Näytä kartalla ›" → `#/viinit/kaappi/<id>`), "+ Lisää pulloja
     kellariin", "🍷 Juontihistoria" ja "+ Lisää juontikerta" (ilman pulloa, esim. ravintola).
     Juontihistoria `wineHistory(w)` = kaikkien saman `wineKey`:n (tuottaja + nimi, `normName`: välilyönnit ja kirjainkoko ohitetaan)
@@ -1242,7 +1245,9 @@ Jokaisella näkymällä on oma `#/`-osoite, joten iPhonen pyyhkäisy taaksepäin
     - Tilastot `cellarStatsHtml()` → `#cellarStats` (`.wstats`) `renderCellar`in lopussa: `.sttiles` (2 saraketta, ≥ 600 px 4), `barList(rivit)` =
       `.stlist`-grid (nimi, `.stbar` leveys % suurimmasta, luku `.sn2`; juomaikkunoilla tilaväri `--dc`), `countBy(lista, avainFn)`. Arvo = pullon
       `price`, sen puuttuessa viinin `price` (euroina ilman senttejä). Rypäleet: sulkuosat pois, jako pilkulla / "ja".
-    - Haku `wineHay` löytää myös kellarin viinin tilan ("juo nyt", "odota", "juo pian"), ruokien nimet, "ostoslista" ja "säästetään <juhla>".
+    - Tarjoilu (1.1.2027): tila `glasses` (`glassQuery()`, ladataan `loadAll()`:ssa), lomakkeen `w_smin` / `w_smax` (0–25 °C, alku ≤ loppu) ja
+      `w_glass` (valikko `glasses`ista). Jos laseja ei saatu ladattua, tallennus ei koske `glass_id`:hen.
+    - Haku `wineHay` löytää myös kellarin viinin tilan ("juo nyt", "odota", "juo pian"), ruokien ja lasin nimet, "ostoslista" ja "säästetään <juhla>".
 - Napautettavat chipit ovat vähintään 44 px korkeita (sormelle sopiva koko).
 - **Gridit `minmax(0, 1fr)`** (`.list`, `.days`): ilman sitä `white-space: nowrap` -teksti (esim. tiivistetyn menneen päivän
   ruokalista `.dsum`) levensi sarakkeen ja koko sivun yli näytön (korjattu 22.11.2026, näkyi sunnuntaisin). Uudessa gridissä samoin.
@@ -1252,7 +1257,7 @@ Jokaisella näkymällä on oma `#/`-osoite, joten iPhonen pyyhkäisy taaksepäin
 
 Kaikissa julkisissa tauluissa on RLS. Säännöt `to authenticated`:
 - **select** ehdolla `(select private.is_family())` – kaikki perheen jäsenet näkevät. Poikkeukset (osioiden näkyvyys):
-  `wines`, `wine_bottles` = `can_see('viinit')`; `menus`, `menu_pages` = `can_see('menut')`; `recipes` = is_family ja (ei kategoriatagia TAI
+  `wines`, `wine_bottles`, `wine_glasses` = `can_see('viinit')`; `menus`, `menu_pages` = `can_see('menut')`; `recipes` = is_family ja (ei kategoriatagia TAI
   `tags && my_visible_cats()` TAI menu:-tagi ja `can_see('menut')`); `meal_plan`, `meal_plan_notes`, `plan_settings`, `shop_checks` = `can_see('viikko')`;
   `freezer_items` = `can_see('pakastin')` (9.12.2026); `plants`, `plant_events`, `plant_trips` = `can_see('kasvit')` (13.12.2026, ks. KASVIT.md).
   Storage: `viinit/`-kuvat vain `can_see('viinit')`, `kasvit/`-kuvat vain `can_see('kasvit')`.
@@ -1286,8 +1291,9 @@ Ilmaistasossa 1 Gt tilaa ja 5 Gt siirtoa kuukaudessa riittävät tuhansille kuvi
 | `plan_settings` | id (aina 1, yksi rivi), portions_per_meal (numeric, oletus 2: perhe syö aterialla noin näin monta annosta), pantry (text[], perusaineet perusmuodossa, ostoslistalla valmiiksi rastitettuina; check enintään 100) |
 | `freezer_items` | id, kind (`poro`/`liha`/`kana`/`kala`/`ruoka`/`marjat`/`leipa`/`muu`), name (1–80 merkkiä), recipe_id (pakastetun ruoan resepti tai valmisruoka; FK recipes, on delete set null, indeksi), count (pakkauksia jäljellä 0–999, oletus 1; rivi = yleensä yksi paketti; 0 = loppunut, rivi säilyy), pack_qty + pack_unit (paketin paino tai koko, `g`/`annos`/`l`/`kpl`, kg tallennetaan grammoina; molemmat tai ei kumpaakaan), drawer (laatikko 1–7, 1 = ylin), frozen_on, use_by (viimeinen käyttöpäivä, pakkauksesta tai ehdotettu; ≥ frozen_on), notes (≤ 300), created_by, created_at, updated_at (trigger `touch_updated_at`). 9.12.2026 |
 | `shop_checks` | key (pääavain `<meal_plan.id>:<rivin tunniste>` tai `…:yh`; check: muoto ja alku = plan_id), plan_id (FK meal_plan, on delete cascade, indeksi), val (rastituspäivä `YYYY-MM-DD` tai `0` = perusaineen oletusrasti poistettu; check), updated_at (trigger `touch_updated_at`) |
-| `wines` | id, name, producer, vintage, wine_type (`punainen`/`valkoinen`/`rosé`/`kuohuviini`/`jälkiruokaviini`/`muu`), grapes, region, country, price, alko_id (Alkon tuotenumero, 3–8 numeroa), source_rating (teksti, esim. "92/100"), source_name, source_url, source_characterful (bool, Viinilehden "Luonteikas viini"), source_value (Viinilehden hinta-laatusuhde: `Löytö`/`Edullinen ostos`/`Laatu vastaa hintaa`/`Kallis`, check), source_readiness (Viinilehden juotavuus: `Valmis juotavaksi`/`Valmis, mutta kehittyy`/`Kehittyy varastoinnin myötä`, max 60 merkkiä), own_rating (1–5), own_notes, description, food_pairing, drink_from + drink_to (juomaikkuna vuosina, smallint, 1900–2100, alku ≤ loppu, 30.11.2026), food_tags (text[], oletus `{}`, check ⊆ nauta, lammas, poro, kana, kala, katkarapu, kasvis, pasta, pizza, pata, sienet, grilli, makeat), to_buy (bool, oletus false: viinien ostoslistalla), image_path (esim. `viinit/<uuid>.jpg`), image_url (vanha, ei lomakkeessa), created_at, updated_at. (drunk_on ja occasion poistettu 11/2026 → wine_bottles.) |
+| `wines` | id, name, producer, vintage, wine_type (`punainen`/`valkoinen`/`rosé`/`kuohuviini`/`jälkiruokaviini`/`muu`), grapes, region, country, price, alko_id (Alkon tuotenumero, 3–8 numeroa), source_rating (teksti, esim. "92/100"), source_name, source_url, source_characterful (bool, Viinilehden "Luonteikas viini"), source_value (Viinilehden hinta-laatusuhde: `Löytö`/`Edullinen ostos`/`Laatu vastaa hintaa`/`Kallis`, check), source_readiness (Viinilehden juotavuus: `Valmis juotavaksi`/`Valmis, mutta kehittyy`/`Kehittyy varastoinnin myötä`, max 60 merkkiä), own_rating (1–5), own_notes, description, food_pairing, drink_from + drink_to (juomaikkuna vuosina, smallint, 1900–2100, alku ≤ loppu, 30.11.2026), food_tags (text[], oletus `{}`, check ⊆ nauta, lammas, poro, kana, kala, katkarapu, kasvis, pasta, pizza, pata, sienet, grilli, makeat), to_buy (bool, oletus false: viinien ostoslistalla), glass_id (paras lasi; FK wine_glasses, on delete set null, indeksi), serve_min + serve_max (tarjoilulämpötila °C, smallint 0–25, alku ≤ loppu; migraatio `wine_glasses_serving` 1.1.2027), image_path (esim. `viinit/<uuid>.jpg`), image_url (vanha, ei lomakkeessa), created_at, updated_at. (drunk_on ja occasion poistettu 11/2026 → wine_bottles.) |
 | `wine_bottles` | id, wine_id (FK wines, on delete cascade), status (`kaapissa` = pullo kaapissa / `juotu` = juontikerta), shelf (1–5) + slot (1–3) (molemmat tai ei kumpaakaan; vain kaapissa; yksilöllinen paikka kaapissa olevilla: osittainen indeksi `wine_bottles_place_uniq`), purchased_on, purchase_place, price (per pullo), opened_on (juontipäivä, voi puuttua), occasion, rating (1–5), notes, saved_for (säästetään: juhla tai vuosi, 1–80 merkkiä, null = ei säästetty; 30.11.2026), recipe_id (juontikerran ruoka; FK recipes, on delete set null, indeksi), created_by, created_at, updated_at (trigger `touch_updated_at`) |
+| `wine_glasses` | id, name (uniikki, 1–80 merkkiä), note (esim. "yleislasi", näkyy suluissa lasin perässä, enintään 120 merkkiä), sort, created_at. Käyttäjän viinilasit; uusi lasi lisätään SQL:llä (ei lomaketta), sen jälkeen käy läpi, mille viineille se on parempi |
 
 Yksityinen skeema `private` (ei API:ssa):
 - `family_members(email, is_admin, can_edit, hidden_sections text[], added_at)` – pääsylista. Vain listalla olevat sähköpostit näkevät datan.
@@ -1442,6 +1448,11 @@ Käyttäjä lähettää kuvan pullosta chattiin → Claude lukee etiketin ja lis
   Viinilehden juotavuus, tuottajan suositus, kauppojen ja kriitikoiden "drinking window" (WebSearch `<tuottaja> <nimi> <vuosikerta>
   drinking window`), vuosikerran luonne ja tyyli (esim. aikaisin avautuva vuosikerta, Gran Reserva valmis myyntiin tullessa). Kellari on
   viinikaappi 12 °C, joten ikkunaa ei lyhennetä. Ristiriidassa painota kriitikkoa kaupan sijaan. Juodulle viinille ikkunaa ei tarvita.
+- **Tarjoilulämpötila ja lasi** (`serve_min`, `serve_max`, `glass_id`, 1.1.2027): täytä aina uudelle viinille. Lämpötila tyylin mukaan: makea
+  kuohuva 6–8, kuohuviini ja raikas valkoviini 8–10, täyteläinen tai tammitettu valkoviini 10–12, pinot noir 14–16, kevyt tai keskitäyteläinen
+  punaviini 15–17, täyteläinen punaviini 16–18 °C (Systembolaget: punaviini mieluiten enintään 18). Lasi taulusta `wine_glasses`: ensin
+  valmistajan oma suositus rypäleelle tai alueelle (Riedelin tuotesivun "Grapes"-luettelo), muuten rakenteeltaan lähin; valko- ja kuohuviinille
+  yleislasi, jos sopivampaa ei ole.
 - **Ruoat** (`food_tags`): `food_pairing`-tekstin mukaan WFOODS-sanastosta (nauta, lammas, poro = myös riista, kana = myös vaalea liha,
   kala, katkarapu = äyriäiset, kasvis, pasta, pizza, pata = padat ja haudukset, sienet, grilli, makeat). Näillä resepti löytää viinin.
 - Tarkista ensin, onko sama viini (nimi + tuottaja + vuosikerta) jo kellarissa → silloin vain uusi pullo.
