@@ -568,6 +568,14 @@
   .seg { display: flex; gap: 6px; margin: 8px 0 6px; }
   .seg .chip { flex: 1; justify-content: center; border-color: var(--line); background: var(--card); font-size: .92rem; padding: 7px 8px; }
   .seg .chip.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+  /* Riittää 1–4 ateriaan: aina yhdellä rivillä; puhelimessa luku ja "ateriaan" allekkain (1.1.2027) */
+  .seg.mealn { flex-wrap: nowrap; }
+  .seg.mealn .chip { min-width: 0; white-space: nowrap; gap: .3em; }
+  .seg.mealn .chip b { font-weight: inherit; }
+  @media (max-width: 599px) {
+    .seg.mealn .chip { flex-direction: column; gap: 1px; padding: 6px 2px; font-size: .76rem; line-height: 1.2; }
+    .seg.mealn .chip b { font-size: 1.1rem; font-weight: 600; }
+  }
   .slot { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
   .slot:last-child { border-bottom: none; }
   .slot .n { flex: none; width: 28px; height: 28px; border-radius: 999px; background: var(--chip); display: flex; align-items: center;
@@ -5518,8 +5526,9 @@
     toast(`Lisätty: ${title} – ${slotLabel(data)}`, false, UNDO_MS, () => restorePlan(planSnap([]), [data.id], null, "Lisäys peruttu."));
   };
 
-  // ----- Valittu resepti: riittää 1–3 ateriaan (tähteet) ja annosmäärä -----
+  // ----- Valittu resepti: riittää 1–4 ateriaan (tähteet) ja annosmäärä -----
   let pick = null; // { day, meal, rid, meals, servings, slots: [{ day, meal }] }
+  const MEAL_COUNTS = [1, 2, 3, 4]; // valittavat ateriamäärät; 4 vain itse valittuna (1.1.2027), ehdotus (suggestMeals) enintään 3
   const suggestMeals = (r) => r.servings ? Math.min(3, Math.max(1, Math.floor(r.servings / ppm + 1e-9))) : 1;
   const servingsFor = (r, n) => Math.min(99, Math.max(r.servings || 0, Math.ceil(n * ppm - 1e-9)));
   // Tähteet (käyttäjän päätökset 11/2026): seuraaviin vapaisiin kotiaterioihin, aina seuraavasta päivästä alkaen (lounaalle
@@ -5596,7 +5605,7 @@
       <div class="meta">${meta}</div>
       <div class="muted" style="font-size:.9rem">${esc(dayLabel(pick.day))} · ${MEAL_LC[pick.meal]}</div>
       <div class="lbl" style="margin-top:18px">Riittää</div>
-      <div class="chips seg">${[1, 2, 3].map((n) => `<button type="button" class="chip ${n === pick.meals ? "on" : ""}" data-meals="${n}" aria-pressed="${n === pick.meals}">${n} ateriaan</button>`).join("")}</div>
+      <div class="chips seg mealn">${MEAL_COUNTS.map((n) => `<button type="button" class="chip ${n === pick.meals ? "on" : ""}" data-meals="${n}" aria-pressed="${n === pick.meals}"><b>${n}</b> ateriaan</button>`).join("")}</div>
       <p class="hint">Ehdotus annosmäärästä: teillä syödään aterialla noin
         <select class="inlsel" id="ppPpm" aria-label="Annosta per ateria">${opts}</select> annosta.</p>
       <div class="lbl" style="margin-top:18px">Ateriat</div>
@@ -6595,14 +6604,15 @@
   // ----- Siirto raahaamalla (pitkä painallus): ruoat ja ehdotukset -----
   // Pudotus ateriaan siirtää; jos siinä on jo ruoka tai ehdotus, paikat vaihtuvat. Siirretyn ruoan tähteet seuraavat ruokaa
   // (followLeftovers). Vain itse raahattu tähde estetään (punainen kortti + ilmoitus), jos se joutuisi ennen ruoan valmistusta
-  // tai yli 2 päivän päähän valmistuksesta.
+  // tai yli 2 päivän (neljän aterian ruoalla 3 päivän) päähän valmistuksesta.
   const slotRank = (d, m) => d + (m === "lounas" ? "0" : "1");
   // Tähteet seuraavat valmistettua ruokaa (käyttäjän päätös 18.11.2026). Siirron jälkeen tähde pysyy paikallaan, jos se on yhä
-  // valmistusta seuraavana päivänä tai myöhemmin ja enintään 2 pv päässä. Muuten se siirtyy seuraavaan vapaaseen kotiateriaan
-  // (leftoverOk) 2 pv sisällä, ensisijaisesti ateriaan, jossa ei ole ruokaa eikä ehdotusta. Jos vapaata ei ole, lähimpään sopivaan
+  // valmistusta seuraavana päivänä tai myöhemmin ja enintään leftDays = 2 pv päässä (3 pv, jos ruoka riittää 4 ateriaan: kolmannet
+  // tähteet menevät arkena kolmannelle päivälle, 1.1.2027). Muuten se siirtyy seuraavaan vapaaseen kotiateriaan (leftoverOk) samalla välillä, ensisijaisesti ateriaan, jossa ei ole ruokaa eikä ehdotusta. Jos vapaata ei ole, lähimpään sopivaan
   // ateriaan, vaikka siinä olisi jo ruokaa (käyttäjä korjaa raahaamalla). Menneitä tähteitä ei siirretä.
   // moves: Map id → { day, meal, sort } (täydennetään tähteiden siirroilla), fixed = itse raahattu tähde, sk = ehdotusten paikat.
   // Palauttaa siirretyt tähteet [{ id, title, day, meal, stacked }].
+  const leftDays = (o) => planItems.filter((x) => x.leftover_of === o.id).length >= 3 ? 3 : 2;
   function followLeftovers(moves, fixed, sk) {
     const pos = (it) => moves.get(it.id) || it, today = todayIso();
     const check = new Map();
@@ -6611,7 +6621,7 @@
       if (it.leftover) { if (origOf(it)) check.set(it.id, it); }
       else for (const l of planItems.filter((x) => x.leftover_of === it.id)) check.set(l.id, l);
     }
-    const fits = (l) => { const po = pos(origOf(l)), pl = pos(l); return pl.day > po.day && pl.day <= addDays(po.day, 2); };
+    const fits = (l) => { const o = origOf(l), po = pos(o), pl = pos(l); return pl.day > po.day && pl.day <= addDays(po.day, leftDays(o)); };
     const bad = [...check.values()].filter((l) => l.id !== fixed && l.day >= today && !fits(l)).sort((a, b) =>
       slotRank(pos(origOf(a)).day, pos(origOf(a)).meal).localeCompare(slotRank(pos(origOf(b)).day, pos(origOf(b)).meal)) ||
       slotRank(a.day, a.meal).localeCompare(slotRank(b.day, b.meal)));
@@ -6624,7 +6634,7 @@
     }
     const out = [];
     for (const l of bad) {
-      const po = pos(origOf(l)), maxDay = addDays(po.day, 2), cand = [];
+      const o = origOf(l), po = pos(o), maxDay = addDays(po.day, leftDays(o)), cand = [];
       for (const [d, m] of slotsAfter(po.day, po.meal)) { if (d > maxDay) break; if (d !== po.day && leftoverOk(d, m)) cand.push(d + "|" + m); }
       let k = cand.find((c) => !occ.get(c) && !sk.has(c)) || cand.find((c) => !occ.get(c)), stacked = false;
       if (!k) { stacked = true; k = cand.slice().sort((a, b) => (occ.get(a) || 0) - (occ.get(b) || 0))[0] || addDays(po.day, 1) + "|paivallinen"; }
@@ -6728,9 +6738,9 @@
     else suggOps = { type: "move", from: srcKey, to: tKey, leave: true };          // vanha paikka jää tyhjäksi
     const pos = (it) => moves.get(it.id) || it;
     if (X && X.leftover && origOf(X)) { // itse raahattu tähde: paikan valitsi käyttäjä, joten sitä ei siirretä automaattisesti
-      const po = pos(origOf(X)), pl = pos(X);
+      const po = pos(origOf(X)), pl = pos(X), max = leftDays(origOf(X));
       if (slotRank(pl.day, pl.meal) <= slotRank(po.day, po.meal)) return { ok: false, reason: "tähteet olisivat ennen ruoan valmistusta" };
-      if (pl.day > addDays(po.day, 2)) return { ok: false, reason: "tähteet olisivat yli 2 päivän päässä valmistuksesta" };
+      if (pl.day > addDays(po.day, max)) return { ok: false, reason: `tähteet olisivat yli ${max} päivän päässä valmistuksesta` };
     }
     const sk = new Set(sugg.keys()); // ehdotusten paikat siirron jälkeen
     if (suggOps && suggOps.type === "move") { sk.delete(suggOps.from); sk.add(suggOps.to); }
@@ -6844,7 +6854,7 @@
   document.addEventListener("click", (e) => { if (dragJustEnded) { e.stopPropagation(); e.preventDefault(); dragJustEnded = false; } }, true);
 
   // ----- Suunnitellun ruoan muokkaus: siirto, annokset, poisto -----
-  // Tähteiden määrä (käyttäjän toive 1.12.2026): alkuperäisen reseptirivin kohdalla "Riittää 1 / 2 / 3 ateriaan" kuten lisätessä.
+  // Tähteiden määrä (käyttäjän toive 1.12.2026): alkuperäisen reseptirivin kohdalla "Riittää 1 / 2 / 3 / 4 ateriaan" kuten lisätessä.
   // slots = tähteiden ateriat [{ id (olemassa oleva tähde) | null (uusi), day, meal }] aikajärjestyksessä; touched = käyttäjä muutti
   // määrää tai aterioita. Koskematta päivän/aterian siirto käyttää followLeftovers-sääntöä (18.11.2026) kuten ennen.
   let piState = null; // { id, day, meal, servings, title, lo, slots, meals, touched }
@@ -6875,7 +6885,7 @@
     piState.slots = piPlace(it, piState.meals - 1, piState.slots.filter((s) => slotRank(s.day, s.meal) > cr));
   }
   function piLoHtml(it) {
-    const ign = piIgnore(it), counts = [...new Set([1, 2, 3, piState.meals])].sort((a, b) => a - b);
+    const ign = piIgnore(it), counts = [...new Set([...MEAL_COUNTS, piState.meals])].sort((a, b) => a - b);
     const rows = [`<div class="slot"><span class="n">1</span><span class="sb"><span class="st">${esc(dayLabel(piState.day))} ${MEAL_LC[piState.meal]}</span><span class="ss">Valmistetaan</span></span></div>`,
       ...piState.slots.map((s, i) => `<div class="slot"><span class="n">${i + 2}</span><span class="sb">
         <select data-pislot="${i}" aria-label="Tähteiden ateria ${i + 1}">${slotOptions(s.day + "|" + s.meal, piState.day, piState.meal, ign)}</select>
@@ -6883,7 +6893,7 @@
     const now = new Set(piState.slots.map((s) => s.day + "|" + s.meal));
     const gone = piState.touched ? piLefts(it).filter((x) => !now.has(x.day + "|" + x.meal)).sort(bySlot) : [];
     return `<div class="lbl" style="margin-top:18px">Riittää</div>
-      <div class="chips seg">${counts.map((n) => `<button type="button" class="chip ${n === piState.meals ? "on" : ""}" data-pimeals="${n}" aria-pressed="${n === piState.meals}">${n} ateriaan</button>`).join("")}</div>
+      <div class="chips seg mealn">${counts.map((n) => `<button type="button" class="chip ${n === piState.meals ? "on" : ""}" data-pimeals="${n}" aria-pressed="${n === piState.meals}"><b>${n}</b> ateriaan</button>`).join("")}</div>
       <div class="lbl" style="margin-top:14px">Ateriat</div>
       ${rows}
       ${gone.length ? `<p class="hint">Tallennettaessa tähteet poistuvat: ${esc(gone.map(slotLabel).join(", "))}.</p>` : ""}`;

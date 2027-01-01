@@ -73,7 +73,8 @@ sovellusta, tietokantaa tai sääntöjä.** Vastaa käyttäjälle suomeksi.
     Viikkosuunnitelman kortissa **klo 18 jälkeen myös huominen** (22.11.2026, `CARD_TOMORROW_HOUR`).
   - **Viikkosuunnitelma** (11/2026, ulkoasu hyväksytty Claude Design -luonnoksesta "Viikkosuunnitelma – luonnos"): viikko ma–su,
     joka päivä lounas ja päivällinen (myös arkena). Menneet päivät harmaina ja tiivistettynä (vain päivä + ruokien nimet),
-    napautus avaa täyteen kokoon (käyttäjän toive). Tähteet: reseptiä lisätessä "Riittää 1 / 2 / 3 ateriaan", ehdotus =
+    napautus avaa täyteen kokoon (käyttäjän toive). Tähteet: reseptiä lisätessä "Riittää 1 / 2 / 3 / 4 ateriaan" (neljäs
+    vaihtoehto käyttäjän toive 1.1.2027; **4 vain itse valittuna**, ehdotus ja ruokaehdotukset enintään 3), ehdotus =
     annosmäärä ÷ perheen annosta per ateria (oletus 2), lisäateriat merkinnällä "🔁 tähteet" seuraaviin vapaisiin kotiaterioihin:
     **arkena (ma–pe) seuraavaksi päivälliseksi** (lounas syödään yleensä töissä tai lounasravintolassa), viikonloppuna myös
     lounaaksi. **Tähteet aina seuraavasta päivästä alkaen** (lounaalle valmistetun ruoan tähteitä ei samalle päivälle, käyttäjän
@@ -85,13 +86,13 @@ sovellusta, tietokantaa tai sääntöjä.** Vastaa käyttäjälle suomeksi.
     **Siirto raahaamalla** (käyttäjän toive 11/2026): ruokaa tai ehdotusta pidetään hetki sormella ja raahataan toiselle aterialle;
     jos siellä on jo ruoka tai ehdotus, paikat vaihtuvat. **Tähteet seuraavat siirrettyä ruokaa** (käyttäjän päätös 18.11.2026, myös
     muokkaussivun Päivä/Ateria-siirrossa): tähde pysyy paikallaan, jos se on yhä valmistusta seuraavana päivänä tai myöhemmin ja
-    enintään 2 pv päässä; muuten se siirtyy seuraavaan vapaaseen kotiateriaan (samat säännöt kuin lisätessä: arkena päivällinen,
+    enintään 2 pv päässä (4 ateriaan riittävällä ruoalla 3 pv, 1.1.2027); muuten se siirtyy seuraavaan vapaaseen kotiateriaan (samat säännöt kuin lisätessä: arkena päivällinen,
     viikonloppuna myös lounas, ei la/su päivällistä) 2 pv sisällä. **Jos vapaata ei ole, tähde menee lähimpään sopivaan ateriaan,
     vaikka siinä olisi jo ruokaa** (käyttäjän valinta; korjataan raahaamalla). Ilmoitus kertoo, minne tähteet siirtyivät (raahatessa
     jo ennen pudotusta, muokkaussivulla ennen tallennusta). Vain itse raahattu tähde estetään (punainen kortti + ilmoitus), jos se
-    joutuisi ennen ruoan valmistusta tai yli 2 päivän päähän.
+    joutuisi ennen ruoan valmistusta tai yli 2 päivän (4 aterian ruoalla 3 päivän) päähän.
     **Tähteiden määrää voi muuttaa jälkikäteen** (käyttäjän toive 1.12.2026): suunnitellun ruoan muokkaussivulla (⋯) sama
-    "Riittää 1 / 2 / 3 ateriaan" ja Ateriat-lista kuin lisätessä. Vähennys poistaa myöhäisimmät tähteet (sivu kertoo, mitkä poistuvat
+    "Riittää 1 / 2 / 3 / 4 ateriaan" ja Ateriat-lista kuin lisätessä. Vähennys poistaa myöhäisimmät tähteet (sivu kertoo, mitkä poistuvat
     tallennettaessa), lisäys laittaa uudet tähteet samoilla säännöillä kuin lisätessä (seuraavat vapaat kotiateriat); jokaisen tähteen
     aterian voi vaihtaa valinnasta. Lisäys nostaa annosmäärän vähintään lisäyksen ehdotukseen (ateriat × annosta per ateria), vähennys ei
     muuta annoksia. Tähteen omalla muokkaussivulla linkki "Muokkaa: <alkuperäinen ateria> ›".
@@ -471,7 +472,8 @@ Jos Projects-työkalua ei ole, kerro se käyttäjälle äläkä kirjoita tilaa t
 - Headless-Chromium ei anna Wake Lockia, joten kokkaustila näyttää siinä "ei pysty pitämään näyttöä päällä".
 - Tähteiden määrä: fixtuuriin alkuperäinen rivi + tähde ja varattu ateria väliin; `#/viikko/ruoka/<id>`, `click("[data-pimeals='3']")`,
   `input_value("[data-pislot='1']")`, `select_option("#piDay", …)`; tallennettu tila `__DB.meal_plan.filter(x => x.leftover_of === id)` ja
-  rivin säilyminen `__LOG`ista (vain `update`). Kiinteä päivä (`when="2026-11-30T19:00:00"`).
+  rivin säilyminen `__LOG`ista (vain `update`). Kiinteä päivä (`when="2026-11-30T19:00:00"`). Raahauksen säännöt suoraan
+  `page.evaluate`: `planMove({ type: "p", id }, "päivä|ateria")` → { ok, reason, follow } (4 aterian ruoka: raja 3 pv, muut 2 pv).
 - Vaiheiden ainekset: fixtuuriin resepti, jolla `step_ings` (myös `q` ja vauvamerkintä) ja toinen ilman (automaattinen); kokkaustila
   `[data-act="cook"]`, pilleri `.sing[data-sing="<aineksen indeksi>"]` ↔ `li[data-ing]` (molempiin `.done`). Vaiheen rastia testatessa
   klikkaa vaiheen tekstiä (`click(position={"x": 90, "y": 16})`), ei keskeltä, koska keskellä voi olla pilleri. Automaattinen tunnistus
@@ -561,7 +563,7 @@ Jokaisella näkymällä on oma `#/`-osoite, joten iPhonen pyyhkäisy taaksepäin
 | `#/hallinta` | käyttäjien hallinta (vain admin) |
 | `#/viikko`, `#/viikko/<maanantai YYYY-MM-DD>` | viikkosuunnitelma (tämä viikko / muu viikko) |
 | `#/viikko/lisaa/<päivä>/<lounas\|paivallinen>` | ruoan lisäys (vain muokkaaja) |
-| `#/viikko/lisaa/<päivä>/<ateria>/<reseptin id>` | riittää 1–3 ateriaan, annokset (vain muokkaaja) |
+| `#/viikko/lisaa/<päivä>/<ateria>/<reseptin id>` | riittää 1–4 ateriaan, annokset (vain muokkaaja) |
 | `#/viikko/ruoka/<id>` | suunnitellun ruoan muokkaus: siirto, annokset, poisto (vain muokkaaja) |
 | `#/viikko/ostoslista`, `#/viikko/ostoslista/<alkupäivä>` | ostoslista tästä päivästä / tulevan viikon maanantaista (mennyt päivä → tänään) |
 | `#/viikko/tilastot` | syöntitilastot (viikkosuunnitelman alaosan napista) |
@@ -898,7 +900,8 @@ Jokaisella näkymällä on oma `#/`-osoite, joten iPhonen pyyhkäisy taaksepäin
     lisärivi `.m.eatm` `eatenInfo`sta) + `.paq` `data-qadd` → `quickAdd(r, btn)`: `suggestMeals`, `servingsFor`, `leftoverSlots(päivä, ateria, n − 1)`
     → `insertPlanned(r, päivä, ateria, annokset, paikat)` (yhteinen `savePick`in kanssa, palauttaa { ids, error }) → `back(viikko)` +
     `addedToast` (ilmoitus + Kumoa).
-  - **Riittää** (`openPick`, `renderPick`, `savePick`, tila `pick`): 1 / 2 / 3 ateriaan, ehdotus `suggestMeals` = floor(servings ÷ ppm),
+  - **Riittää** (`openPick`, `renderPick`, `savePick`, tila `pick`): `MEAL_COUNTS` = 1 / 2 / 3 / 4 ateriaan (sama muokkaussivulla; napit `.chips.seg.mealn`
+    aina yhdellä rivillä, < 600 px luku ja "ateriaan" allekkain), ehdotus `suggestMeals` = floor(servings ÷ ppm), enintään 3,
     annokset `servingsFor` = max(reseptin annokset, ateriat × ppm). Tähteet `leftoverSlots(päivä, ateria, n, keep, busy, maxDay)`:
     seuraavat vapaat paikat aikajärjestyksessä (`slotsAfter`) seuraavasta päivästä alkaen (ei koskaan samalle päivälle), joille `leftoverOk` = kotiateria
     (`isHomeMeal`: päivällinen tai la/su lounas) eikä oma päivällinen (`isOwnDinner`: la/su päivällinen); ilman `maxDay`:ta
@@ -965,13 +968,13 @@ Jokaisella näkymällä on oma `#/`-osoite, joten iPhonen pyyhkäisy taaksepäin
     (ehdotus siirtyy lähtöpaikalle, jos kohteessa oli ehdotus) / ruoka ↔ ruoka (sormen alla oleva tai ensimmäinen) /
     ehdotus ↔ koko ateria (kaikki kohteen ruoat lähtöpaikalle) / ehdotus ↔ ehdotus / ehdotus → tyhjä (vanha paikka `suggSkip`).
     **Tähteet** `followLeftovers(moves, fixed, sk)` (18.11.2026): tarkistaa siirtyneiden ruokien tähteet ja siirtyneet tähderivit
-    (paitsi `fixed` = itse raahattu tähde ja menneet). Kelpaa = `pos(tähde).day > pos(ruoka).day` ja ≤ +2 pv → pysyy. Muut (järjestys:
-    ruoan uusi paikka, tähteen vanha paikka) → ehdokkaat `slotsAfter` 2 pv sisällä, ei samana päivänä, `leftoverOk`; ensin paikka ilman
+    (paitsi `fixed` = itse raahattu tähde ja menneet). Kelpaa = `pos(tähde).day > pos(ruoka).day` ja ≤ +`leftDays(ruoka)` pv (2, tai 3 kun tähteitä on vähintään 3) → pysyy. Muut (järjestys:
+    ruoan uusi paikka, tähteen vanha paikka) → ehdokkaat `slotsAfter` `leftDays` pv sisällä, ei samana päivänä, `leftoverOk`; ensin paikka ilman
     ruokaa ja ehdotusta (`sk` = ehdotusten paikat siirron jälkeen), sitten ilman ruokaa, lopuksi vähiten täytetty (`stacked`, varalla
     seuraavan päivän päivällinen). Varaukset lasketaan siirron jälkeisillä paikoilla; sort = paikan suurin + 1. Täydentää `moves`-mapin
     ja palauttaa `[{ id, title, day, meal, stacked }]` → `followMsg(f, done)` ("Tähteet siirtyvät / siirrettiin: …", varatussa
     "(samassa ateriassa on jo ruokaa)"). `planMove` palauttaa `follow`; raahatessa ilmoitus `toast(…, false, 0)`, pudotuksen jälkeen 6 s.
-    Itse raahattu tähde: valmistuksen jälkeen (`slotRank`) ja enintään 2 pv → muuten `{ ok: false, reason }`: kohde `.meal.drop-bad` ja
+    Itse raahattu tähde: valmistuksen jälkeen (`slotRank`) ja enintään `leftDays` pv → muuten `{ ok: false, reason }`: kohde `.meal.drop-bad` ja
     haamu `.dragghost.bad` punaisina, ilmoitus `toast()` (alhaalla, `#toast`), pudotuksessa lähdekortti välähtää punaisena (`.flashbad`).
     `applyMove`: ehdotusten avaimet (`suggPick`, kiinnitys `pinSlot`) + rivien `day/meal/sort`-päivitykset `saveMoves(list)` (vaihdossa sort vaihtuu);
     ilmoitus "Siirretty: … → to 10.12. päivällinen" (+ tähteet) tai "Ehdotus siirretty." ja Kumoa.
