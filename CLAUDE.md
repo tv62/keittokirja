@@ -222,6 +222,11 @@ sovellusta, tietokantaa tai sääntöjä.** Vastaa käyttäjälle suomeksi.
     kaikille myös ilman muokkausoikeutta; järjestys Top · Jaa… · Muokkaa) avaa iOS:n jakovalikon: nimi, kuvaus, annokset · aika, ainekset
     (valitulla annosmäärällä, väliotsikot), ohje numeroituna, muistiinpanot ja lähde tekstinä. Vauvan ruoista avattuna mukana vauvaohje
     ja -merkinnät. Ilman jakovalikkoa (tietokone) nappi on "Kopioi resepti".
+  - **Tarjoile tämän kanssa** (käyttäjän toive 1.1.2027: lisukkeen ohje helposti pääruoan yhteyteen, "esim. linkki"; ulkoasu Clauden valinta):
+    pääruoan reseptisivulla aineslistan alla (puhelimessa juuri ennen ohjetta) kortti "Tarjoile tämän kanssa", jossa lisukkeen nimi, aika ja
+    annokset. Napautus avaa lisukkeen **samalla annosmäärällä** (ei, jos lisuketta jo kokataan); lisukkeen sivulla vastaavasti "Kuuluu
+    reseptiin" → pääruoka. Molempia voi kokata yhtä aikaa (kokkaustila säilyy kummassakin). Valitaan lomakkeen valikosta "Tarjoile tämän kanssa".
+    Ei vielä mukana viikkosuunnitelmassa eikä ostoslistalla (lisuke lisätään aterialle erikseen).
   - **Reseptirivi** (käyttäjän päätös 22.11.2026): ei kuvaa eikä emojia rivin alussa; nimi ja alla aika · tagikuvakkeet, **Top-listan ⭐
     emojirivin viimeisenä**. Oikeassa reunassa menumerkki ja **reseptin oma kuva, jos sellainen on** (56 px). Kaikissa reseptilistoissa
     (kategoriat, etusivun haku, menun reseptit, ruoan lisäys). Menumerkki myös reseptin oikeassa yläkulmassa.
@@ -696,6 +701,13 @@ Jokaisella näkymällä on oma `#/`-osoite, joten iPhonen pyyhkäisy taaksepäin
     **Vaakataso** `@media (min-width: 960px) and (orientation: landscape)`: `show()` asettaa `body.v-detail` reseptisivulla →
     `.wrap` 1160 px (muut sivut 760 px); `.dcols.two` grid 2fr/3fr, `.dcol-ing` `position: sticky` (top 12 px, max-korkeus
     näytön korkeus, oma vieritys); `.dtop.haspic` grid, kuva 210 px oikealle; annos- ja kokkausnappi vierekkäin vasemmalla.
+  - **Tarjoile tämän kanssa** (1.1.2027, oma osio ennen `openRecipe`a): `servedWith(r)` = `served_with`-id:iden reseptit (puuttuvat eli poistetut
+    tai piilotetut ohitetaan), `servedFor(r)` = reseptit, joiden `served_with` sisältää tämän. `withBoxHtml(r, st)` → `.withbox` (`.wbh` + `.wpick`-rivit)
+    `.dcol-ing`in lopussa ennen `fzBoxHtml`ää (ilman aineksia ennen `.dcol-main`ia), ei vauvanäkymässä. `data-gowith` = lisuke: asettaa
+    `cookState(lisuke).servings` = pääruoan annokset, ellei lisuke ole kokkaustilassa; `data-gorecipe` = pääruoka (annokset ennallaan).
+    Lomake: `editWith` (id:t järjestyksessä, max `WITH_MAX` 10), `renderWithPick()` = chipit `#f_withlist` (`data-withdel`) ja valikko `#f_withsel`
+    (optgroupit Lisukkeet = `lisuke`-tagi, Muut reseptit; ei itseä, valittuja eikä vauvan omia ruokia); näkymättömän reseptin id säilyy. Mukana
+    `recipeFormState`issa. `recipeText`: rivi "Tarjoile tämän kanssa: …". Testi: fixtuuriin pääruoka, jolla `served_with` (myös olematon id) ja lisuke.
   - **Vaiheiden numerot:** `ol.steps` ilman selaimen numerointia, CSS-laskuri `counter(step)` `li::before`-elementissä
     (1,7rem Georgia, `--accent`, 34 px oikealle tasattu, teksti 44 px sisennyksellä; kokkaustilassa 60 px). `li.done::before` = ✓.
   - **Ainesten väliotsikot:** `isSub(t)` (rivi päättyy `:`) → `<li class="sub">` ilman kaksoispistettä (data säilyy ennallaan),
@@ -1244,7 +1256,7 @@ Ilmaistasossa 1 Gt tilaa ja 5 Gt siirtoa kuukaudessa riittävät tuhansille kuvi
 
 | Taulu | Sarakkeet |
 |---|---|
-| `recipes` | id, title, description, servings, prep_minutes, ingredients (jsonb, lista tekstirivejä), instructions (jsonb, lista vaiheita), tags (text[]), source, image_path (Storage-polku, esim. `<uuid>.jpg`), image_url (vanha ulkoinen osoite, ei enää lomakkeessa), notes, baby_notes (vauvaohjeen yhteenveto, näkyy vain `…/vauva`-näkymässä), baby_marks (jsonb, vauvan rivikohtaiset merkinnät `{"ing":[{"l":ainesrivin teksti,"k":"pois"\|"jalkeen"\|"muu","t":lisäteksti}],"step":[{"l":vaiheen teksti,"t":ohje}]}`, check: objekti, enintään 20 000 merkkiä), step_ings (jsonb, vaiheiden ainekset kokkaustilaan `[{"s":vaiheen teksti,"i":[{"l":ainesrivin teksti,"q":osuus?}]}]`, tyhjä `i` = vaiheessa ei aineksia, vaihe puuttuu = automaattinen tunnistus; check: taulukko, enintään 40 000 merkkiä; 1.12.2026), added_on (date, lisäyspäivä, oletus current_date), sort_order (oma järjestys, uusi = max+1 triggerillä `recipes_default_sort`), created_by, created_at, updated_at |
+| `recipes` | id, title, description, servings, prep_minutes, ingredients (jsonb, lista tekstirivejä), instructions (jsonb, lista vaiheita), tags (text[]), source, image_path (Storage-polku, esim. `<uuid>.jpg`), image_url (vanha ulkoinen osoite, ei enää lomakkeessa), notes, baby_notes (vauvaohjeen yhteenveto, näkyy vain `…/vauva`-näkymässä), baby_marks (jsonb, vauvan rivikohtaiset merkinnät `{"ing":[{"l":ainesrivin teksti,"k":"pois"\|"jalkeen"\|"muu","t":lisäteksti}],"step":[{"l":vaiheen teksti,"t":ohje}]}`, check: objekti, enintään 20 000 merkkiä), step_ings (jsonb, vaiheiden ainekset kokkaustilaan `[{"s":vaiheen teksti,"i":[{"l":ainesrivin teksti,"q":osuus?}]}]`, tyhjä `i` = vaiheessa ei aineksia, vaihe puuttuu = automaattinen tunnistus; check: taulukko, enintään 40 000 merkkiä; 1.12.2026), served_with (uuid[], oletus `{}`, enintään 10: tämän kanssa tarjottavien reseptien id:t, merkitään pääruoalle; ei viiteavainta, sivu ohittaa puuttuvat; 1.1.2027), added_on (date, lisäyspäivä, oletus current_date), sort_order (oma järjestys, uusi = max+1 triggerillä `recipes_default_sort`), created_by, created_at, updated_at |
 | `menus` | id, name (uniikki, = reseptien `menu:`-tagin nimi), subtitle, description, sort |
 | `menu_pages` | id, menu_id, kind (`menu`/`viinilista`/`muu`), title, html, width, height, sort |
 | `meal_plan` | id, day (date), meal (`lounas`/`paivallinen`), sort (järjestys aterian sisällä), title (reseptin nimi tallennushetkellä tai vapaa teksti), recipe_id (null = vapaa teksti; FK recipes, on delete set null), servings (vain alkuperäisellä reseptirivillä), leftover (bool, tähteet), leftover_of (alkuperäinen rivi; FK, on delete set null), freezer_id (ateria pakastimesta: varattu lisättäessä; FK freezer_items, on delete set null, osittainen indeksi; 9.12.2026), thawed (uuid[], pakasteet jotka on otettu sulamaan tätä ateriaa varten = sulatusmuistutus kuitattu; enintään 20), created_by, created_at, updated_at (trigger `touch_updated_at`) |
@@ -1369,6 +1381,7 @@ Jos uuden jäsenen vahvistusviesti ei tule perille, **älä ehdota asetuksen poi
   vastata rivejä täsmälleen, joten rakenna SQL:ssä indekseistä: kartta `[[0,1,[3,"puolet"]],[],…]` (yksi alkio per vaihe) →
   `jsonb_build_object('s', instructions->>i, 'i', … ingredients->>j …)` ja tarkista lopuksi, että vaiheita on yhtä monta ja ettei mukana
   ole null- eikä väliotsikkorivejä. Ainekset- tai Ohje-tekstiä myöhemmin muuttaessa päivitä myös `step_ings` (vanha teksti ei enää osu).
+- Jos pääruoan lisuke on omana reseptinään keittokirjassa (tai lisätään samalla), merkitse se pääruoan `served_with`-sarakkeeseen.
 - Pelkkä linkki → tallenna `source` ja pyydä käyttäjää liittämään ohjeen teksti (iCloud ja monet sivut estävät lukemisen).
 - Käytä SQL:ssä dollar-quotingia (`$t$...$t$`, `$j$[...]$j$::jsonb`).
 - Raportoi lopuksi lyhyesti, mitä lisättiin ja mitä tulkintoja tehtiin.

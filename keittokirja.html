@@ -313,6 +313,13 @@
   .svwarn { font-size: .82rem; color: var(--danger); margin-top: 3px; }
   .brow:has(.svline) { flex-wrap: wrap; }
   .brow .svline { flex: 1 0 100%; margin-top: -2px; }
+  /* Tarjoile kanssa: linkit lisukkeen ja pääruoan välillä (1.1.2027) */
+  .withbox { margin: 16px 0 4px; padding: 10px 14px 2px; border-radius: 12px; background: var(--card); border: 1px solid var(--line);
+    border-left: 4px solid var(--accent); }
+  .withbox .wbh { font-weight: 600; font-size: .92rem; margin: 0 0 4px; }
+  .withbox .wpick > .ic { flex: none; font-size: 1.25rem; }
+  .withlist { flex-wrap: wrap; margin-bottom: 8px; }
+  .withlist:empty { display: none; }
   /* Viini ja ruoka: reseptin "Viiniksi", viinin ruoat, juontikerran ruoka */
   .winebox h3 .ic { vertical-align: -.2em; }
   .winebox .whint { margin: 0 0 6px; }
@@ -1165,6 +1172,9 @@
         <div id="f_bming"></div>
         <div id="f_bmstep"></div>
       </div>
+      <label for="f_withsel">Tarjoile tämän kanssa <span style="font-size:.85rem">(esim. lisuke; näkyy linkkinä reseptissä)</span></label>
+      <div class="chips withlist" id="f_withlist" role="group" aria-label="Tarjoile tämän kanssa"></div>
+      <select id="f_withsel"></select>
       <label>Tagit <span style="font-size:.85rem">(napauta valitaksesi)</span></label>
       <div class="chips tagpick" id="f_tagpick" role="group" aria-label="Tagit"></div>
       <div class="search" style="margin:0">
@@ -3434,6 +3444,7 @@
       L.push("", "Ohje:");
       steps.forEach((t, i) => { const m = bmk && bmk.step.get(t); L.push(`${i + 1}. ${m ? `(Vauvalle: ${m.t}) ` : ""}${plain(scaleStep(t, f).html)}`); });
     }
+    if (!detailBaby && servedWith(r).length) L.push("", "Tarjoile tämän kanssa: " + servedWith(r).map((x) => x.title).join(", "));
     if (r.notes) L.push("", "Muistiinpanot:", r.notes);
     if (r.source) L.push("", "Lähde: " + r.source);
     return L.join("\n");
@@ -3529,6 +3540,19 @@
       return data;
     } finally { URL.revokeObjectURL(url); }
   }
+  // ---------- Tarjoile kanssa (1.1.2027, käyttäjän toive: lisukkeen ohje helposti pääruoan yhteyteen) ----------
+  // recipes.served_with = lisukkeiden (tai muiden tarjottavien) id:t pääruoalla. Pääruoan sivulla linkit aineslistan alla; lisuke avautuu
+  // samalla annosmäärällä (ei, jos sitä jo kokataan). Lisukkeen sivulla vastaavasti linkit pääruokiin. Poistettu tai piilotettu resepti ei näy.
+  const servedWith = (r) => (r.served_with || []).map((id) => recipes.find((x) => x.id === id)).filter((x) => x && x.id !== r.id);
+  const servedFor = (r) => recipes.filter((x) => x.id !== r.id && (x.served_with || []).includes(r.id));
+  function withBoxHtml(r, st) {
+    const box = (title, list, attr, n) => list.length ? `<div class="withbox"><p class="wbh">${title}</p>${list.map((x) => {
+      const serv = attr === "data-gowith" && x.servings && n && !cookState(x).on ? n : cookState(x).servings || x.servings;
+      return `<button type="button" class="wpick" ${attr}="${x.id}">${ico(mainIcon(x)[0])}<span class="wpt"><b>${esc(x.title)}</b>
+        <span class="m">${[x.prep_minutes ? fmtTime(x.prep_minutes) : "", serv ? servingsTxt(serv) : "", cookState(x).on ? "kokkaus käynnissä" : ""].filter(Boolean).join(" · ")}</span></span><span class="chev" aria-hidden="true">›</span></button>`;
+    }).join("")}</div>` : "";
+    return box("Tarjoile tämän kanssa", servedWith(r), "data-gowith", st.servings) + box("Kuuluu reseptiin", servedFor(r), "data-gorecipe");
+  }
   function openRecipe(r, baby) {
     if (detailId !== r.id) { detailPlan = null; timerSheet = false; triedAsk = null; photoAsk = null; }
     detailId = r.id;
@@ -3568,6 +3592,7 @@
     $("detail").classList.toggle("cooking", st.on);
     const hasPic = !!imgUrl(r);
     const wineBox = detailBaby ? "" : recipeWineHtml(r); // Viiniksi: viinityyppi, kellarin pullot, aiemmin juodut (30.11.2026)
+    const withBox = detailBaby ? "" : withBoxHtml(r, st); // lisukkeen / pääruoan linkit (1.1.2027)
     const side = steps || r.notes || src || wineBox;
     $("detail").innerHTML = `
       <div class="dtop ${hasPic ? "haspic" : ""}">
@@ -3622,8 +3647,9 @@
       ${ings ? `<div class="dcol-ing"><h3>Ainekset</h3><ul class="ing">${ings}</ul>
       ${f !== 1 ? `<p class="scalenote">Määrät on laskettu ${st.servings} annokselle (alkuperäinen ${r.servings}).${stepScaled
         ? " Myös ohjeen määrät on muutettu (korostettu); ajat ja lämpötilat ovat ennallaan." : ""}${st.on ? "" : ` <button type="button" class="link" data-act="reset">Palauta</button>`}</p>` : ""}
+      ${withBox}
       ${fzBoxHtml(r, f)}
-      </div>` : ""}
+      </div>` : withBox}
       ${side ? `<div class="dcol-main">
       ${steps ? `<h3>Ohje</h3><ol class="steps">${steps}</ol>` : ""}
       ${r.notes ? `<h3>Muistiinpanot</h3><div class="notes rich">${notesHtml(r.notes)}</div>` : ""}
@@ -3686,6 +3712,10 @@
     if (mb) return go(`#/menut/${enc(mb.dataset.openmenu)}`);
     const gw = e.target.closest("[data-gowine]"); // Viiniksi-laatikon viini
     if (gw) return go(`#/viinit/${gw.dataset.gowine}`);
+    const wi = e.target.closest("[data-gowith]"), wr = wi && recipes.find((x) => x.id === wi.dataset.gowith); // lisuke samalla annosmäärällä
+    if (wr) { const ws = cookState(wr); if (!ws.on && wr.servings && st.servings) ws.servings = st.servings; return go(`#/resepti/${wr.id}`); }
+    const gr = e.target.closest("[data-gorecipe]"); // lisukkeen sivulta pääruokaan
+    if (gr) return go(`#/resepti/${gr.dataset.gorecipe}`);
     const gf = e.target.closest("[data-gofz]"), gx = gf && fzById(gf.dataset.gofz); // Pakastimessa-laatikon pakaste → pakastin rajattuna nimeen
     if (gx) return fzShowGroup(gx);
     const tm = e.target.closest("[data-tmr]"); // ohjeen aika → ajastin (ei merkitse vaihetta tehdyksi)
@@ -4814,7 +4844,7 @@
   const FORM_IDS = ["f_title", "f_category", "f_menu", "f_description", "f_servings", "f_prep", "f_added",
                     "f_ingredients", "f_instructions", "f_source", "f_notes", "f_babynotes", "f_newtag"];
   const recipeFormState = () => JSON.stringify([...FORM_IDS.map((id) => $(id).value.trim()), $("f_top").checked, $("f_new").checked, $("f_baby").checked, $("f_grill").checked, [...editTags].sort(), recipePic.kind,
-    collectBabyMarks(), collectStepIngs()]);
+    collectBabyMarks(), collectStepIngs(), editWith]);
 
   function openEditor(r, cat) {
     editingId = r ? r.id : null;
@@ -4839,6 +4869,8 @@
     loadBabyMarks(r);
     syncBabyBox();
     loadStepIngs(r);
+    editWith = [...(r?.served_with || [])];
+    renderWithPick();
     $("menuList").innerHTML = [...new Set(recipes.map(menuOf).filter(Boolean))]
       .map((m) => `<option value="${esc(m)}"></option>`).join("");
     $("f_source").value = r?.source || "";
@@ -4853,6 +4885,28 @@
     growAll($("editView"));
     editSnap = recipeFormState();
   }
+
+  // Tarjoile kanssa: valitut chippeinä (✕ poistaa), lisäys valikosta (lisukkeet ensin). Näkymätön resepti (piilotettu osio) säilyy.
+  let editWith = [];
+  const WITH_MAX = 10;
+  function renderWithPick() {
+    const by = (id) => recipes.find((x) => x.id === id);
+    $("f_withlist").innerHTML = editWith.filter(by).map((id) =>
+      `<button type="button" class="chip" data-withdel="${id}" aria-label="Poista ${esc(by(id).title)}">${esc(by(id).title)} ✕</button>`).join("");
+    const free = recipes.filter((x) => x.id !== editingId && !editWith.includes(x.id) && catOf(x) !== "vauvanruoat")
+      .sort((a, b) => a.title.localeCompare(b.title, "fi"));
+    const opts = (l) => l.map((x) => `<option value="${x.id}">${esc(x.title)}</option>`).join("");
+    const isSide = (x) => (x.tags || []).includes("lisuke"), a = free.filter(isSide), b = free.filter((x) => !isSide(x));
+    $("f_withsel").innerHTML = `<option value="">+ Lisää resepti…</option>${a.length ? `<optgroup label="Lisukkeet">${opts(a)}</optgroup>` : ""}${
+      b.length ? `<optgroup label="Muut reseptit">${opts(b)}</optgroup>` : ""}`;
+    $("f_withsel").disabled = editWith.length >= WITH_MAX;
+  }
+  $("f_withsel").onchange = () => { const id = $("f_withsel").value; if (id && !editWith.includes(id)) editWith.push(id); renderWithPick(); };
+  $("f_withlist").onclick = (e) => {
+    const b = e.target.closest("[data-withdel]"); if (!b) return;
+    editWith = editWith.filter((id) => id !== b.dataset.withdel);
+    renderWithPick();
+  };
 
   // Tagivalitsin: valmiit tagit napautettavina. Valitun kategorian päärajaukset ensin.
   const primaryTagsOf = (cat) => (GRID[cat] ? GRID[cat].groups : primOf(cat)).flatMap((g) => g[3])
@@ -5054,6 +5108,7 @@
       baby_notes: babyCross() ? ($("f_babynotes").value.trim() || null) : null,
       baby_marks: collectBabyMarks(),
       step_ings: collectStepIngs(),
+      served_with: editWith,
     };
     const old = editingId ? recipes.find((x) => x.id === editingId) : null;
     const saveTxt = $("saveBtn").textContent;
