@@ -583,6 +583,28 @@
     .seg.mealn .chip { flex-direction: column; gap: 1px; padding: 6px 2px; font-size: .76rem; line-height: 1.2; }
     .seg.mealn .chip b { font-size: 1.1rem; font-weight: 600; }
   }
+  /* Lisukkeet suunnitelmassa (1.1.2027): Riittää-sivun ja muokkauksen valinta, viikon ruokarivin alarivi */
+  .siderow { display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--line); }
+  .sidepick { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; text-align: left; padding: 10px 0; border: none; border-radius: 0;
+    background: none; color: inherit; min-height: 52px; }
+  .sidepick .bx { flex: none; width: 26px; height: 26px; border-radius: 7px; border: 2px solid var(--line); display: flex; align-items: center;
+    justify-content: center; font-weight: 700; color: #fff; }
+  .sidepick[aria-pressed="true"] .bx { background: var(--accent); border-color: var(--accent); }
+  .sidepick[aria-pressed="false"] .st { color: var(--muted); }
+  .sidepick .sb { flex: 1; min-width: 0; }
+  .sidepick .st { display: block; font-weight: 600; }
+  .sidepick .ss { display: block; font-size: .85rem; color: var(--muted); margin-top: 2px; }
+  .sidechg { position: relative; flex: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; color: var(--accent);
+    text-decoration: underline; text-underline-offset: 2px; border-radius: 8px; }
+  .sidechg:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .sidechg select { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  .sideadd { margin: 10px 0 0; }
+  .pi.hs { flex-wrap: wrap; row-gap: 0; }
+  .pside { flex: 1 0 100%; display: flex; align-items: center; gap: 6px; margin: -2px 0 2px; padding: 6px 0 6px 52px; min-height: 40px; border: none;
+    border-radius: 0; background: none; color: inherit; text-align: left; font-size: .93rem; }
+  .pside .pl { flex: none; color: var(--accent); font-weight: 700; }
+  .pside .pn { font-weight: 600; min-width: 0; }
+  .pside .px { flex: none; color: var(--muted); font-size: .85rem; }
   .slot { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
   .slot:last-child { border-bottom: none; }
   .slot .n { flex: none; width: 28px; height: 28px; border-radius: 999px; background: var(--chip); display: flex; align-items: center;
@@ -2636,6 +2658,7 @@
     if (e.target.closest("[data-plan]")) return go("#/viikko");
     const po = e.target.closest("[data-open]");
     if (po) { const it = planItems.find((x) => x.id === po.dataset.open); if (it) openFromPlan(it); return; }
+    const pos = e.target.closest("[data-openside]"); if (pos) return openSide(pos.dataset.openside);
     const n = e.target.closest("[data-nav]");
     if (n) {
       if (n.dataset.nav === "menus") return go("#/menut");
@@ -3373,7 +3396,7 @@
     if (hidden.has("viikko")) return null;
     const today = todayIso(), s = mealStats.get(r.id);
     let last = s?.last || null, next = null;
-    for (const x of planItems) if (x.recipe_id === r.id) {
+    for (const x of planItems) if (x.recipe_id === r.id || (!x.leftover && (x.sides || []).includes(r.id))) { // myös lisukkeena
       if (x.day < today) { if (!last || x.day > last) last = x.day; }
       else if (!next || x.day < next) next = x.day;
     }
@@ -3545,6 +3568,13 @@
   // samalla annosmäärällä (ei, jos sitä jo kokataan). Lisukkeen sivulla vastaavasti linkit pääruokiin. Poistettu tai piilotettu resepti ei näy.
   const servedWith = (r) => (r.served_with || []).map((id) => recipes.find((x) => x.id === id)).filter((x) => x && x.id !== r.id);
   const servedFor = (r) => recipes.filter((x) => x.id !== r.id && (x.served_with || []).includes(r.id));
+  // Valikon vaihtoehdot (lomake ja viikkosuunnitelma): lisukkeet ensin, sitten muut; ei vauvan omia ruokia eikä ohitettavia.
+  function sideOptions(skip) {
+    const free = recipes.filter((x) => !skip.includes(x.id) && catOf(x) !== "vauvanruoat").sort((a, b) => a.title.localeCompare(b.title, "fi"));
+    const opts = (l) => l.map((x) => `<option value="${x.id}">${esc(x.title)}</option>`).join("");
+    const isSide = (x) => (x.tags || []).includes("lisuke"), a = free.filter(isSide), b = free.filter((x) => !isSide(x));
+    return (a.length ? `<optgroup label="Lisukkeet">${opts(a)}</optgroup>` : "") + (b.length ? `<optgroup label="Muut reseptit">${opts(b)}</optgroup>` : "");
+  }
   function withBoxHtml(r, st) {
     const box = (title, list, attr, n) => list.length ? `<div class="withbox"><p class="wbh">${title}</p>${list.map((x) => {
       const serv = attr === "data-gowith" && x.servings && n && !cookState(x).on ? n : cookState(x).servings || x.servings;
@@ -4893,12 +4923,7 @@
     const by = (id) => recipes.find((x) => x.id === id);
     $("f_withlist").innerHTML = editWith.filter(by).map((id) =>
       `<button type="button" class="chip" data-withdel="${id}" aria-label="Poista ${esc(by(id).title)}">${esc(by(id).title)} ✕</button>`).join("");
-    const free = recipes.filter((x) => x.id !== editingId && !editWith.includes(x.id) && catOf(x) !== "vauvanruoat")
-      .sort((a, b) => a.title.localeCompare(b.title, "fi"));
-    const opts = (l) => l.map((x) => `<option value="${x.id}">${esc(x.title)}</option>`).join("");
-    const isSide = (x) => (x.tags || []).includes("lisuke"), a = free.filter(isSide), b = free.filter((x) => !isSide(x));
-    $("f_withsel").innerHTML = `<option value="">+ Lisää resepti…</option>${a.length ? `<optgroup label="Lisukkeet">${opts(a)}</optgroup>` : ""}${
-      b.length ? `<optgroup label="Muut reseptit">${opts(b)}</optgroup>` : ""}`;
+    $("f_withsel").innerHTML = `<option value="">+ Lisää resepti…</option>${sideOptions([editingId, ...editWith])}`;
     $("f_withsel").disabled = editWith.length >= WITH_MAX;
   }
   $("f_withsel").onchange = () => { const id = $("f_withsel").value; if (id && !editWith.includes(id)) editWith.push(id); renderWithPick(); };
@@ -5218,6 +5243,45 @@
   }
   const origOf = (it) => it.leftover && it.leftover_of ? planItems.find((x) => x.id === it.leftover_of) || null : null;
 
+  // ----- Lisukkeet suunnitelmassa (1.1.2027, käyttäjän hyväksymä luonnos) -----
+  // meal_plan.sides = lisukkeiden reseptien id:t alkuperäisellä ruokarivillä (ei omia rivejä), joten lisuke seuraa pääruokaa siirrossa,
+  // poistossa ja Kumoa-toiminnossa. Annosmäärä = pääruoan annokset. Oletus lisätessä: reseptin served_with (Tarjoile tämän kanssa).
+  // Valinnan tila (pick, piState): sides = valitut id:t, sideList = näytettävät rivit. Näkymätön resepti (piilotettu osio) säilyy sides-listassa.
+  const SIDES_MAX = 5;
+  const sidesOf = (it) => it.leftover ? [] : (it.sides || []).map((id) => recipes.find((x) => x.id === id)).filter(Boolean);
+  const defaultSides = (r) => servedWith(r).map((x) => x.id);
+  const sidesTxt = (list) => list.map((x) => ` + ${x.title}`).join("");
+  const planName = (it) => titleOf(it) + sidesTxt(sidesOf(it));
+  const canSide = (r, st) => !!r && (st.sideList.length > 0 || (catOf(r) !== "vauvanruoat" && !(r.tags || []).some((t) => NOT_MAIN.includes(t))));
+  function initSides(st, r, selected) {
+    st.sides = [...selected];
+    st.sideList = [...new Set([...selected, ...defaultSides(r)])].filter((id) => recipes.some((x) => x.id === id));
+  }
+  function sidesHtml(st, r, label) {
+    if (!canSide(r, st)) return "";
+    const skip = [r.id, ...st.sideList], opts = sideOptions(skip), rows = st.sideList.map((id) => recipes.find((x) => x.id === id)).filter(Boolean);
+    const any = rows.some((x) => st.sides.includes(x.id));
+    return `<div class="lbl" style="margin-top:18px">${label}</div>${rows.map((x) => {
+      const on = st.sides.includes(x.id), n = r.servings && st.servings ? st.servings : x.servings;
+      return `<div class="siderow"><button type="button" class="sidepick" data-side="${x.id}" aria-pressed="${on}"><span class="bx" aria-hidden="true">${on ? "✓" : ""}</span>
+        <span class="sb"><span class="st">${esc(x.title)}</span><span class="ss">${[x.prep_minutes ? fmtTime(x.prep_minutes) : "", n ? servingsTxt(n) : ""].filter(Boolean).join(" · ")}</span></span></button>
+        <span class="sidechg">Vaihda<select data-sidechg="${x.id}" aria-label="Vaihda lisuke: ${esc(x.title)}"><option value="">Valitse tilalle…</option>${opts}</select></span></div>`; }).join("")}
+      ${rows.length < SIDES_MAX ? `<select class="sideadd" data-sideadd aria-label="Lisää lisuke"><option value="">${rows.length ? "+ Toinen lisuke…" : "+ Valitse lisuke…"}</option>${opts}</select>` : ""}
+      ${any ? `<p class="hint">Lisuke tulee samalle aterialle ja sen ainekset ostoslistalle.</p>` : ""}`;
+  }
+  function sideToggle(st, id) { st.sides = st.sides.includes(id) ? st.sides.filter((x) => x !== id) : [...st.sides, id]; }
+  function sideChange(st, el) { // valikosta: vaihto (data-sidechg = vanha) tai uusi lisuke; true = jokin muuttui
+    const id = el.value, old = el.dataset.sidechg; if (!id) return false;
+    st.sideList = old ? st.sideList.map((x) => x === old ? id : x) : [...st.sideList, id];
+    st.sides = [...st.sides.filter((x) => x !== old && x !== id), id];
+    return true;
+  }
+  function openSide(key) { // "<suunnitelman rivi>|<lisukkeen id>": lisukkeen resepti pääruoan annosmäärällä
+    const [pid, sid] = key.split("|"), it = planItems.find((x) => x.id === pid), r = recipes.find((x) => x.id === sid); if (!r) return;
+    const c = cookState(r); if (r.servings && it?.servings && !c.on) c.servings = it.servings;
+    go(`#/resepti/${r.id}`);
+  }
+
   // Syöntihistoria säilyy kokonaan tietokannassa (meal_plan-rivejä ei poisteta). Sivulle ladataan vain ikkuna: kuluva viikko,
   // PLAN_PAST_WEEKS edellistä viikkoa ja kaikki tulevat (PostgRESTin 1000 rivin raja ei tule vastaan). Vanhempi viikko haetaan,
   // kun se avataan (loadPlanWeek), ja reseptikohtaiset tiedot (viimeksi syöty, kertaa) koko historiasta RPC:llä recipe_meal_stats.
@@ -5308,7 +5372,9 @@
         const r = recipeOf(it);
         const side = it.freezer_id ? `<span class="left frz">${ico("pakastin")} pakaste</span>` : it.leftover ? `<span class="left">${ico("tahteet")} tähteet</span>` : r?.prep_minutes ? `<span class="tx">${esc(fmtTime(r.prep_minutes))}</span>` : "";
         const inner = `<span class="tm">${i ? "" : MEALS[m]}</span><span class="tt">${esc(titleOf(it))}</span>${side}`;
-        return r || canEdit ? `<button type="button" class="trow" data-open="${it.id}">${inner}</button>` : `<div class="trow">${inner}</div>`;
+        return (r || canEdit ? `<button type="button" class="trow" data-open="${it.id}">${inner}</button>` : `<div class="trow">${inner}</div>`) +
+          sidesOf(it).map((x) => `<button type="button" class="trow" data-openside="${it.id}|${x.id}"><span class="tm"></span><span class="tt">+ ${esc(x.title)}</span>${
+            x.prep_minutes ? `<span class="tx">${esc(fmtTime(x.prep_minutes))}</span>` : ""}</button>`).join("");
       }).join("");
     }).join("");
     return `<div class="lbl">${label} ${esc(dayShort(day))}</div>` +
@@ -5353,8 +5419,10 @@
     } else meta = rm ? "valmisruoka" : it.recipe_id ? "resepti ei ole näkyvissä" : "oma merkintä";
     const star = r && (r.tags || []).includes("top") ? ` <span class="pstar" title="Top-listalla">${ico("top")}</span>` : "";
     const body = `${thumb}<span class="ptxt"><span class="pt">${esc(titleOf(it))}${star}</span><span class="pm">${meta}</span></span>`;
-    return `<div class="pi"${canEdit ? ` data-drag="p:${it.id}"` : ""}>${r || canEdit ? `<button type="button" class="pbody" data-open="${it.id}">${body}</button>` : `<div class="pbody">${body}</div>`}${
-      canEdit ? `<button type="button" class="more" data-item="${it.id}" aria-label="Muokkaa: ${esc(titleOf(it))}">⋯</button>` : ""}</div>`;
+    const sides = sidesOf(it).map((x) => `<button type="button" class="pside" data-openside="${it.id}|${x.id}" aria-label="Lisuke: ${esc(x.title)}"><span class="pl" aria-hidden="true">+</span><span class="pn">${esc(x.title)}</span>${
+      x.prep_minutes ? `<span class="px">· ${esc(fmtTime(x.prep_minutes))}</span>` : ""}</button>`).join("");
+    return `<div class="pi${sides ? " hs" : ""}"${canEdit ? ` data-drag="p:${it.id}"` : ""}>${r || canEdit ? `<button type="button" class="pbody" data-open="${it.id}">${body}</button>` : `<div class="pbody">${body}</div>`}${
+      canEdit ? `<button type="button" class="more" data-item="${it.id}" aria-label="Muokkaa: ${esc(titleOf(it))}">⋯</button>` : ""}${sides}</div>`;
   }
   // Lauantain pääherkulle viiniehdotus kellarista (30.11.2026): ensimmäinen suunniteltu resepti (ei tähteet), jolle
   // kellarissa on sopiva juotava pullo (ei säästetty, ei Odota). Napautus avaa viinin.
@@ -5372,7 +5440,7 @@
     const past = day < today, isToday = day === today;
     // Menneet päivät tiivistettynä (vain ruokien nimet), napautus avaa täyteen kokoon.
     if (past && !openPast.has(day)) {
-      const sum = Object.keys(MEALS).flatMap((m) => slotItems(day, m)).map(titleOf).join(" · ") || "ei suunnitelmaa";
+      const sum = Object.keys(MEALS).flatMap((m) => slotItems(day, m)).map(planName).join(" · ") || "ei suunnitelmaa";
       return `<div class="day compact"><button type="button" class="dcompact" data-expand="${day}" aria-label="${esc(dayLabel(day))}: ${esc(sum)}. Avaa.">
         <span class="dn">${esc(dayLabel(day))}</span><span class="dsum">${esc(sum)}</span></button></div>`;
     }
@@ -5438,6 +5506,7 @@
     const sop = t.closest("[data-sopen]"); if (sop) return openSuggestion(sop.dataset.sopen);
     const s1 = t.closest("[data-sone]"); if (s1) { suggSkip.delete(s1.dataset.sone); suggAsked.add(s1.dataset.sone); return renderPlan(); }
     const op = t.closest("[data-open]"); if (op) { const it = planItems.find((x) => x.id === op.dataset.open); if (it) openFromPlan(it); return; }
+    const os = t.closest("[data-openside]"); if (os) return openSide(os.dataset.openside);
     const mo = t.closest("[data-item]"); if (mo) return go(`#/viikko/ruoka/${mo.dataset.item}`);
     const ad = t.closest("[data-add]"); if (ad) { const [d, m] = ad.dataset.add.split("|"); return go(`#/viikko/lisaa/${d}/${m}`); }
     const nb = t.closest("[data-note]"); if (nb) { noteEdit = nb.dataset.note; renderPlan(); const i = $("noteInput"); if (i) { i.focus(); i.select(); } return; }
@@ -5536,7 +5605,7 @@
   async function quickAdd(r, btn) {
     const day = paDay, meal = paMeal, n = suggestMeals(r), slots = leftoverSlots(day, meal, n - 1);
     btn.disabled = true;
-    const res = await insertPlanned(r, day, meal, servingsFor(r, n), slots);
+    const res = await insertPlanned(r, day, meal, servingsFor(r, n), slots, defaultSides(r));
     btn.disabled = false;
     if (res.error) return msg($("paMsg"), "Tallennus epäonnistui: " + res.error.message, true);
     back(weekHash(mondayOf(day)));
@@ -5623,6 +5692,7 @@
         fromDetail: pickOrigin === `${day}|${meal}|${r.id}` };
       pickOrigin = null;
     }
+    if (!pick.sideList) initSides(pick, r, defaultSides(r));
     renderPick();
     show("planPickView");
   }
@@ -5672,6 +5742,7 @@
           <button type="button" data-act="more" aria-label="Enemmän annoksia" ${pick.servings >= 99 ? "disabled" : ""}>+</button>
         </div>
         <p class="hint">Kun avaat reseptin suunnitelmasta, määrät on laskettu valmiiksi ${pick.servings} annokselle.</p>` : ""}
+      ${sidesHtml(pick, r, "Lisää myös")}
       </div>
       <div class="actions"><button type="button" class="primary" data-act="save">Lisää suunnitelmaan</button><button type="button" data-act="cancel">Peruuta</button></div>
       <div id="ppMsg" class="msg err hidden"></div>`;
@@ -5684,6 +5755,7 @@
       pick.slots = leftoverSlots(pick.day, pick.meal, pick.meals - 1, pick.slots);
       return renderPick();
     }
+    const sd = e.target.closest("[data-side]"); if (sd) { sideToggle(pick, sd.dataset.side); return renderPick(); }
     const b = e.target.closest("[data-act]"); if (!b) return;
     if (b.dataset.act === "less") { pick.servings = Math.max(1, pick.servings - 1); return renderPick(); }
     if (b.dataset.act === "more") { pick.servings = Math.min(99, pick.servings + 1); return renderPick(); }
@@ -5697,6 +5769,7 @@
     const r = pick && recipes.find((x) => x.id === pick.rid); if (!r) return;
     const s = e.target.closest("[data-slot]");
     if (s) { const [day, meal] = s.value.split("|"); pick.slots[+s.dataset.slot] = { day, meal }; return renderPick(); }
+    if (e.target.matches("[data-sidechg], [data-sideadd]")) { if (sideChange(pick, e.target)) renderPick(); return; }
     if (e.target.id === "ppPpm") {
       const v = Number(e.target.value); if (!(v > 0)) return;
       ppm = v;
@@ -5708,9 +5781,9 @@
     }
   };
   // Reseptin lisäys suunnitelmaan + tähteet (Riittää-sivu ja lisäyssivun +). Palauttaa { ids, error } (ids = lisätyt rivit, Kumoa).
-  async function insertPlanned(r, day, meal, servings, slots) {
+  async function insertPlanned(r, day, meal, servings, slots, sides = []) {
     const { data: orig, error } = await sb.from("meal_plan").insert({ day, meal, title: r.title, recipe_id: r.id,
-      servings: r.servings ? servings : null, sort: nextSort(day, meal) }).select().single();
+      servings: r.servings ? servings : null, sort: nextSort(day, meal), sides }).select().single();
     if (error) return { error, ids: [] };
     planItems.push(orig);
     const ids = [orig.id];
@@ -5728,13 +5801,14 @@
   }
   // Ilmoitus lisäyksestä + Kumoa (poistaa lisätyt rivit)
   function addedToast(r, day, meal, slots, res, prefix = "Lisätty") {
-    toast(`${prefix}: ${r.title} – ${slotLabel({ day, meal })}${slots.length ? ` · tähteet ${slots.map(slotLabel).join(", ")}` : ""}`,
+    const o = planItems.find((x) => x.id === res.ids[0]);
+    toast(`${prefix}: ${o ? planName(o) : r.title} – ${slotLabel({ day, meal })}${slots.length ? ` · tähteet ${slots.map(slotLabel).join(", ")}` : ""}`,
       false, UNDO_MS, () => restorePlan([], res.ids, null, "Lisäys peruttu."));
   }
   async function savePick(r, btn) {
     const p = pick;
     btn.disabled = true;
-    const res = await insertPlanned(r, p.day, p.meal, p.servings, p.slots);
+    const res = await insertPlanned(r, p.day, p.meal, p.servings, p.slots, p.sides);
     if (res.error) { btn.disabled = false; return msg($("ppMsg"), "Tallennus epäonnistui: " + res.error.message, true); }
     pick = null;
     if (p.fromDetail) back(`#/resepti/${r.id}`); // takaisin reseptille, ilmoitus kertoo minne lisättiin
@@ -5904,7 +5978,7 @@
     const m = /https?:\/\/(?:www\.)?yhteishyva\.fi\/\S+/i.exec(r.source || ""), u = m && safeUrl(m[0]);
     return u ? u.replace(/^https:\/\/(?:www\.)?yhteishyva\.fi\/(?:app\/)?reseptit\//i, "https://yhteishyva.fi/app/reseptit/") : null;
   };
-  const yhKey = (it) => `${it.id}:yh`; // merkintä "lisätty Yhteishyvän kautta" (päivä), siivoutuu rivin mukana
+  const yhKey = (it) => `${it.id}:yh${it.sideOf ? it.recipe_id.slice(0, 8) : ""}`; // merkintä "lisätty Yhteishyvän kautta" (päivä), siivoutuu rivin mukana
   function yhHtml(c, ci, compact) {
     const sent = shopChecked[yhKey(c.it)];
     const link = (cls, txt, lbl) => `<a class="${cls}" href="${esc(c.yh)}" target="_blank" rel="noopener" data-shyh="${ci}" aria-label="${esc(lbl)}">${txt}</a>`;
@@ -5948,17 +6022,21 @@
     // Tähteitä ja pakastimesta lisättyjä aterioita (9.12.2026) ei osteta
     const rows = planItems.filter((it) => !it.leftover && !it.freezer_id && shop.days.has(it.day)).sort((a, b) => shopRank(a).localeCompare(shopRank(b)));
     const cards = [], others = [];
-    for (const it of rows) {
+    // Lisukkeet (1.1.2027) omina kortteina heti pääruoan jälkeen: sama suunnitelman rivi, lisukkeen resepti (sideOf = pääruoan rivi).
+    // Pääruoan aineslistan rivi, jossa lisuke on nimeltä ("kookosriisiä (ks. resepti …)"), jätetään silloin pois.
+    for (const it of rows.flatMap((x) => [x, ...sidesOf(x).map((s) => ({ ...x, recipe_id: s.id, title: s.title, sides: [], sideOf: x }))])) {
       const r = recipeOf(it) || readyOf(it);
       if (!r) { others.push(it); continue; }
       const f = it.servings && r.servings ? it.servings / r.servings : 1, lines = [], rm = !r.ingredients?.length && readyOf(it);
+      const own = sidesOf(it), sideNames = own.length ? [...own, ...servedWith(r)].map((x) => x.title.toLowerCase()) : [];
       (rm ? [rm.title] : r.ingredients || []).forEach((t) => { // valmisruoka: nimi ostettavaksi (9.12.2026)
         t = String(t || "").trim(); if (!t) return;
         if (isSub(t)) { lines.push({ sub: t.replace(/:\s*$/, "") }); return; }
+        if (sideNames.some((n) => t.toLowerCase().includes(n))) return;
         const parts = shopSplit(shopLabel(t)).map((p, k) => ({ p: p.trim(), k, ...shopParse(p) })).filter((x) => !x.water);
         if (!parts.length) return; // pelkkä vesi
         for (const x of parts) {
-          x.keyId = `${it.id}:${hashStr(t + "#" + x.k)}`;
+          x.keyId = `${it.id}:${hashStr((it.sideOf ? r.id + "|" : "") + t + "#" + x.k)}`;
           x.ohi = x.hi; // alkuperäinen määrä ratkaisee taivutuksen ("1 sipuli" / "2 sipulia")
           if (x.lo != null) { x.lo *= f; x.hi *= f; }
           x.html = scaleLine(x.p, f); x.title = r.title;
@@ -6073,8 +6151,8 @@
       for (const [label, gs] of byAisle) text.push("", label + ":", ...gs.map((g) => "- " + htmlText(g.html)));
     } else {
       html = cards.map((c, ci) => {
-        const left = planItems.filter((x) => x.leftover && x.leftover_of === c.it.id).length;
-        const meta = [`${dayShort(c.it.day)} ${MEAL_LC[c.it.meal]}`, c.ready ? "valmisruoka" : "", c.it.servings ? servingsTxt(c.it.servings) : "", left ? `riittää ${left + 1} ateriaan` : ""].filter(Boolean).join(" · ");
+        const left = c.it.sideOf ? 0 : planItems.filter((x) => x.leftover && x.leftover_of === c.it.id).length;
+        const meta = [`${dayShort(c.it.day)} ${MEAL_LC[c.it.meal]}`, c.it.sideOf ? "lisuke" : "", c.ready ? "valmisruoka" : "", c.it.servings ? servingsTxt(c.it.servings) : "", left ? `riittää ${left + 1} ateriaan` : ""].filter(Boolean).join(" · ");
         const keys = c.lines.flatMap((l) => l.keys || []), all = shopDone(keys);
         const body = c.lines.map((l) => {
           if (l.sub) return `<li class="shsub">${esc(l.sub)}</li>`;
@@ -6082,7 +6160,7 @@
         }).join("");
         const rest = c.lines.filter((l) => !l.sub && !shopDone(l.keys));
         if (rest.length) text.push("", `${c.r.title} (${meta})`, ...rest.map((l) => "- " + htmlText(l.html)));
-        return `<div class="card shcard"><div class="shhead"><button type="button" class="shtitle" data-shopen="${c.it.id}">
+        return `<div class="card shcard"><div class="shhead"><button type="button" class="shtitle" ${c.it.sideOf ? `data-openside="${c.it.id}|${c.r.id}"` : `data-shopen="${c.it.id}"`}>
             <span class="pt">${esc(c.r.title)}</span><span class="pm">${esc(meta)}</span></button>${
             keys.length ? `<button type="button" class="shall" data-shall="${ci}" aria-label="${all ? "Poista rastit" : "Rastita kaikki"}: ${esc(c.r.title)}">${all ? "↺ Peru" : "✓ Kaikki"}</button>` : ""}</div>
           ${c.yh ? yhHtml(c, ci) : ""}${body ? `<ul class="shlines">${body}</ul>` : `<p class="muted" style="margin:6px 0 8px;font-size:.9rem">Reseptissä ei ole aineksia.</p>`}</div>`;
@@ -6137,6 +6215,7 @@
       return;
     }
     const o = t.closest("[data-shopen]"); if (o) { const it = planItems.find((x) => x.id === o.dataset.shopen); if (it) openFromPlan(it); }
+    const os = t.closest("[data-openside]"); if (os) openSide(os.dataset.openside);
   };
   async function shopCopyText(text) {
     try { await navigator.clipboard.writeText(text); return true; } catch {}
@@ -6212,7 +6291,7 @@
   async function loadMealHistory() {
     const out = [], step = 1000;
     for (let i = 0; ; i += step) {
-      const { data, error } = await sb.from("meal_plan").select("id,day,meal,recipe_id,leftover,title,freezer_id")
+      const { data, error } = await sb.from("meal_plan").select("id,day,meal,recipe_id,leftover,title,freezer_id,sides")
         .lt("day", todayIso()).order("day").order("id").range(i, i + step - 1);
       if (error) throw error;
       out.push(...(data || []));
@@ -6271,11 +6350,13 @@
     const rOf = (x) => x.recipe_id && (recipes.find((r) => r.id === x.recipe_id) || readyById(x.recipe_id));
     const cooked = rows.filter((x) => !x.leftover), withR = cooked.map((x) => [x, rOf(x)]).filter(([, r]) => r);
     const slots = new Set(rows.map((x) => x.day + "|" + x.meal)).size;
-    const distinct = new Set(cooked.filter((x) => x.recipe_id && !readyById(x.recipe_id)).map((x) => x.recipe_id)).size;
+    // Lisukkeet (1.1.2027) ovat tehtyjä reseptejä (eri reseptit, kokeillut, eniten tehdyt), mutta eivät omia aterioitaan
+    const made = cooked.flatMap((x) => [x, ...sidesOf(x).map((s) => ({ ...x, recipe_id: s.id, title: s.title }))]);
+    const distinct = new Set(made.filter((x) => x.recipe_id && !readyById(x.recipe_id)).map((x) => x.recipe_id)).size;
     const leftPct = Math.round(rows.filter((x) => x.leftover).length / rows.length * 100);
     // Uudet = keittokirjaan historian aikana lisätyt reseptit, jotka on tehty lisäyspäivänä tai sen jälkeen
     const newFrom = from > HISTORY_START ? from : HISTORY_START;
-    const tried = recipes.filter((r) => r.added_on && r.added_on >= newFrom && cooked.some((x) => x.recipe_id === r.id && x.day >= r.added_on)).length;
+    const tried = recipes.filter((r) => r.added_on && r.added_on >= newFrom && made.some((x) => x.recipe_id === r.id && x.day >= r.added_on)).length;
     const tile = (v, k) => `<div class="card sttile"><div class="v">${v}</div><div class="k">${k}</div></div>`;
     let h = `<div class="sttiles">
       ${tile(slots, slots === 1 ? "ateria viikkosuunnitelmassa" : "ateriaa viikkosuunnitelmassa")}
@@ -6284,8 +6365,8 @@
       ${tile(`${leftPct} %`, "aterioista tähteitä")}</div>`;
     h += srcTable(rows, from);
     // Eniten tehdyt (valmistuskerrat; omat merkinnät nimen mukaan harmaina)
-    const most = countBy(cooked, (x) => x.recipe_id ? "r:" + x.recipe_id : "t:" + (x.title || "").trim().toLowerCase()).slice(0, 10).map(([k, n]) => {
-      const x = cooked.find((y) => (y.recipe_id ? "r:" + y.recipe_id : "t:" + (y.title || "").trim().toLowerCase()) === k), r = rOf(x);
+    const most = countBy(made, (x) => x.recipe_id ? "r:" + x.recipe_id : "t:" + (x.title || "").trim().toLowerCase()).slice(0, 10).map(([k, n]) => {
+      const x = made.find((y) => (y.recipe_id ? "r:" + y.recipe_id : "t:" + (y.title || "").trim().toLowerCase()) === k), r = rOf(x);
       return [r && readyById(r.id) ? `<span>${esc(r.title)}</span><span class="rmtag">valmisruoka</span>`
         : r ? `<button type="button" class="stlink" data-gorecipe="${r.id}">${esc(r.title)}</button>` : `<span class="muted">${esc(x.title || "–")}</span>`, n];
     });
@@ -6310,7 +6391,7 @@
     if (wd || we) h += `<h3>Päivällisten valmistusaika</h3><div class="stlist sttimes">${[["Arkena (ma–pe)", wd], ["Viikonloppuna", we]].filter(([, v]) => v).map(([l, [t, n]]) =>
       `<span class="sl2">${l}</span><span><b>${esc(t)}</b> keskimäärin</span><span class="sn2">${n} ${n === 1 ? "ateria" : "ateriaa"}</span>`).join("")}</div>`;
     const first = histRows[0]?.day;
-    h += `<p class="stnote">Lasketaan viikkosuunnitelmasta ennen tätä päivää. Eniten tehdyissä ja kuukausittain valmistuskerrat (tähteet eivät),
+    h += `<p class="stnote">Lasketaan viikkosuunnitelmasta ennen tätä päivää. Eniten tehdyissä ja kuukausittain valmistuskerrat (tähteet eivät; lisukkeet vain eniten tehdyissä),
       tähteiden osuus kaikista aterioista. Pääraaka-aine reseptin tagien mukaan, valmisruoalla lisätessä valitun mukaan.
       Tyhjä lounas tai päivällinen lasketaan syödyksi muualla.${first ? ` Historia alkaa ${fiDate(first)}.` : ""}</p>`;
     $("stBody").innerHTML = h;
@@ -6475,7 +6556,7 @@
   function chooseSuggestion(day, meal) {
     const exclude = new Set(suggRejected);
     for (const v of suggPick.values()) exclude.add(v);
-    const ids = (from, to) => new Set(planItems.filter((x) => x.recipe_id && x.day >= from && x.day <= to).map((x) => x.recipe_id));
+    const ids = (from, to) => new Set(planItems.filter((x) => x.recipe_id && x.day >= from && x.day <= to).flatMap((x) => [x.recipe_id, ...(x.sides || [])]));
     const recent = ids(addDays(day, -14), addDays(day, 14));            // ei syöty kahteen viikkoon (eikä tulossa)
     const week = ids(mondayOf(day), addDays(mondayOf(day), 6));
     const ctx = suggContext(day), pool = suggPool(day, meal);
@@ -6552,6 +6633,7 @@
     const meta = [r.prep_minutes ? esc(fmtTime(r.prep_minutes)) : "", tagIcons(r), s.meals > 1 ? `riittää ${s.meals} ateriaan` : ""].filter(Boolean).join(" · ");
     const left = (se ? `<span class="pm sseason">Sesongissa: ${esc(se)}</span>` : "") +
       (fg ? `<span class="pm sforgot">${ico("top")} Unohtunut suosikki: ${fg.last ? "viimeksi " + esc(relDays(fg.last)) : "ei syöty yli 6 viikkoon"}</span>` : "") +
+      (servedWith(r).length ? `<span class="pm">${esc(sidesTxt(servedWith(r)).trim())}</span>` : "") +
       fzSuggLine(r) +
       (s.slots.length ? `<span class="pm">${ico("tahteet")} tähteet: ${esc(s.slots.map(slotLabel).join(", "))}</span>` : "");
     const star = (r.tags || []).includes("top") ? ` <span class="pstar" title="Top-listalla">${ico("top")}</span>` : "", dis = suggBusy ? "disabled" : "";
@@ -6608,7 +6690,7 @@
     const left = s.slots.length ? `<div class="pm">${ico("tahteet")} tähteet: ${esc(s.slots.map(slotLabel).join(", "))}</div>` : "";
     const dis = suggBusy ? "disabled" : "";
     return `<div class="sugg dsugg"><div class="sgh"><span>${ico("ehdota")} Ehdotus viikkosuunnitelmaan</span></div>
-      <div class="pm">${esc(info)}</div>${left}
+      <div class="pm">${esc(info)}</div>${servedWith(r).length ? `<div class="pm">${esc(sidesTxt(servedWith(r)).trim())}</div>` : ""}${left}
       <div class="sgbtns"><button type="button" class="primary" data-dsug="ok" ${dis}>✓ Hyväksy</button><button type="button" data-dsug="no" ${dis}>↻ Toinen</button></div>
       <button type="button" class="link dsadj" data-dsug="adj">Säädä annoksia ja tähteitä ›</button></div>`;
   }
@@ -6635,7 +6717,7 @@
     const ss = suggSnap(), added = []; // Kumoa (7.12.2026)
     const sorts = {}, ns = (d, m) => { const k = d + "|" + m; sorts[k] = sorts[k] ?? nextSort(d, m); return sorts[k]++; };
     const rows = list.map((s) => { const r = recipes.find((x) => x.id === s.rid);
-      return { day: s.day, meal: s.meal, title: r.title, recipe_id: r.id, servings: r.servings ? s.servings : null, sort: ns(s.day, s.meal) }; });
+      return { day: s.day, meal: s.meal, title: r.title, recipe_id: r.id, servings: r.servings ? s.servings : null, sort: ns(s.day, s.meal), sides: defaultSides(r) }; });
     const { data, error } = await sb.from("meal_plan").insert(rows).select();
     if (error) { suggBusy = false; renderPlan(); return msg($("planMsg"), "Tallennus epäonnistui: " + error.message, true); }
     planItems.push(...data); added.push(...data.map((x) => x.id));
@@ -6652,7 +6734,7 @@
     suggBusy = false;
     renderPlan();
     const one = list.length === 1 && recipes.find((x) => x.id === list[0].rid);
-    toast(one ? `Lisätty: ${one.title} – ${slotLabel(list[0])}` : `Hyväksytty ${list.length} ehdotusta.`, false, UNDO_MS,
+    toast(one ? `Lisätty: ${one.title}${sidesTxt(servedWith(one))} – ${slotLabel(list[0])}` : `Hyväksytty ${list.length} ehdotusta.`, false, UNDO_MS,
       () => restorePlan([], added, { sugg: ss }, "Hyväksyntä peruttu."));
   }
 
@@ -6725,7 +6807,7 @@
   // before = rivit ennen muutosta (kopiot): puuttuvat lisätään takaisin samoilla id:illä, muuttuneet palautetaan.
   // added = muutoksessa lisätyt rivit (poistetaan). extra = { checks: [[avain, arvo]] ostoslistan rastit, sugg: ehdotusten tila }.
   const UNDO_MS = 8000;
-  const PLAN_COLS = ["day", "meal", "sort", "title", "recipe_id", "servings", "leftover", "leftover_of", "freezer_id", "thawed"];
+  const PLAN_COLS = ["day", "meal", "sort", "title", "recipe_id", "servings", "leftover", "leftover_of", "freezer_id", "thawed", "sides"];
   const sameVal = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null); // thawed on taulukko
   const planSnap = (ids) => planItems.filter((x) => ids.includes(x.id)).map((x) => ({ ...x }));
   const suggSnap = () => ({ pick: new Map(suggPick), skip: new Set(suggSkip), pinned: new Set(suggPinned), asked: new Set(suggAsked), on: suggOn });
@@ -6734,7 +6816,7 @@
     for (const [set, src] of [[suggSkip, s.skip], [suggPinned, s.pinned], [suggAsked, s.asked]]) { set.clear(); src.forEach((v) => set.add(v)); }
     suggOn = s.on;
   }
-  const planRow = (x) => ({ id: x.id, ...Object.fromEntries(PLAN_COLS.map((c) => [c, x[c] ?? null])), leftover: !!x.leftover });
+  const planRow = (x) => ({ id: x.id, ...Object.fromEntries(PLAN_COLS.map((c) => [c, x[c] ?? null])), leftover: !!x.leftover, sides: x.sides || [] });
   function planRerender() {
     if (currentView === "planView") renderPlan();
     else if (currentView === "homeView") renderPlanCard();
@@ -6923,6 +7005,7 @@
     piState = { id: it.id, day: it.day, meal: it.meal, servings: it.servings || recipeOf(it)?.servings || null, title: it.title,
       lo: lo && !rm, slots: rm ? [] : slots, meals: 1 + (rm ? 0 : slots.length), touched: false,
       rmName: rm ? rm.title : "", main: rm ? readyMain(rm) : same ? readyMain(same) : null }; // valmisruoka (9.12.2026)
+    if (piState.lo && recipeOf(it)) initSides(piState, recipeOf(it), it.sides || []); // lisukkeet (1.1.2027)
     renderPlanItem();
     show("planItemView");
   }
@@ -6995,6 +7078,7 @@
           <span class="val" id="piServ" aria-live="polite">${servingsTxt(piState.servings)}</span>
           <button type="button" data-act="more" aria-label="Enemmän annoksia">+</button>
         </div>` : ""}
+      <div id="piSides"></div>
       <div class="actions"><button type="button" class="primary" data-act="save">Tallenna</button><button type="button" data-act="cancel">Peruuta</button></div>
       <div id="piMsg" class="msg err hidden"></div>
       <div class="danger-zone">${!it.leftover && lefts.length
@@ -7003,6 +7087,11 @@
         : `<button type="button" class="danger" data-act="del">Poista suunnitelmasta</button>`}${
         rm && canEdit ? `<button type="button" class="danger" data-act="rmdel">Poista valmisruoka valikosta</button>` : ""}</div>`;
     renderPiLo();
+    renderPiSides();
+  }
+  function renderPiSides() {
+    const it = piState && planItems.find((x) => x.id === piState.id), r = it && recipeOf(it), el = $("piSides");
+    if (el) el.innerHTML = r && piState.sideList ? sidesHtml(piState, r, "Lisuke") : "";
   }
   // Muokkaussivun siirto: alkuperäisen ruoan tähteet seuraavat samoin kuin raahatessa (tähteen omaa siirtoa ei rajoiteta).
   function piFollow(it) {
@@ -7024,6 +7113,7 @@
       piState.slots.sort(bySlot); piState.touched = true;
       return renderPiLo();
     }
+    if (e.target.matches("[data-sidechg], [data-sideadd]")) { if (sideChange(piState, e.target)) renderPiSides(); return; }
     if (e.target.id === "piDay") piState.day = e.target.value;
     if (e.target.id === "piMeal") piState.meal = e.target.value;
     if (e.target.id === "piDay" || e.target.id === "piMeal") { piSyncSlots(it); renderPiLo(); }
@@ -7038,10 +7128,12 @@
       if (n > piState.meals && r && r.servings && piState.servings) { // annoksia vähintään sen verran kuin lisätessä ehdotettaisiin
         piState.servings = Math.max(piState.servings, servingsFor(r, n));
         if ($("piServ")) $("piServ").textContent = servingsTxt(piState.servings);
+        renderPiSides();
       }
       piState.meals = n; piState.touched = true;
       return renderPiLo();
     }
+    const sd = e.target.closest("[data-side]"); if (sd) { sideToggle(piState, sd.dataset.side); return renderPiSides(); }
     const mn = e.target.closest("[data-pimain]");
     if (mn) { // valmisruoalla aina jokin valittu; omalla merkinnällä valinnan voi poistaa
       const k = mn.dataset.pimain;
@@ -7057,7 +7149,7 @@
       case "less": case "more":
         piState.servings = Math.min(99, Math.max(1, (piState.servings || 1) + (b.dataset.act === "more" ? 1 : -1)));
         $("piServ").textContent = servingsTxt(piState.servings);
-        return;
+        return renderPiSides();
       case "open": return openFromPlan(it);
       case "cancel": return back(fallback);
       case "save": {
@@ -7086,6 +7178,7 @@
           upd.recipe_id = res.rm.id; upd.title = res.rm.title;
         }
         if (!it.leftover && recipeOf(it)?.servings) upd.servings = piState.servings;
+        if (piState.sideList) upd.sides = piState.sides;
         const { moves, follow } = piFollow(it);
         if (piState.lo && !piState.touched) piState.slots = piFollowSlots(it);
         const cr = slotRank(upd.day, upd.meal);
@@ -7814,14 +7907,15 @@
     if (it.freezer_id) { const x = fzById(it.freezer_id); return x && !done.includes(x.id) ? [{ name: x.name, picks: [{ x, n: 0 }] }] : []; } // varattu jo lisättäessä
     const r = !it.leftover && recipeOf(it); if (!r) return [];
     const f = r.servings && it.servings ? it.servings / r.servings : 1;
-    return fzMatches(r, f, done, used).map((m) => ({ name: fzMatchNames(m), picks: m.picks }));
+    return [[r, f], ...sidesOf(it).map((s) => [s, s.servings && it.servings ? it.servings / s.servings : 1])] // myös lisukkeiden pakasteet
+      .flatMap(([q, g]) => fzMatches(q, g, done, used).map((m) => ({ name: fzMatchNames(m), picks: m.picks })));
   }
   let fzAllocMemo = null;
   function fzPlanAlloc() {
     const t0 = todayIso(), mi = (m) => Object.keys(MEALS).indexOf(m);
     const its = planItems.filter((it) => it.day >= t0).sort((a, b) => a.day.localeCompare(b.day) || mi(a.meal) - mi(b.meal) || (a.sort ?? 0) - (b.sort ?? 0));
     const sig = `${fzVer}|${t0}|` + its.map((it) => [it.id, it.day, it.meal, it.sort, it.recipe_id, it.servings, it.leftover, it.freezer_id,
-      (it.thawed || []).join(","), recipeOf(it)?.updated_at].join(":")).join(";");
+      (it.thawed || []).join(","), recipeOf(it)?.updated_at, ...sidesOf(it).map((s) => s.id + s.updated_at)].join(":")).join(";");
     if (fzAllocMemo && fzAllocMemo.sig === sig) return fzAllocMemo.map;
     const used = new Map(), map = new Map();
     for (const it of its) map.set(it.id, fzThawCalc(it, used));

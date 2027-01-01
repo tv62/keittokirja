@@ -226,7 +226,14 @@ sovellusta, tietokantaa tai sääntöjä.** Vastaa käyttäjälle suomeksi.
     pääruoan reseptisivulla aineslistan alla (puhelimessa juuri ennen ohjetta) kortti "Tarjoile tämän kanssa", jossa lisukkeen nimi, aika ja
     annokset. Napautus avaa lisukkeen **samalla annosmäärällä** (ei, jos lisuketta jo kokataan); lisukkeen sivulla vastaavasti "Kuuluu
     reseptiin" → pääruoka. Molempia voi kokata yhtä aikaa (kokkaustila säilyy kummassakin). Valitaan lomakkeen valikosta "Tarjoile tämän kanssa".
-    Ei vielä mukana viikkosuunnitelmassa eikä ostoslistalla (lisuke lisätään aterialle erikseen).
+    **Viikkosuunnitelmassa ja ostoslistalla** (käyttäjän hyväksymä luonnos 1.1.2027 + toive lisukkeen vaihdosta): Riittää-sivulla "Lisää myös",
+    jossa linkitetty lisuke on **valmiiksi valittuna**; napautus poistaa valinnan, **Vaihda** avaa valikon (lisukkeet ensin, sitten muut
+    reseptit) ja "+ Toinen lisuke…" lisää (enintään 5). Ilman linkkiäkin pääruoalle voi valita lisukkeen ("+ Valitse lisuke…"). Vaihto koskee vain
+    tätä ateriaa, ei reseptin linkkiä. Sama valinta ⋯-muokkaussivulla (otsikko "Lisuke"). Viikossa lisuke on pääruoan alla rivinä "+ Nimi · 1,5 h"
+    (napautus avaa lisukkeen pääruoan annosmäärällä), ei tähdepäivillä. Lisuke seuraa pääruokaa siirrossa, poistossa ja Kumoa-toiminnossa.
+    Lisäyslistan **+** ja hyväksytty ruokaehdotus ottavat linkitetyn lisukkeen mukaan automaattisesti. Ostoslistalla lisuke on oma korttinsa heti
+    pääruoan jälkeen ("· lisuke"), ja pääruoan aineslistan rivi, jossa lisuke on nimeltä, jää silloin pois. Tilastoissa lisukkeet ovat mukana
+    eniten tehdyissä, eri resepteissä ja kokeilluissa, eivät aterioina.
   - **Reseptirivi** (käyttäjän päätös 22.11.2026): ei kuvaa eikä emojia rivin alussa; nimi ja alla aika · tagikuvakkeet, **Top-listan ⭐
     emojirivin viimeisenä**. Oikeassa reunassa menumerkki ja **reseptin oma kuva, jos sellainen on** (56 px). Kaikissa reseptilistoissa
     (kategoriat, etusivun haku, menun reseptit, ruoan lisäys). Menumerkki myös reseptin oikeassa yläkulmassa.
@@ -934,6 +941,17 @@ Jokaisella näkymällä on oma `#/`-osoite, joten iPhonen pyyhkäisy taaksepäin
     rivin id käytetään uuden paikan riviksi), insert (`leftover: true, leftover_of`), `delete().in`; muutettuna validointi (tähde ei ennen
     valmistusta) ja ilmoitus "Tähteet: …" / "Tähteet poistettu", koskematta `followMsg`. Tähteen sivun `data-act="orig"` →
     `go(#/viikko/ruoka/<alkuperäinen>, { replace: true })`.
+  - **Lisukkeet** (1.1.2027, oma lohko `origOf`in jälkeen): `meal_plan.sides` = reseptien id:t alkuperäisellä ruokarivillä (**ei omia rivejä**, joten
+    siirto, poisto, raahaus ja Kumoa toimivat itsestään; `PLAN_COLS` ja `planRow` sisältävät sarakkeen). `sidesOf(it)` (näkyvät reseptit, tähteillä tyhjä),
+    `defaultSides(r)` = `servedWith`-id:t, `sidesTxt(lista)` (" + A + B"), `planName(it)` (menneet päivät, ilmoitukset), `canSide(r, st)` (ei `NOT_MAIN`
+    eikä vauvan ruoille, paitsi jos lisukkeita jo on). Valinta yhteinen `pick`ille ja `piState`lle: tila `sides` (valitut, tallennetaan) + `sideList`
+    (näytettävät rivit), `initSides`, `sidesHtml(st, r, otsikko)` (`.siderow` > `.sidepick` `data-side` + `.sidechg` = läpinäkyvä `<select data-sidechg>`
+    "Vaihda"-tekstin päällä; `.sideadd` `data-sideadd`), `sideToggle`, `sideChange`. Valikon vaihtoehdot `sideOptions(ohitettavat)` (sama reseptilomakkeessa).
+    Muokkaussivulla `#piSides` / `renderPiSides()`. Viikon rivi `.pi.hs` > `.pside` `data-openside="<rivi>|<resepti>"` → `openSide` (myös etusivun
+    kortti ja ostoslistan otsikko). Ostoslistan `shopModel` tekee lisukkeesta näennäisen rivin `{ ...it, recipe_id, sideOf: pääruoan rivi }`: rastin avain
+    sisältää lisukkeen id:n (ettei sama aines rastitu molemmista), `yhKey` päättyy `yh` + id:n 8 ensimmäistä merkkiä. Sulatusmuistutus
+    (`fzThawCalc`) ja Viimeksi syöty (`eatenInfo`, RPC) ottavat lisukkeet huomioon. Testi `t_lisuke.py`: fixtuurin rivit, joilla `sides` (myös olematon id),
+    vaihto `select_option("[data-sidechg]", id)`, raahaus lisukeriviltä; rajaa valitsimet näkymään (`#pp` / `#piSides`).
   - Näytettävä nimi on reseptin tai valmisruoan nykyinen nimi (`titleOf`), `meal_plan.title` on varalla (vapaa teksti, poistettu tai piilotettu resepti).
   - **Ehdotukset** (vain muistissa, ei tietokannassa ennen hyväksyntää; nollautuvat viikkoa vaihdettaessa `resetSuggestions()`).
     Tila: `suggOn` (koko viikko), `suggAsked` (yksittäin pyydetyt / hylätyt paikat), `suggPick` (paikka → valittu resepti,
@@ -1259,7 +1277,7 @@ Ilmaistasossa 1 Gt tilaa ja 5 Gt siirtoa kuukaudessa riittävät tuhansille kuvi
 | `recipes` | id, title, description, servings, prep_minutes, ingredients (jsonb, lista tekstirivejä), instructions (jsonb, lista vaiheita), tags (text[]), source, image_path (Storage-polku, esim. `<uuid>.jpg`), image_url (vanha ulkoinen osoite, ei enää lomakkeessa), notes, baby_notes (vauvaohjeen yhteenveto, näkyy vain `…/vauva`-näkymässä), baby_marks (jsonb, vauvan rivikohtaiset merkinnät `{"ing":[{"l":ainesrivin teksti,"k":"pois"\|"jalkeen"\|"muu","t":lisäteksti}],"step":[{"l":vaiheen teksti,"t":ohje}]}`, check: objekti, enintään 20 000 merkkiä), step_ings (jsonb, vaiheiden ainekset kokkaustilaan `[{"s":vaiheen teksti,"i":[{"l":ainesrivin teksti,"q":osuus?}]}]`, tyhjä `i` = vaiheessa ei aineksia, vaihe puuttuu = automaattinen tunnistus; check: taulukko, enintään 40 000 merkkiä; 1.12.2026), served_with (uuid[], oletus `{}`, enintään 10: tämän kanssa tarjottavien reseptien id:t, merkitään pääruoalle; ei viiteavainta, sivu ohittaa puuttuvat; 1.1.2027), added_on (date, lisäyspäivä, oletus current_date), sort_order (oma järjestys, uusi = max+1 triggerillä `recipes_default_sort`), created_by, created_at, updated_at |
 | `menus` | id, name (uniikki, = reseptien `menu:`-tagin nimi), subtitle, description, sort |
 | `menu_pages` | id, menu_id, kind (`menu`/`viinilista`/`muu`), title, html, width, height, sort |
-| `meal_plan` | id, day (date), meal (`lounas`/`paivallinen`), sort (järjestys aterian sisällä), title (reseptin nimi tallennushetkellä tai vapaa teksti), recipe_id (null = vapaa teksti; FK recipes, on delete set null), servings (vain alkuperäisellä reseptirivillä), leftover (bool, tähteet), leftover_of (alkuperäinen rivi; FK, on delete set null), freezer_id (ateria pakastimesta: varattu lisättäessä; FK freezer_items, on delete set null, osittainen indeksi; 9.12.2026), thawed (uuid[], pakasteet jotka on otettu sulamaan tätä ateriaa varten = sulatusmuistutus kuitattu; enintään 20), created_by, created_at, updated_at (trigger `touch_updated_at`) |
+| `meal_plan` | id, day (date), meal (`lounas`/`paivallinen`), sort (järjestys aterian sisällä), title (reseptin nimi tallennushetkellä tai vapaa teksti), recipe_id (null = vapaa teksti; FK recipes, on delete set null), servings (vain alkuperäisellä reseptirivillä), leftover (bool, tähteet), leftover_of (alkuperäinen rivi; FK, on delete set null), freezer_id (ateria pakastimesta: varattu lisättäessä; FK freezer_items, on delete set null, osittainen indeksi; 9.12.2026), thawed (uuid[], pakasteet jotka on otettu sulamaan tätä ateriaa varten = sulatusmuistutus kuitattu; enintään 20), sides (uuid[], oletus `{}`, enintään 10: lisukkeiden reseptien id:t alkuperäisellä ruokarivillä, annokset = rivin servings; ei viiteavainta; 1.1.2027), created_by, created_at, updated_at (trigger `touch_updated_at`) |
 | `meal_plan_notes` | day (date, pääavain), note (1–300 merkkiä), updated_at |
 | `plants`, `plant_events`, `plant_trips` | kasvit, niiden hoitoloki ja lomat (13.12.2026) – sarakkeet, kastelulogiikka, ennuste ja RPC `plant_status(p_today)`: ks. `KASVIT.md` |
 | `home_settings` | Koti-sovelluksen asetukset, yksi rivi: sään kotipaikkakunta ja koordinaatit noin 1 km:n tarkkuudella sekä `extra_places` (sääkortin muut paikkakunnat, 15.12.2026) (14.12.2026; luku `is_family`, päivitys `can_edit`) – ks. `KOTI.md` |
@@ -1284,7 +1302,7 @@ RPC-funktiot (public, security definer):
 - `am_i_admin()`, `can_i_edit()`, `my_hidden_sections()` – kirjautuneen omat oikeudet ja piilotetut osiot.
 - `set_recipe_order(p_ids uuid[], p_pos int[])` – security invoker (RLS), tarkistaa `can_edit()`; päivittää `sort_order`-arvot.
 - `recipe_meal_stats(p_today date)` – security invoker (meal_plan-RLS: `can_see('viikko')`), palauttaa reseptikohtaisesti `recipe_id`,
-  `last_day` (viimeisin päivä ennen `p_today`, myös tähteet) ja `times` (rivit ilman tähteitä). Reseptisivun Viimeksi syöty (30.11.2026).
+  `last_day` (viimeisin päivä ennen `p_today`, myös tähteet) ja `times` (rivit ilman tähteitä), myös lisukkeina syödyille (`sides`, 1.1.2027). Reseptisivun Viimeksi syöty (30.11.2026).
 - `freezer_take(p_id uuid, p_n int, p_plan uuid = null, p_mark boolean = null)` – security invoker, tarkistaa `can_edit()`; vähentää pakasteen
   `count`ia p_n:llä (negatiivinen = palautus, rajat 0–999) ja palauttaa uuden määrän; p_plan + p_mark lisää (true) tai poistaa (false) pakasteen
   aterian `thawed`-listasta (sulatusmuistutuksen kuittaus samassa kutsussa). Migraatio `freezer` (9.12.2026).

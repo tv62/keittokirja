@@ -545,7 +545,7 @@
     today = todayIso();
     const year = dateOf(today).getFullYear();
     const [mp, fz, wb, dg] = await Promise.all([
-      vis("viikko") ? sb.from("meal_plan").select("id,day,meal,sort,title,recipe_id,servings,leftover,freezer_id")
+      vis("viikko") ? sb.from("meal_plan").select("id,day,meal,sort,title,recipe_id,servings,leftover,freezer_id,sides")
         .gte("day", today).lte("day", addDays(today, 1)).order("day").order("sort") : null,
       vis("pakastin") ? sb.from("freezer_items").select("id,kind,name,count,use_by").gt("count", 0).not("use_by", "is", null)
         .lte("use_by", addDays(today, 30)).order("use_by") : null,
@@ -555,7 +555,7 @@
     digestRows = dg && !dg.error ? dg.data || [] : [];
     mealsErr = mp?.error || null;
     meals = mp && !mp.error ? mp.data || [] : [];
-    const ids = [...new Set(meals.map((x) => x.recipe_id).filter(Boolean))];
+    const ids = [...new Set(meals.flatMap((x) => [x.recipe_id, ...(x.leftover ? [] : x.sides || [])]).filter(Boolean))]; // myös lisukkeet (1.1.2027)
     if (ids.length) {
       const { data } = await sb.from("recipes").select("id,title,tags,prep_minutes").in("id", ids);
       recipesById = new Map((data || []).map((r) => [r.id, r]));
@@ -1063,7 +1063,9 @@
       r && !rm && !it.leftover && r.prep_minutes ? fmtTime(r.prep_minutes) : ""].filter(Boolean).join(" · ");
     const name = esc(titleOf(it));
     const main = r && !rm ? `<a href="keittokirja.html#/resepti/${encodeURIComponent(r.id)}">${name} <span class="chev">›</span></a>` : `<span class="mt">${name}</span>`;
-    return main + (meta ? `<small>${esc(meta)}</small>` : "");
+    const sides = (it.leftover ? [] : it.sides || []).map((id) => recipesById.get(id)).filter(Boolean).map((x) =>
+      `<small>+ ${esc(x.title)}${x.prep_minutes ? ` · ${esc(fmtTime(x.prep_minutes))}` : ""}</small>`).join("");
+    return main + (meta ? `<small>${esc(meta)}</small>` : "") + sides;
   }
   function mealDay(day, title) {
     const row = (m, label) => { const xs = slot(day, m);

@@ -49,7 +49,8 @@ Ylhäältä alas (iPadilla ≥ 760 px kahdessa sarakkeessa: vasemmalla katsaus j
   vaihdettu paikka ei ylikirjoitu (`posKey()` tarkistetaan haun jälkeen). Katsauksen säärivi seuraa valintaa: muu kuin koti alkaa nimellä
   ("Kuopio: tänään lumisadetta, …"). Viikkokoonti käyttää aina kotia.
 - **Tänään syödään** (`meal_plan` tänään ja huominen): lounas ja päivällinen, merkinnät tähteet / pakastimesta / valmisruoka / valmistusaika
-  (`fmtTime` kuten keittokirjassa). Reseptin nimi avaa reseptin keittokirjassa; valmisruoka ja oma merkintä eivät ole linkkejä. Klo 18 jälkeen
+  (`fmtTime` kuten keittokirjassa). Reseptin nimi avaa reseptin keittokirjassa; valmisruoka ja oma merkintä eivät ole linkkejä.
+  Lisukkeet (`meal_plan.sides`, 1.1.2027) omina pieninä riveinä "+ Nimi · 1,5 h" (ei tähteillä); katsauksen tekstissä vain pääruoka. Klo 18 jälkeen
   myös huominen. Linkki Viikkosuunnitelmaan.
 - **Kastele tänään** (palvelinfunktion `today`-reitti, ks. alla): kasvit tiloineen (myöhässä, ei merkintää, lähtöpäivä, lannoitevedellä) ja
   **✓ Kastelin** (lannoitevedellä, jos lannoitus on vuorossa; silloin myös "vain vettä"). Kastelu `markWater`: sama tarkistus kuin Kasveissa
